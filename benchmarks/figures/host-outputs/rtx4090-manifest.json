@@ -1,8 +1,8 @@
 {
   "exports": {
-    "host-output-latency.pdf": "10671b12dd622944b7d3dc68fce6c10ee14b87041b630473a1717b03efaa82b1",
-    "host-output-latency.png": "c6a062db1e2ed898a32e1a7ee7b82e6ac57674e0649bdbad82c57f8d73f1067d",
-    "host-output-latency.svg": "486f6c9fd4c591614987999a01d55d00ffe114decac28bbabcc6780a8f4f9b2b"
+    "host-output-latency.pdf": "768d2b6d3856ccabd4bb88aa4a4283a72d17dbc9329dda386793c9fbb504f5b9",
+    "host-output-latency.png": "ad2d2b18731d65f7b28fc50dd73fab30ab5aae70cc9668ae0427d0c32bace7fd",
+    "host-output-latency.svg": "b672a972905e237998c56fea268138040d2d5efb77f034c85b9b41a7075910b2"
   },
   "figures": {
     "host-output-latency": {
@@ -12,49 +12,49 @@
           "series": [
             {
               "backing_storage": "fresh stdlib zlib bytes",
-              "max_wall_ns": 482681,
-              "median_wall_ns": 464286.0,
-              "min_wall_ns": 368866,
+              "max_wall_ns": 484905,
+              "median_wall_ns": 461606.5,
+              "min_wall_ns": 448647,
               "name": "cpu_ndarray",
               "samples": 12
             },
             {
               "backing_storage": "fresh JAX-owned pinned host storage",
-              "max_wall_ns": 8445285,
-              "median_wall_ns": 8144643.5,
-              "min_wall_ns": 8044128,
+              "max_wall_ns": 3564059,
+              "median_wall_ns": 3531337.5,
+              "min_wall_ns": 3430818,
               "name": "cuda_ndarray",
               "samples": 12
             },
             {
               "backing_storage": "fresh stdlib zlib bytes",
-              "max_wall_ns": 480817,
-              "median_wall_ns": 472211.0,
-              "min_wall_ns": 370469,
+              "max_wall_ns": 474045,
+              "median_wall_ns": 460759.5,
+              "min_wall_ns": 384827,
               "name": "cpu_memoryview",
               "samples": 12
             },
             {
               "backing_storage": "fresh JAX-owned pinned host storage",
-              "max_wall_ns": 8466765,
-              "median_wall_ns": 8213077.0,
-              "min_wall_ns": 8016776,
+              "max_wall_ns": 3564239,
+              "median_wall_ns": 3540780.5,
+              "min_wall_ns": 3460363,
               "name": "cuda_memoryview",
               "samples": 12
             },
             {
               "backing_storage": "fresh stdlib zlib bytes",
-              "max_wall_ns": 482811,
-              "median_wall_ns": 469095.0,
-              "min_wall_ns": 370529,
+              "max_wall_ns": 474696,
+              "median_wall_ns": 461506.5,
+              "min_wall_ns": 451252,
               "name": "cpu_bytes",
               "samples": 12
             },
             {
               "backing_storage": "fresh Python bytes copied from JAX-owned pinned host storage",
-              "max_wall_ns": 8493096,
-              "median_wall_ns": 8228926.5,
-              "min_wall_ns": 8050671,
+              "max_wall_ns": 3573367,
+              "median_wall_ns": 3551706.5,
+              "min_wall_ns": 3468860,
               "name": "cuda_bytes",
               "samples": 12
             }
@@ -65,49 +65,49 @@
           "series": [
             {
               "backing_storage": "fresh stdlib zlib bytes",
-              "max_wall_ns": 5971668,
-              "median_wall_ns": 5928035.5,
-              "min_wall_ns": 5893400,
+              "max_wall_ns": 5930558,
+              "median_wall_ns": 5911130.5,
+              "min_wall_ns": 5890452,
               "name": "cpu_ndarray",
               "samples": 12
             },
             {
               "backing_storage": "fresh JAX-owned pinned host storage",
-              "max_wall_ns": 3769532,
-              "median_wall_ns": 3634778.0,
-              "min_wall_ns": 3534740,
+              "max_wall_ns": 3457428,
+              "median_wall_ns": 3429079.5,
+              "min_wall_ns": 3396994,
               "name": "cuda_ndarray",
               "samples": 12
             },
             {
               "backing_storage": "fresh stdlib zlib bytes",
-              "max_wall_ns": 5961208,
-              "median_wall_ns": 5914580.5,
-              "min_wall_ns": 5892849,
+              "max_wall_ns": 5915379,
+              "median_wall_ns": 5894836.0,
+              "min_wall_ns": 5884040,
               "name": "cpu_memoryview",
               "samples": 12
             },
             {
               "backing_storage": "fresh JAX-owned pinned host storage",
-              "max_wall_ns": 3700171,
-              "median_wall_ns": 3635529.5,
-              "min_wall_ns": 3573232,
+              "max_wall_ns": 3461346,
+              "median_wall_ns": 3417904.0,
+              "min_wall_ns": 3390361,
               "name": "cuda_memoryview",
               "samples": 12
             },
             {
               "backing_storage": "fresh stdlib zlib bytes",
-              "max_wall_ns": 5932294,
-              "median_wall_ns": 5910482.5,
-              "min_wall_ns": 5896746,
+              "max_wall_ns": 5902905,
+              "median_wall_ns": 5898447.5,
+              "min_wall_ns": 5883829,
               "name": "cpu_bytes",
               "samples": 12
             },
             {
               "backing_storage": "fresh Python bytes copied from JAX-owned pinned host storage",
-              "max_wall_ns": 3896442,
-              "median_wall_ns": 3718892.0,
-              "min_wall_ns": 3654516,
+              "max_wall_ns": 3533992,
+              "median_wall_ns": 3499482.0,
+              "min_wall_ns": 3471124,
               "name": "cuda_bytes",
               "samples": 12
             }
@@ -118,49 +118,49 @@
           "series": [
             {
               "backing_storage": "fresh stdlib zlib bytes",
-              "max_wall_ns": 471756599,
-              "median_wall_ns": 464140214.0,
-              "min_wall_ns": 461515473,
+              "max_wall_ns": 468807937,
+              "median_wall_ns": 467167359.5,
+              "min_wall_ns": 464144733,
               "name": "cpu_ndarray",
               "samples": 12
             },
             {
               "backing_storage": "fresh JAX-owned pinned host storage",
-              "max_wall_ns": 26849201,
-              "median_wall_ns": 26378558.5,
-              "min_wall_ns": 26183215,
+              "max_wall_ns": 22570005,
+              "median_wall_ns": 22240177.0,
+              "min_wall_ns": 21960133,
               "name": "cuda_ndarray",
               "samples": 12
             },
             {
               "backing_storage": "fresh stdlib zlib bytes",
-              "max_wall_ns": 468435034,
-              "median_wall_ns": 464203172.5,
-              "min_wall_ns": 460894250,
+              "max_wall_ns": 469048572,
+              "median_wall_ns": 467612940.5,
+              "min_wall_ns": 463533589,
               "name": "cpu_memoryview",
               "samples": 12
             },
             {
               "backing_storage": "fresh JAX-owned pinned host storage",
-              "max_wall_ns": 26822992,
-              "median_wall_ns": 26316005.5,
-              "min_wall_ns": 25996522,
+              "max_wall_ns": 22502137,
+              "median_wall_ns": 22283449.0,
+              "min_wall_ns": 21727333,
               "name": "cuda_memoryview",
               "samples": 12
             },
             {
               "backing_storage": "fresh stdlib zlib bytes",
-              "max_wall_ns": 469868209,
-              "median_wall_ns": 463975972.0,
-              "min_wall_ns": 461133112,
+              "max_wall_ns": 470992502,
+              "median_wall_ns": 466691776.5,
+              "min_wall_ns": 464066275,
               "name": "cpu_bytes",
               "samples": 12
             },
             {
               "backing_storage": "fresh Python bytes copied from JAX-owned pinned host storage",
-              "max_wall_ns": 79430206,
-              "median_wall_ns": 78010853.0,
-              "min_wall_ns": 76256747,
+              "max_wall_ns": 76959288,
+              "median_wall_ns": 74959583.0,
+              "min_wall_ns": 73533380,
               "name": "cuda_bytes",
               "samples": 12
             }
@@ -168,9 +168,9 @@
         }
       ],
       "exports": {
-        "host-output-latency.pdf": "10671b12dd622944b7d3dc68fce6c10ee14b87041b630473a1717b03efaa82b1",
-        "host-output-latency.png": "c6a062db1e2ed898a32e1a7ee7b82e6ac57674e0649bdbad82c57f8d73f1067d",
-        "host-output-latency.svg": "486f6c9fd4c591614987999a01d55d00ffe114decac28bbabcc6780a8f4f9b2b"
+        "host-output-latency.pdf": "768d2b6d3856ccabd4bb88aa4a4283a72d17dbc9329dda386793c9fbb504f5b9",
+        "host-output-latency.png": "ad2d2b18731d65f7b28fc50dd73fab30ab5aae70cc9668ae0427d0c32bace7fd",
+        "host-output-latency.svg": "b672a972905e237998c56fea268138040d2d5efb77f034c85b9b41a7075910b2"
       },
       "series_order": [
         "cpu_ndarray",
@@ -198,25 +198,25 @@
   ],
   "measurement_source": {
     "harness_sha256": "9216d53c64dea3c2676a7acb5a62e20b05e7fd3bf4cdc0d8cf8f21a2d389833f",
-    "revision": "28e7189e7ba8e7ebb5452a82d1c888aac24d971f",
+    "revision": "0a7dd444930f629c39bccc9ea4dd9ec484a5327f",
     "sha256": {
-      "__init__.py": "2bfa5323a1484465632fa328018c2aac4c4ca565e53032646c0d7031eff850b1",
-      "_codec.py": "0a0a5484f90a55cf53530b3dc837a12b2a293d5bb88c0b9426758d17409af5d2",
-      "_decode_kernels.py": "53bdd16c59ca7ba1b57d6a5284b8444cb325c79219dd1d5f9afc9cb206804991",
-      "_encode_kernels.py": "3573ceff770cd84b706c2dedf136d7ab88955d20bb9114f5aaaea8e12f3a2897",
+      "__init__.py": "fea564d9148b94a2cd4287510e0fddee28ad0410406955ad7cd9a1890c04be5b",
+      "_codec.py": "4f7f02d923cdbca3b0bbdf869e728de08dacf7df04ddaa6ded6386dcdba6588a",
+      "_decode_kernels.py": "988bac34bffe23ed24b02c217fd4c26f8a9d6ea4a8dffa950891b3a89e8ba73c",
+      "_encode_kernels.py": "47dbe3723e68a9862794a70dc1fed5a9c205365e8c70cb1bef9c08f89f6531f7",
       "_errors.py": "2d2efd6cc4ad849873a6a1b6c020c6d5e60459c0cb92860165615a53452a3b75",
       "_ffi.py": "287f9fd239048713ca3c3e119ecc1568e2efa04613a83e5fbd8b0abc5f02eaee",
       "_postprocess.py": "c1ac2370317f08360c857a225bc3be6e96d93d97bc75fe49f9b434954cda8632",
       "jax.py": "5281a522fb4e103d49acb07ab5a57aa1c433524c380bce4cee0eed59b4bb7e79",
-      "native/batch_decode.cuh": "e77123f0595689894b7ec3db818d972e49ec56d962e289e0d5be9727fdaaf124",
+      "native/batch_decode.cuh": "94a0db9ba27351ab7ee898b6c2771ca9b475996f2b5532cfe9c31daf7d32c5b3",
       "native/batch_encode.cuh": "9f162b5e1674d980fdae982cdcca8f6fd4e810df305d8defea69ec6168664289",
-      "native/codec_ffi.cu": "4939538453f36ef4f89405b43ce613cec4d89781ea2bea72f3be340cfd9879e0"
+      "native/codec_ffi.cu": "5df9537215b6cfb70f50fe4a757db76737ff385bfc3d17ed38fa20c8c00a575f"
     }
   },
   "plotter_sha256": "6e655e5a0033f0d4f3cfc2edba4d0aa331aacac504f6e2ff45c845c29d8a000a",
   "publication": {
     "kind": "portable_measurement",
-    "private_evidence_sha256": "051265ced51d48b1cdda78d9c061074b79546c6d95fec355435ebf402744a1ea",
+    "private_evidence_sha256": "36ef92c95e209352474b953b39f4a18d6672a437a4017e7f8c3f678598659453",
     "schema_version": 1
   },
   "renderer": {
@@ -228,7 +228,7 @@
     "arguments": {
       "device": 0,
       "order_seed": 20261009,
-      "output": "<private-path>",
+      "output": "reports/host.json",
       "samples": 12,
       "seed": 20261008,
       "sizes": [
@@ -236,7 +236,7 @@
         1048576,
         67108864
       ],
-      "source_revision": "28e7189e7ba8e7ebb5452a82d1c888aac24d971f",
+      "source_revision": "0a7dd444930f629c39bccc9ea4dd9ec484a5327f",
       "warmups": 2,
       "workload": "float32"
     },
@@ -277,8 +277,8 @@
       "validation": "every warmup/sample byte-exact after timer; ndarray/memoryview checks do not call tobytes"
     },
     "native_build": {
-      "build_sha256": "23a23c68893180806a6b1ec48a57ce05cb7943c508067a968f1ec049e9833d08",
-      "cache_key": "3237ffaea1e2713e448aac6b8ed63b3f63575871f2cd004c66b744b9fe07f857",
+      "build_sha256": "e0a45973c5689a325f50b013549531de7d36797e9e06f8ab05711ac2cb61b12a",
+      "cache_key": "88072dabeb31f0128c843240ac43f0a19d7aa16bae343d65db9a3a2ce15224ce",
       "ffi_targets": [
         "cuda_zlib_compress_sm_89",
         "cuda_zlib_decompress_sm_89",
@@ -308,22 +308,22 @@
         },
         "jaxlib": "0.11.2",
         "sources": {
-          "batch_decode.cuh": "e77123f0595689894b7ec3db818d972e49ec56d962e289e0d5be9727fdaaf124",
+          "batch_decode.cuh": "94a0db9ba27351ab7ee898b6c2771ca9b475996f2b5532cfe9c31daf7d32c5b3",
           "batch_encode.cuh": "9f162b5e1674d980fdae982cdcca8f6fd4e810df305d8defea69ec6168664289",
-          "codec_ffi.cu": "4939538453f36ef4f89405b43ce613cec4d89781ea2bea72f3be340cfd9879e0",
-          "decoder.cuh": "989cc7666447d6bc5bc1c4219d480ea6476243db16e151ed832adf0d38824d5b",
-          "encoder.cuh": "ee7289cddfd176b8580d06c85b75319a128331fe0ec7f1521129ec3ee42d04bb",
+          "codec_ffi.cu": "5df9537215b6cfb70f50fe4a757db76737ff385bfc3d17ed38fa20c8c00a575f",
+          "decoder.cuh": "b66c29c4f23cdb34faf12ec1c4e8cdbfc258a1d02cf2a0ba966c615867095acf",
+          "encoder.cuh": "9a69872dfd46bd0b8abc66508a8aa5010c84f3cfc7d1be00f5ae16b435238af7",
           "postprocess.cuh": "ca5125639b5691ce3edcc37c4f0c00f88d8470c5073235e5802c375203e7ae81"
         }
       },
-      "library_sha256": "814a6ec28fc8f2ba00aed5a8a3a15489c78864ac1a0189f934cc0042ec259319"
+      "library_sha256": "8bcbad05585decdf89f0582f8d24791f5ef573722da3d17a99d6cea23a33a5e7"
     },
     "profile_resident_sha256": "a50f5b0ca028dcddb50a6eb0a7fdb402d2dae2ed1ab337ecc2e045ba8a8cc7c0"
   },
   "schema": 1,
   "scope": "host compressed bytes through completed consumer output, including transfers/status checks/conversion; byte oracle and file I/O excluded",
   "source_report": "benchmarks/results/host-outputs/rtx4090-float32.json",
-  "source_report_sha256": "307dc0b793056f003abf59ab96e6aa642bd8ebd32eddaddeaed5a07febe5c90d",
+  "source_report_sha256": "2722b46280cb67a9780d3a9f841de11a57abfee9e4e49260648bcdf930ceff65",
   "style_helpers_sha256": {
     "benchmarks/plot_results.py": "aa7e34864b3396b6ea3fcd77a1dbdee35bec99c7cb3d0bb37e12d22abf22ebb8"
   }

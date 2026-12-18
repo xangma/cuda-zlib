@@ -172,17 +172,17 @@ the fused decoder retries on the GPU with the original block limit.
 
 ## Performance
 
-On **64 MiB** inputs, CUDA delivered **16.62–25.50×** the compression
-throughput of single-threaded CPU zlib level 1 and **1.32–5.58×** the
-CPU throughput for decompression. Both decoders read identical zlib level-6
-streams. The benchmarks ran on a shared RTX 4090 and AMD Threadripper PRO
-3995WX workstation on 2026-12-18 at [`28e7189`](https://github.com/xangma/cuda-zlib/tree/28e7189e7ba8e7ebb5452a82d1c888aac24d971f).
+On **64 MiB** inputs, CUDA delivered **16.72–25.78×** the compression
+throughput of single-threaded CPU zlib level 1 and **1.35–6.02×** the CPU
+throughput for decoding identical zlib level-6 streams. We measured both on a
+shared RTX 4090 and AMD Threadripper PRO 3995WX workstation on 2026-12-18 at
+[`0a7dd44`](https://github.com/xangma/cuda-zlib/tree/0a7dd444930f629c39bccc9ea4dd9ec484a5327f).
 
 | Input size | Compression vs CPU level 1 | Decompression vs CPU |
 | --- | ---: | ---: |
-| 64 KiB | 0.08–1.27× | 0.03–0.23× |
-| 1 MiB | 1.66–16.61× | 0.17–2.56× |
-| 64 MiB | 16.62–25.50× | 1.32–5.58× |
+| 64 KiB | 0.09–1.56× | 0.03–0.26× |
+| 1 MiB | 1.90–20.77× | 0.17–2.58× |
+| 64 MiB | 16.72–25.78× | 1.35–6.02× |
 
 Ranges cover five synthetic workloads. Each ratio divides median CPU time by
 median CUDA time, so values above 1× favor CUDA. Both paths start and end with
@@ -192,18 +192,21 @@ Compare [encoded sizes](BENCHMARKS.md#64-mib-encoded-size) alongside speed.
 
 ![64 MiB host-byte compression and decompression speedups on RTX 4090](benchmarks/figures/cpu-speedup.png)
 
-At **64 KiB**, CPU zlib decoded all five inputs faster. CUDA compressed
-float32 and random bytes faster. At **1 MiB**, CUDA led compression for all
-five inputs and decompression for zeros and float32. Results depend on the
-workload, input size and output format.
+At **1 MiB**, CUDA compressed all five inputs faster and decoded zeros and
+Gaussian float32 faster. CPU zlib decoded all five **64 KiB** inputs faster.
+[Short-call timings varied](BENCHMARKS.md#repeatability-at-64-kib) on the shared workstation.
 
+- **[Compression to host bytes](BENCHMARKS.md#pinned-compression-output)** — The table uses
+  the original NumPy download. On 64 MiB of float32 data, calling
+  `compress_zlib_host(...).tobytes()` cut the median from 112.8 to 67.8 ms
+  in a separate paired comparison.
 - **[Small files](BENCHMARKS.md#independent-small-files-on-rtx-4090)** — Packing 128 independent
-  64 KiB files gave **2.84–31.22×** CPU compression throughput. Decompression
-  reached **12.17×** CPU throughput for zeros, **2.24×** for text and **1.02×**
+  64 KiB files gave **2.63–34.49×** CPU compression throughput. Decompression
+  reached **12.22×** CPU throughput for zeros, **2.50×** for text and **1.01×**
   for random bytes.
 - **[Host output](BENCHMARKS.md#consumer-output-formats-on-rtx-4090)** — Decoding 64 MiB of
-  float32 data took **26.4 ms** for a pinned NumPy array, **26.3 ms** for a
-  memoryview and **78.0 ms** for Python `bytes` on CUDA.
+  float32 data took **22.2 ms** for a pinned NumPy array, **22.3 ms** for a
+  memoryview and **75.0 ms** for Python `bytes` on CUDA.
 - **[Resident decoding](BENCHMARKS.md#resident-checked-decoding-on-rtx-4090)** — The checked
   JIT measurements keep inputs, outputs and status on the GPU. They exclude
   transfers and host checks.
@@ -211,9 +214,10 @@ workload, input size and output format.
 The [RTX 4090 Nsight profiles](PROFILING.md) show compression and
 decompression kernel stages, transfers, host validation and output copies.
 These captures include profiler overhead. The table above uses separate
-uninstrumented runs. [Follow-up experiments](experiments/RTX4090_OPTIMIZATIONS.md)
-measure pinned compression output, dynamic header validation and warp-based
-Huffman encoding independently against the profiled codec.
+uninstrumented runs. [Changes since the previous baseline](BENCHMARKS.md#change-since-the-previous-rtx-4090-baseline)
+cover four optimization rounds. [Round one](experiments/RTX4090_OPTIMIZATIONS.md)
+measures pinned compression output, dynamic header validation and warp-based
+Huffman encoding.
 [Round two](experiments/RTX4090_ROUND2.md) measures parallel code assignment,
 dynamic header filtering and small-stream decoder selection.
 [Round three](experiments/RTX4090_ROUND3.md) measures short-match encoding,

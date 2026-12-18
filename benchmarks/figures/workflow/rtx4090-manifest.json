@@ -1,17 +1,17 @@
 {
   "exports": {
-    "compress-warmed-loop.pdf": "9d3635eccb51b801b7aa8780e318c6a80687d87102b28a909b89dc4bf914cfdf",
-    "compress-warmed-loop.png": "b2953a77dd0dfaee515fe9671b8366edae395b8b46c601c45568b2838c48d7be",
-    "compress-warmed-loop.svg": "8122179d5112df06b5ddccf81f76be357db952b8d45f9a921b4bed8e399a10d3",
-    "compress-whole-process.pdf": "6d6ec8b87f0cbe1829647905a7d5ed2bec8b9339295617efa4c8a01f0ebdd88a",
-    "compress-whole-process.png": "078cf22d13683c69eb3655b91c1c8a5d617a290ec7dc6a78ef8b68e3b849a9a4",
-    "compress-whole-process.svg": "ebfd12fcd0a3b8385952623018ddf74e3e4e03498eec2f9fec8cc1507918b0ee",
-    "decompress-warmed-loop.pdf": "0ffa072d616120a936635f4e64b2f29ef485ee2d1d42412a2c83e45882edf219",
-    "decompress-warmed-loop.png": "97f86a317953976f7bfd065bf5075f19ff9173455c709724414648f052f08d8a",
-    "decompress-warmed-loop.svg": "2d09bc1cec04f65375c6beeb0f157ef7120ff3919a27f1114be5eb587b0c2d29",
-    "decompress-whole-process.pdf": "e4da58c8d1a8a0c1e01a61aa09c2952373eeb1d4acb735868d3261ee1688e22a",
-    "decompress-whole-process.png": "a8dfe3af21891f5b0c0ccaead896e312146882e9d62928c45c81d4fab3646c99",
-    "decompress-whole-process.svg": "0bd6e51fc3ad665f18446ebd9698a1cc620176bb914c2e67a232c917884c030d"
+    "compress-warmed-loop.pdf": "ee6f1362bc2663eef4442fd74a917686f4548eb22b6336f38fab977f0bf7c6dd",
+    "compress-warmed-loop.png": "dcbda4b0426a51b4af9ec29f232beb0061cdb13a457343b80e1969304840999d",
+    "compress-warmed-loop.svg": "2a38affb53ed6035db8605a112a3726614f5e0a1a30244141b425aeafee3f296",
+    "compress-whole-process.pdf": "e44322d4093a58dc0511ec9f8190a29717ce6b40b06652982f39faefd061436e",
+    "compress-whole-process.png": "bd2dd59ea92d91b4e0f152535c1dacf783393631356a2607ed356460e34a3773",
+    "compress-whole-process.svg": "6d1be02a218710c8c8842e55c6fb071db5106ab9a4b775b8a1bdf25824d9ebb5",
+    "decompress-warmed-loop.pdf": "8e5d24e139279b75b440d217bd798fd9841d6cf1112ffd2c80dd92ca5f677b37",
+    "decompress-warmed-loop.png": "ba24f1037770c70ef4d077322f984bfe7018377dab5b81bffb49d06dca3a3206",
+    "decompress-warmed-loop.svg": "06d6f36b703edf605305bfa569a7715edaf660ae94813638919cf689c1158dce",
+    "decompress-whole-process.pdf": "82971351cff40ae15dc7877135c11836c13698da9c1b728517e979ed7400dec3",
+    "decompress-whole-process.png": "728d82eb433a6a3c1ed5b28aa161250187aa51837dc22528536b9e2accb5d802",
+    "decompress-whole-process.svg": "d2012cf83344926480c229e155fa1852fc6fbaebde418efef65f4acc0b78f488"
   },
   "figures": {
     "compress-warmed-loop": {
@@ -22,15 +22,15 @@
         "other": 0
       },
       "display_bounds_ns": {
-        "end_ns": 15743233140,
-        "start_ns": 3762255568
+        "end_ns": 15764686870,
+        "start_ns": 3800427986
       },
       "exports": {
-        "compress-warmed-loop.pdf": "9d3635eccb51b801b7aa8780e318c6a80687d87102b28a909b89dc4bf914cfdf",
-        "compress-warmed-loop.png": "b2953a77dd0dfaee515fe9671b8366edae395b8b46c601c45568b2838c48d7be",
-        "compress-warmed-loop.svg": "8122179d5112df06b5ddccf81f76be357db952b8d45f9a921b4bed8e399a10d3"
+        "compress-warmed-loop.pdf": "ee6f1362bc2663eef4442fd74a917686f4548eb22b6336f38fab977f0bf7c6dd",
+        "compress-warmed-loop.png": "dcbda4b0426a51b4af9ec29f232beb0061cdb13a457343b80e1969304840999d",
+        "compress-warmed-loop.svg": "2a38affb53ed6035db8605a112a3726614f5e0a1a30244141b425aeafee3f296"
       },
-      "kernel_union_ns": 150968320,
+      "kernel_union_ns": 117644063,
       "operation": "compress",
       "view": "measured_loop"
     },
@@ -42,15 +42,15 @@
         "other": 0
       },
       "display_bounds_ns": {
-        "end_ns": 16241822780,
-        "start_ns": 1014011
+        "end_ns": 16273610166,
+        "start_ns": 1087016
       },
       "exports": {
-        "compress-whole-process.pdf": "6d6ec8b87f0cbe1829647905a7d5ed2bec8b9339295617efa4c8a01f0ebdd88a",
-        "compress-whole-process.png": "078cf22d13683c69eb3655b91c1c8a5d617a290ec7dc6a78ef8b68e3b849a9a4",
-        "compress-whole-process.svg": "ebfd12fcd0a3b8385952623018ddf74e3e4e03498eec2f9fec8cc1507918b0ee"
+        "compress-whole-process.pdf": "e44322d4093a58dc0511ec9f8190a29717ce6b40b06652982f39faefd061436e",
+        "compress-whole-process.png": "bd2dd59ea92d91b4e0f152535c1dacf783393631356a2607ed356460e34a3773",
+        "compress-whole-process.svg": "6d1be02a218710c8c8842e55c6fb071db5106ab9a4b775b8a1bdf25824d9ebb5"
       },
-      "kernel_union_ns": 166094571,
+      "kernel_union_ns": 129408873,
       "operation": "compress",
       "view": "whole_process"
     },
@@ -62,15 +62,15 @@
         "other": 0
       },
       "display_bounds_ns": {
-        "end_ns": 9781134076,
-        "start_ns": 6748807628
+        "end_ns": 9710962850,
+        "start_ns": 6750786017
       },
       "exports": {
-        "decompress-warmed-loop.pdf": "0ffa072d616120a936635f4e64b2f29ef485ee2d1d42412a2c83e45882edf219",
-        "decompress-warmed-loop.png": "97f86a317953976f7bfd065bf5075f19ff9173455c709724414648f052f08d8a",
-        "decompress-warmed-loop.svg": "2d09bc1cec04f65375c6beeb0f157ef7120ff3919a27f1114be5eb587b0c2d29"
+        "decompress-warmed-loop.pdf": "8e5d24e139279b75b440d217bd798fd9841d6cf1112ffd2c80dd92ca5f677b37",
+        "decompress-warmed-loop.png": "ba24f1037770c70ef4d077322f984bfe7018377dab5b81bffb49d06dca3a3206",
+        "decompress-warmed-loop.svg": "06d6f36b703edf605305bfa569a7715edaf660ae94813638919cf689c1158dce"
       },
-      "kernel_union_ns": 308539667,
+      "kernel_union_ns": 226793621,
       "operation": "decompress",
       "view": "measured_loop"
     },
@@ -82,15 +82,15 @@
         "other": 0
       },
       "display_bounds_ns": {
-        "end_ns": 10252940717,
-        "start_ns": 998566
+        "end_ns": 10207405030,
+        "start_ns": 1172107
       },
       "exports": {
-        "decompress-whole-process.pdf": "e4da58c8d1a8a0c1e01a61aa09c2952373eeb1d4acb735868d3261ee1688e22a",
-        "decompress-whole-process.png": "a8dfe3af21891f5b0c0ccaead896e312146882e9d62928c45c81d4fab3646c99",
-        "decompress-whole-process.svg": "0bd6e51fc3ad665f18446ebd9698a1cc620176bb914c2e67a232c917884c030d"
+        "decompress-whole-process.pdf": "82971351cff40ae15dc7877135c11836c13698da9c1b728517e979ed7400dec3",
+        "decompress-whole-process.png": "728d82eb433a6a3c1ed5b28aa161250187aa51837dc22528536b9e2accb5d802",
+        "decompress-whole-process.svg": "d2012cf83344926480c229e155fa1852fc6fbaebde418efef65f4acc0b78f488"
       },
-      "kernel_union_ns": 339482027,
+      "kernel_union_ns": 249529328,
       "operation": "decompress",
       "view": "whole_process"
     }
@@ -108,36 +108,36 @@
   "measurement_sources": {
     "compress": {
       "harness_sha256": "64aef6db9083c6f55e3c35f0b1c2747fb5428c66fffe38f91b076c300fa67631",
-      "revision": "cc1b52dc05b303ce4565231f9b6514dea51dc274",
+      "revision": "0a7dd444930f629c39bccc9ea4dd9ec484a5327f",
       "sha256": {
-        "__init__.py": "2bfa5323a1484465632fa328018c2aac4c4ca565e53032646c0d7031eff850b1",
-        "_codec.py": "0a0a5484f90a55cf53530b3dc837a12b2a293d5bb88c0b9426758d17409af5d2",
-        "_decode_kernels.py": "53bdd16c59ca7ba1b57d6a5284b8444cb325c79219dd1d5f9afc9cb206804991",
-        "_encode_kernels.py": "3573ceff770cd84b706c2dedf136d7ab88955d20bb9114f5aaaea8e12f3a2897",
+        "__init__.py": "fea564d9148b94a2cd4287510e0fddee28ad0410406955ad7cd9a1890c04be5b",
+        "_codec.py": "4f7f02d923cdbca3b0bbdf869e728de08dacf7df04ddaa6ded6386dcdba6588a",
+        "_decode_kernels.py": "988bac34bffe23ed24b02c217fd4c26f8a9d6ea4a8dffa950891b3a89e8ba73c",
+        "_encode_kernels.py": "47dbe3723e68a9862794a70dc1fed5a9c205365e8c70cb1bef9c08f89f6531f7",
         "_errors.py": "2d2efd6cc4ad849873a6a1b6c020c6d5e60459c0cb92860165615a53452a3b75",
         "_ffi.py": "287f9fd239048713ca3c3e119ecc1568e2efa04613a83e5fbd8b0abc5f02eaee",
         "_postprocess.py": "c1ac2370317f08360c857a225bc3be6e96d93d97bc75fe49f9b434954cda8632",
         "jax.py": "5281a522fb4e103d49acb07ab5a57aa1c433524c380bce4cee0eed59b4bb7e79",
-        "native/batch_decode.cuh": "e77123f0595689894b7ec3db818d972e49ec56d962e289e0d5be9727fdaaf124",
+        "native/batch_decode.cuh": "94a0db9ba27351ab7ee898b6c2771ca9b475996f2b5532cfe9c31daf7d32c5b3",
         "native/batch_encode.cuh": "9f162b5e1674d980fdae982cdcca8f6fd4e810df305d8defea69ec6168664289",
-        "native/codec_ffi.cu": "4939538453f36ef4f89405b43ce613cec4d89781ea2bea72f3be340cfd9879e0"
+        "native/codec_ffi.cu": "5df9537215b6cfb70f50fe4a757db76737ff385bfc3d17ed38fa20c8c00a575f"
       }
     },
     "decompress": {
       "harness_sha256": "64aef6db9083c6f55e3c35f0b1c2747fb5428c66fffe38f91b076c300fa67631",
-      "revision": "cc1b52dc05b303ce4565231f9b6514dea51dc274",
+      "revision": "0a7dd444930f629c39bccc9ea4dd9ec484a5327f",
       "sha256": {
-        "__init__.py": "2bfa5323a1484465632fa328018c2aac4c4ca565e53032646c0d7031eff850b1",
-        "_codec.py": "0a0a5484f90a55cf53530b3dc837a12b2a293d5bb88c0b9426758d17409af5d2",
-        "_decode_kernels.py": "53bdd16c59ca7ba1b57d6a5284b8444cb325c79219dd1d5f9afc9cb206804991",
-        "_encode_kernels.py": "3573ceff770cd84b706c2dedf136d7ab88955d20bb9114f5aaaea8e12f3a2897",
+        "__init__.py": "fea564d9148b94a2cd4287510e0fddee28ad0410406955ad7cd9a1890c04be5b",
+        "_codec.py": "4f7f02d923cdbca3b0bbdf869e728de08dacf7df04ddaa6ded6386dcdba6588a",
+        "_decode_kernels.py": "988bac34bffe23ed24b02c217fd4c26f8a9d6ea4a8dffa950891b3a89e8ba73c",
+        "_encode_kernels.py": "47dbe3723e68a9862794a70dc1fed5a9c205365e8c70cb1bef9c08f89f6531f7",
         "_errors.py": "2d2efd6cc4ad849873a6a1b6c020c6d5e60459c0cb92860165615a53452a3b75",
         "_ffi.py": "287f9fd239048713ca3c3e119ecc1568e2efa04613a83e5fbd8b0abc5f02eaee",
         "_postprocess.py": "c1ac2370317f08360c857a225bc3be6e96d93d97bc75fe49f9b434954cda8632",
         "jax.py": "5281a522fb4e103d49acb07ab5a57aa1c433524c380bce4cee0eed59b4bb7e79",
-        "native/batch_decode.cuh": "e77123f0595689894b7ec3db818d972e49ec56d962e289e0d5be9727fdaaf124",
+        "native/batch_decode.cuh": "94a0db9ba27351ab7ee898b6c2771ca9b475996f2b5532cfe9c31daf7d32c5b3",
         "native/batch_encode.cuh": "9f162b5e1674d980fdae982cdcca8f6fd4e810df305d8defea69ec6168664289",
-        "native/codec_ffi.cu": "4939538453f36ef4f89405b43ce613cec4d89781ea2bea72f3be340cfd9879e0"
+        "native/codec_ffi.cu": "5df9537215b6cfb70f50fe4a757db76737ff385bfc3d17ed38fa20c8c00a575f"
       }
     }
   },
@@ -251,12 +251,12 @@
   "publication": {
     "compress": {
       "kind": "portable_measurement",
-      "private_evidence_sha256": "1eeae482fda598a3a30e4a7a22c0fc7a51a0e4307365357e82a07ab6378c7e2b",
+      "private_evidence_sha256": "d4bc047453f0d4842b156e0fe58ced25fe87fa24afd64a327f62567c880d50f8",
       "schema_version": 1
     },
     "decompress": {
       "kind": "portable_measurement",
-      "private_evidence_sha256": "0608972e7607ca1cb715728b8a958463df22dd14498e85775b3f45fc45a4be57",
+      "private_evidence_sha256": "6030042731c683a7c48077f2292c764a24398ba569d3b5af160a8fab6cb9c044",
       "schema_version": 1
     }
   },
@@ -278,8 +278,8 @@
       },
       "extractor_sha256": "62aa8c46cd72c1c967686a64cf29486e96de60a016c7af9c3e4abc6633ad88f9",
       "native_build": {
-        "build_sha256": "23a23c68893180806a6b1ec48a57ce05cb7943c508067a968f1ec049e9833d08",
-        "cache_key": "3237ffaea1e2713e448aac6b8ed63b3f63575871f2cd004c66b744b9fe07f857",
+        "build_sha256": "e0a45973c5689a325f50b013549531de7d36797e9e06f8ab05711ac2cb61b12a",
+        "cache_key": "88072dabeb31f0128c843240ac43f0a19d7aa16bae343d65db9a3a2ce15224ce",
         "ffi_targets": [
           "cuda_zlib_compress_sm_89",
           "cuda_zlib_decompress_sm_89",
@@ -309,15 +309,15 @@
           },
           "jaxlib": "0.11.2",
           "sources": {
-            "batch_decode.cuh": "e77123f0595689894b7ec3db818d972e49ec56d962e289e0d5be9727fdaaf124",
+            "batch_decode.cuh": "94a0db9ba27351ab7ee898b6c2771ca9b475996f2b5532cfe9c31daf7d32c5b3",
             "batch_encode.cuh": "9f162b5e1674d980fdae982cdcca8f6fd4e810df305d8defea69ec6168664289",
-            "codec_ffi.cu": "4939538453f36ef4f89405b43ce613cec4d89781ea2bea72f3be340cfd9879e0",
-            "decoder.cuh": "989cc7666447d6bc5bc1c4219d480ea6476243db16e151ed832adf0d38824d5b",
-            "encoder.cuh": "ee7289cddfd176b8580d06c85b75319a128331fe0ec7f1521129ec3ee42d04bb",
+            "codec_ffi.cu": "5df9537215b6cfb70f50fe4a757db76737ff385bfc3d17ed38fa20c8c00a575f",
+            "decoder.cuh": "b66c29c4f23cdb34faf12ec1c4e8cdbfc258a1d02cf2a0ba966c615867095acf",
+            "encoder.cuh": "9a69872dfd46bd0b8abc66508a8aa5010c84f3cfc7d1be00f5ae16b435238af7",
             "postprocess.cuh": "ca5125639b5691ce3edcc37c4f0c00f88d8470c5073235e5802c375203e7ae81"
           }
         },
-        "library_sha256": "0282f14ea13ca04e501e316a8b1967ecb690fcbb11e28a3bc06768dcb73e5b31"
+        "library_sha256": "8bcbad05585decdf89f0582f8d24791f5ef573722da3d17a99d6cea23a33a5e7"
       }
     },
     "decompress": {
@@ -332,8 +332,8 @@
       },
       "extractor_sha256": "62aa8c46cd72c1c967686a64cf29486e96de60a016c7af9c3e4abc6633ad88f9",
       "native_build": {
-        "build_sha256": "23a23c68893180806a6b1ec48a57ce05cb7943c508067a968f1ec049e9833d08",
-        "cache_key": "3237ffaea1e2713e448aac6b8ed63b3f63575871f2cd004c66b744b9fe07f857",
+        "build_sha256": "e0a45973c5689a325f50b013549531de7d36797e9e06f8ab05711ac2cb61b12a",
+        "cache_key": "88072dabeb31f0128c843240ac43f0a19d7aa16bae343d65db9a3a2ce15224ce",
         "ffi_targets": [
           "cuda_zlib_compress_sm_89",
           "cuda_zlib_decompress_sm_89",
@@ -363,39 +363,39 @@
           },
           "jaxlib": "0.11.2",
           "sources": {
-            "batch_decode.cuh": "e77123f0595689894b7ec3db818d972e49ec56d962e289e0d5be9727fdaaf124",
+            "batch_decode.cuh": "94a0db9ba27351ab7ee898b6c2771ca9b475996f2b5532cfe9c31daf7d32c5b3",
             "batch_encode.cuh": "9f162b5e1674d980fdae982cdcca8f6fd4e810df305d8defea69ec6168664289",
-            "codec_ffi.cu": "4939538453f36ef4f89405b43ce613cec4d89781ea2bea72f3be340cfd9879e0",
-            "decoder.cuh": "989cc7666447d6bc5bc1c4219d480ea6476243db16e151ed832adf0d38824d5b",
-            "encoder.cuh": "ee7289cddfd176b8580d06c85b75319a128331fe0ec7f1521129ec3ee42d04bb",
+            "codec_ffi.cu": "5df9537215b6cfb70f50fe4a757db76737ff385bfc3d17ed38fa20c8c00a575f",
+            "decoder.cuh": "b66c29c4f23cdb34faf12ec1c4e8cdbfc258a1d02cf2a0ba966c615867095acf",
+            "encoder.cuh": "9a69872dfd46bd0b8abc66508a8aa5010c84f3cfc7d1be00f5ae16b435238af7",
             "postprocess.cuh": "ca5125639b5691ce3edcc37c4f0c00f88d8470c5073235e5802c375203e7ae81"
           }
         },
-        "library_sha256": "0282f14ea13ca04e501e316a8b1967ecb690fcbb11e28a3bc06768dcb73e5b31"
+        "library_sha256": "8bcbad05585decdf89f0582f8d24791f5ef573722da3d17a99d6cea23a33a5e7"
       }
     }
   },
   "resource_sample_intervals": {
     "compress": {
-      "maximum_ms": 56.696016,
-      "median_ms": 42.627277,
-      "minimum_ms": 41.333152
+      "maximum_ms": 70.829836,
+      "median_ms": 46.6319515,
+      "minimum_ms": 45.638613
     },
     "decompress": {
-      "maximum_ms": 62.773056,
-      "median_ms": 41.737172,
-      "minimum_ms": 41.285269
+      "maximum_ms": 65.28277,
+      "median_ms": 45.4259335,
+      "minimum_ms": 44.564422
     }
   },
   "schema": 1,
   "source_reports": {
     "compress": {
       "path": "benchmarks/results/workflow/rtx4090-compress-float32.json",
-      "sha256": "afd7d56b2db83eb8165500e12d1f2dbc20930fc767f8332299e694d3ff01b96b"
+      "sha256": "d888d6771f1f70be03ec1a87ad99dbc3736f49f77536d1540ddcc524314ad211"
     },
     "decompress": {
       "path": "benchmarks/results/workflow/rtx4090-decompress-float32.json",
-      "sha256": "2ca5a349641d420bad27da8112b9d83b2a4adf395f4e8f4e7591ab78d21235ad"
+      "sha256": "5f67137d0b593fc6d5a133409aa195b8b15ca09e66ca5a29eee58d26f0ec6e00"
     }
   },
   "stage_styles": {
@@ -496,26 +496,26 @@
   },
   "time_origins": {
     "compress": {
-      "half_bracket_ns": 44338.5,
-      "label": "cuda_zlib:workflow-origin:692783b3f08b4599bc626f2814a03848",
+      "half_bracket_ns": 47069.0,
+      "label": "cuda_zlib:workflow-origin:13593656702a4fbf85e2e56ecf495317",
       "method": "NVTX instant to bracketed monotonic midpoint",
-      "monotonic_after_ns": 4632519279271620,
-      "monotonic_before_ns": 4632519279182943,
-      "monotonic_ns": 4632519279227281,
-      "nsight_ns": 407141914,
+      "monotonic_after_ns": 4641789405824651,
+      "monotonic_before_ns": 4641789405730513,
+      "monotonic_ns": 4641789405777582,
+      "nsight_ns": 414131095,
       "rounding": "integer midpoint rounded down; uncertainty rounded up",
-      "uncertainty_ns": 44339
+      "uncertainty_ns": 47069
     },
     "decompress": {
-      "half_bracket_ns": 45676.0,
-      "label": "cuda_zlib:workflow-origin:32938cadda204feabc8dc75bcc346318",
+      "half_bracket_ns": 46257.0,
+      "label": "cuda_zlib:workflow-origin:a80f2a08444e4757920a5d95bbc11f87",
       "method": "NVTX instant to bracketed monotonic midpoint",
-      "monotonic_after_ns": 4632625772683382,
-      "monotonic_before_ns": 4632625772592030,
-      "monotonic_ns": 4632625772637706,
-      "nsight_ns": 416222670,
+      "monotonic_after_ns": 4641895093720472,
+      "monotonic_before_ns": 4641895093627958,
+      "monotonic_ns": 4641895093674215,
+      "nsight_ns": 413951766,
       "rounding": "integer midpoint rounded down; uncertainty rounded up",
-      "uncertainty_ns": 45676
+      "uncertainty_ns": 46257
     }
   },
   "units": {
@@ -529,9 +529,9 @@
     "compress": [
       {
         "diagnostic_source": 3,
-        "global_pid": 3,
-        "pid": 4,
-        "recorded_timestamp": 149010905,
+        "global_pid": 1,
+        "pid": 2,
+        "recorded_timestamp": 151245531,
         "scope": "worker",
         "severity": "Warning",
         "source": "sqlite",
@@ -542,7 +542,18 @@
         "diagnostic_source": 3,
         "global_pid": 3,
         "pid": 4,
-        "recorded_timestamp": 149016496,
+        "recorded_timestamp": 151256712,
+        "scope": "worker",
+        "severity": "Warning",
+        "source": "sqlite",
+        "text": "Not all NVTX events might have been collected.",
+        "timestamp_type": 2
+      },
+      {
+        "diagnostic_source": 3,
+        "global_pid": 3,
+        "pid": 4,
+        "recorded_timestamp": 151257313,
         "scope": "worker",
         "severity": "Warning",
         "source": "sqlite",
@@ -551,20 +562,9 @@
       },
       {
         "diagnostic_source": 3,
-        "global_pid": 1,
-        "pid": 2,
-        "recorded_timestamp": 149017658,
-        "scope": "worker",
-        "severity": "Warning",
-        "source": "sqlite",
-        "text": "Not all NVTX events might have been collected.",
-        "timestamp_type": 2
-      },
-      {
-        "diagnostic_source": 3,
-        "global_pid": 10,
-        "pid": 11,
-        "recorded_timestamp": 149021776,
+        "global_pid": 7,
+        "pid": 8,
+        "recorded_timestamp": 151258065,
         "scope": "collector",
         "severity": "Warning",
         "source": "sqlite",
@@ -575,7 +575,7 @@
         "diagnostic_source": 3,
         "global_pid": 3,
         "pid": 4,
-        "recorded_timestamp": 149024371,
+        "recorded_timestamp": 151261531,
         "scope": "worker",
         "severity": "Warning",
         "source": "sqlite",
@@ -586,7 +586,7 @@
         "diagnostic_source": 3,
         "global_pid": 3,
         "pid": 4,
-        "recorded_timestamp": 149025383,
+        "recorded_timestamp": 151262232,
         "scope": "worker",
         "severity": "Warning",
         "source": "sqlite",
@@ -595,9 +595,9 @@
       },
       {
         "diagnostic_source": 3,
-        "global_pid": 10,
-        "pid": 11,
-        "recorded_timestamp": 149026755,
+        "global_pid": 7,
+        "pid": 8,
+        "recorded_timestamp": 151262784,
         "scope": "collector",
         "severity": "Warning",
         "source": "sqlite",
@@ -606,9 +606,9 @@
       },
       {
         "diagnostic_source": 3,
-        "global_pid": 10,
-        "pid": 11,
-        "recorded_timestamp": 149027256,
+        "global_pid": 7,
+        "pid": 8,
+        "recorded_timestamp": 151263254,
         "scope": "collector",
         "severity": "Warning",
         "source": "sqlite",
@@ -619,10 +619,10 @@
     "decompress": [
       {
         "diagnostic_source": 3,
-        "global_pid": 3,
-        "pid": 4,
-        "recorded_timestamp": 147030434,
-        "scope": "worker",
+        "global_pid": 6,
+        "pid": null,
+        "recorded_timestamp": 151130057,
+        "scope": "other",
         "severity": "Warning",
         "source": "sqlite",
         "text": "Not all NVTX events might have been collected.",
@@ -630,10 +630,10 @@
       },
       {
         "diagnostic_source": 3,
-        "global_pid": 3,
-        "pid": 4,
-        "recorded_timestamp": 147036535,
-        "scope": "worker",
+        "global_pid": 6,
+        "pid": null,
+        "recorded_timestamp": 151136149,
+        "scope": "other",
         "severity": "Warning",
         "source": "sqlite",
         "text": "No NVTX events collected. Does the process use NVTX?",
@@ -643,7 +643,7 @@
         "diagnostic_source": 3,
         "global_pid": 1,
         "pid": 2,
-        "recorded_timestamp": 147037697,
+        "recorded_timestamp": 151137241,
         "scope": "worker",
         "severity": "Warning",
         "source": "sqlite",
@@ -654,7 +654,7 @@
         "diagnostic_source": 3,
         "global_pid": 7,
         "pid": 8,
-        "recorded_timestamp": 147042036,
+        "recorded_timestamp": 151140867,
         "scope": "collector",
         "severity": "Warning",
         "source": "sqlite",
@@ -663,10 +663,10 @@
       },
       {
         "diagnostic_source": 3,
-        "global_pid": 3,
-        "pid": 4,
-        "recorded_timestamp": 147044600,
-        "scope": "worker",
+        "global_pid": 6,
+        "pid": null,
+        "recorded_timestamp": 151143342,
+        "scope": "other",
         "severity": "Warning",
         "source": "sqlite",
         "text": "CUDA profiling might have not been started correctly.",
@@ -674,10 +674,10 @@
       },
       {
         "diagnostic_source": 3,
-        "global_pid": 3,
-        "pid": 4,
-        "recorded_timestamp": 147045462,
-        "scope": "worker",
+        "global_pid": 6,
+        "pid": null,
+        "recorded_timestamp": 151144514,
+        "scope": "other",
         "severity": "Warning",
         "source": "sqlite",
         "text": "No CUDA events collected. Does the process use CUDA?",
@@ -687,7 +687,7 @@
         "diagnostic_source": 3,
         "global_pid": 7,
         "pid": 8,
-        "recorded_timestamp": 147046845,
+        "recorded_timestamp": 151146077,
         "scope": "collector",
         "severity": "Warning",
         "source": "sqlite",
@@ -698,7 +698,7 @@
         "diagnostic_source": 3,
         "global_pid": 7,
         "pid": 8,
-        "recorded_timestamp": 147047326,
+        "recorded_timestamp": 151146698,
         "scope": "collector",
         "severity": "Warning",
         "source": "sqlite",

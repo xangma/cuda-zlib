@@ -1,13 +1,13 @@
 {
   "artifact_sha256": {},
-  "bin_count": 1020,
+  "bin_count": 1025,
   "exports": {
-    "warmed-loop.pdf": "ecbf82a25e069f075871f847f4358b926ea677df7cb5d10da905d05b9123f3f6",
-    "warmed-loop.png": "1ef2cc1f6bf6b45b0b789a008dab76cb5077eec1233f990ab57785860fa472d7",
-    "warmed-loop.svg": "287085dc68bc188b2df600deb23ffb99528c67f3b42f2d3db25fdf24c830e35d",
-    "whole-process.pdf": "29bc9d12d87094c3e4ed4ed483097ca3dab8683860f0d1fa87df33006f1e51d9",
-    "whole-process.png": "da1ce629a49ebd7f92aee26db80504f3bb3cf983351b516370c3c5ea4b1a73b8",
-    "whole-process.svg": "d50dcfa99fde7494b4d06dbaf1518af23a16e06e75136c2a7e066b2c84589713"
+    "warmed-loop.pdf": "7e5a184e16e47551624a2b89f3134785e54a3092890f2411836c310e0c8a74aa",
+    "warmed-loop.png": "da160f8f4aba89d5d913e5673e5b1fae76da271a4d1d72b7ac3d35c0dbb051bc",
+    "warmed-loop.svg": "aed4f90c0f3b82d1756a8204461c210fdfd91935df3ea458d68e9a86087bc2ad",
+    "whole-process.pdf": "cf7591afa886a5ae8f6147cca5f11ab6f503cc26a0fe30aa98156d553c009f3d",
+    "whole-process.png": "fbdf6591483adae0def3bf49d388ef41d9250ae7f11f59179e69409ef0b45d5d",
+    "whole-process.svg": "e3c2593eb7961f5b6c46bab77dfeab743781ff714a78cbb3fd7deb50d450e413"
   },
   "extractor_sha256": "1cd4f8aa5b1e8ae2e552bf336b2f711c45d6a392d023c7917ae6319fae5697ca",
   "figures": {
@@ -19,15 +19,15 @@
         "other": 0
       },
       "display_bounds_ns": {
-        "end_ns": 9568391122,
-        "start_ns": 6550980358
+        "end_ns": 9580885682,
+        "start_ns": 6653241169
       },
       "exports": {
-        "warmed-loop.pdf": "ecbf82a25e069f075871f847f4358b926ea677df7cb5d10da905d05b9123f3f6",
-        "warmed-loop.png": "1ef2cc1f6bf6b45b0b789a008dab76cb5077eec1233f990ab57785860fa472d7",
-        "warmed-loop.svg": "287085dc68bc188b2df600deb23ffb99528c67f3b42f2d3db25fdf24c830e35d"
+        "warmed-loop.pdf": "7e5a184e16e47551624a2b89f3134785e54a3092890f2411836c310e0c8a74aa",
+        "warmed-loop.png": "da160f8f4aba89d5d913e5673e5b1fae76da271a4d1d72b7ac3d35c0dbb051bc",
+        "warmed-loop.svg": "aed4f90c0f3b82d1756a8204461c210fdfd91935df3ea458d68e9a86087bc2ad"
       },
-      "kernel_union_ns": 310038646,
+      "kernel_union_ns": 225836313,
       "view": "measured_loop"
     },
     "whole-process": {
@@ -38,15 +38,15 @@
         "other": 0
       },
       "display_bounds_ns": {
-        "end_ns": 10192151300,
-        "start_ns": 946693
+        "end_ns": 10243976241,
+        "start_ns": 1083386
       },
       "exports": {
-        "whole-process.pdf": "29bc9d12d87094c3e4ed4ed483097ca3dab8683860f0d1fa87df33006f1e51d9",
-        "whole-process.png": "da1ce629a49ebd7f92aee26db80504f3bb3cf983351b516370c3c5ea4b1a73b8",
-        "whole-process.svg": "d50dcfa99fde7494b4d06dbaf1518af23a16e06e75136c2a7e066b2c84589713"
+        "whole-process.pdf": "cf7591afa886a5ae8f6147cca5f11ab6f503cc26a0fe30aa98156d553c009f3d",
+        "whole-process.png": "fbdf6591483adae0def3bf49d388ef41d9250ae7f11f59179e69409ef0b45d5d",
+        "whole-process.svg": "e3c2593eb7961f5b6c46bab77dfeab743781ff714a78cbb3fd7deb50d450e413"
       },
-      "kernel_union_ns": 340929414,
+      "kernel_union_ns": 248396216,
       "view": "whole_process"
     }
   },
@@ -63,24 +63,24 @@
   ],
   "measurement_source": {
     "harness_sha256": "785e28fd554721c1b4dac55601dd7c5a8f62bfb4137ddf83d6818b1706fcb5b4",
-    "revision": "cc1b52dc05b303ce4565231f9b6514dea51dc274",
+    "revision": "0a7dd444930f629c39bccc9ea4dd9ec484a5327f",
     "sha256": {
-      "__init__.py": "2bfa5323a1484465632fa328018c2aac4c4ca565e53032646c0d7031eff850b1",
-      "_codec.py": "0a0a5484f90a55cf53530b3dc837a12b2a293d5bb88c0b9426758d17409af5d2",
-      "_decode_kernels.py": "53bdd16c59ca7ba1b57d6a5284b8444cb325c79219dd1d5f9afc9cb206804991",
-      "_encode_kernels.py": "3573ceff770cd84b706c2dedf136d7ab88955d20bb9114f5aaaea8e12f3a2897",
+      "__init__.py": "fea564d9148b94a2cd4287510e0fddee28ad0410406955ad7cd9a1890c04be5b",
+      "_codec.py": "4f7f02d923cdbca3b0bbdf869e728de08dacf7df04ddaa6ded6386dcdba6588a",
+      "_decode_kernels.py": "988bac34bffe23ed24b02c217fd4c26f8a9d6ea4a8dffa950891b3a89e8ba73c",
+      "_encode_kernels.py": "47dbe3723e68a9862794a70dc1fed5a9c205365e8c70cb1bef9c08f89f6531f7",
       "_errors.py": "2d2efd6cc4ad849873a6a1b6c020c6d5e60459c0cb92860165615a53452a3b75",
       "_ffi.py": "287f9fd239048713ca3c3e119ecc1568e2efa04613a83e5fbd8b0abc5f02eaee",
       "_postprocess.py": "c1ac2370317f08360c857a225bc3be6e96d93d97bc75fe49f9b434954cda8632",
       "jax.py": "5281a522fb4e103d49acb07ab5a57aa1c433524c380bce4cee0eed59b4bb7e79",
-      "native/batch_decode.cuh": "e77123f0595689894b7ec3db818d972e49ec56d962e289e0d5be9727fdaaf124",
+      "native/batch_decode.cuh": "94a0db9ba27351ab7ee898b6c2771ca9b475996f2b5532cfe9c31daf7d32c5b3",
       "native/batch_encode.cuh": "9f162b5e1674d980fdae982cdcca8f6fd4e810df305d8defea69ec6168664289",
-      "native/codec_ffi.cu": "4939538453f36ef4f89405b43ce613cec4d89781ea2bea72f3be340cfd9879e0"
+      "native/codec_ffi.cu": "5df9537215b6cfb70f50fe4a757db76737ff385bfc3d17ed38fa20c8c00a575f"
     }
   },
   "native_build": {
-    "build_sha256": "23a23c68893180806a6b1ec48a57ce05cb7943c508067a968f1ec049e9833d08",
-    "cache_key": "3237ffaea1e2713e448aac6b8ed63b3f63575871f2cd004c66b744b9fe07f857",
+    "build_sha256": "e0a45973c5689a325f50b013549531de7d36797e9e06f8ab05711ac2cb61b12a",
+    "cache_key": "88072dabeb31f0128c843240ac43f0a19d7aa16bae343d65db9a3a2ce15224ce",
     "ffi_targets": [
       "cuda_zlib_compress_sm_89",
       "cuda_zlib_decompress_sm_89",
@@ -110,15 +110,15 @@
       },
       "jaxlib": "0.11.2",
       "sources": {
-        "batch_decode.cuh": "e77123f0595689894b7ec3db818d972e49ec56d962e289e0d5be9727fdaaf124",
+        "batch_decode.cuh": "94a0db9ba27351ab7ee898b6c2771ca9b475996f2b5532cfe9c31daf7d32c5b3",
         "batch_encode.cuh": "9f162b5e1674d980fdae982cdcca8f6fd4e810df305d8defea69ec6168664289",
-        "codec_ffi.cu": "4939538453f36ef4f89405b43ce613cec4d89781ea2bea72f3be340cfd9879e0",
-        "decoder.cuh": "989cc7666447d6bc5bc1c4219d480ea6476243db16e151ed832adf0d38824d5b",
-        "encoder.cuh": "ee7289cddfd176b8580d06c85b75319a128331fe0ec7f1521129ec3ee42d04bb",
+        "codec_ffi.cu": "5df9537215b6cfb70f50fe4a757db76737ff385bfc3d17ed38fa20c8c00a575f",
+        "decoder.cuh": "b66c29c4f23cdb34faf12ec1c4e8cdbfc258a1d02cf2a0ba966c615867095acf",
+        "encoder.cuh": "9a69872dfd46bd0b8abc66508a8aa5010c84f3cfc7d1be00f5ae16b435238af7",
         "postprocess.cuh": "ca5125639b5691ce3edcc37c4f0c00f88d8470c5073235e5802c375203e7ae81"
       }
     },
-    "library_sha256": "0282f14ea13ca04e501e316a8b1967ecb690fcbb11e28a3bc06768dcb73e5b31"
+    "library_sha256": "8bcbad05585decdf89f0582f8d24791f5ef573722da3d17a99d6cea23a33a5e7"
   },
   "phase_semantics": {
     "decode": {
@@ -153,7 +153,7 @@
   "plotter_sha256": "7fa16c4ea15757fbc07052265bf4fbb9fdaa306833c34f292df2f81c95f2be3e",
   "publication": {
     "kind": "portable_measurement",
-    "private_evidence_sha256": "bdba3cf301ca7f053b6f3773449a677615b977c5200f52a4c19728d735799b6a",
+    "private_evidence_sha256": "e5cea83b7f090111ef9d23a854110430e82c11c3ff93d5a9d7c730172a200f00",
     "schema_version": 1
   },
   "renderer": {
@@ -162,9 +162,9 @@
     "numpy": "2.5.3"
   },
   "resource_sample_intervals": {
-    "maximum_ms": 57.190382,
-    "median_ms": 49.161765,
-    "minimum_ms": 48.374503
+    "maximum_ms": 64.6513,
+    "median_ms": 54.2030625,
+    "minimum_ms": 52.780486
   },
   "resource_timestamp_policy": {
     "cpu_percent": "midpoint of the averaging interval between process-query midpoints",
@@ -172,25 +172,25 @@
     "gpu_owned_memory": "NVML compute-process-query midpoint",
     "rss_bytes": "process-query span midpoint"
   },
-  "sample_count": 206,
+  "sample_count": 187,
   "schema": 1,
   "source_report": "benchmarks/results/timeline/rtx4090-float32.json",
-  "source_report_sha256": "f6436b17f6d6214757cf634935afafffda6e58a2188d261f96eb845e149787f0",
+  "source_report_sha256": "8d1e6948a7a6127b8d81309a31e222da8d9e3e4afb66ca2dab8b2b878011cc47",
   "style_helper_sha256": "aa7e34864b3396b6ea3fcd77a1dbdee35bec99c7cb3d0bb37e12d22abf22ebb8",
   "style_helpers_sha256": {
     "benchmarks/plot_nsight.py": "38bd5f73c4d4d9a64649c040cd165dd2f93ace3a792214f61fc63305b68d46bc",
     "benchmarks/plot_results.py": "aa7e34864b3396b6ea3fcd77a1dbdee35bec99c7cb3d0bb37e12d22abf22ebb8"
   },
   "time_origin": {
-    "half_bracket_ns": 41553.0,
-    "label": "cuda_zlib:origin:ba9edf53be864be09753d18a4b309f29",
+    "half_bracket_ns": 42194.5,
+    "label": "cuda_zlib:origin:085f9e413ac94fe69ba2f240afbb540d",
     "method": "NVTX instant to bracketed monotonic midpoint",
-    "monotonic_after_ns": 4632702978700444,
-    "monotonic_before_ns": 4632702978617338,
-    "monotonic_ns": 4632702978658891,
-    "nsight_ns": 416066203,
+    "monotonic_after_ns": 4641964098485688,
+    "monotonic_before_ns": 4641964098401299,
+    "monotonic_ns": 4641964098443493,
+    "nsight_ns": 416278667,
     "rounding": "integer midpoint rounded down; uncertainty rounded up",
-    "uncertainty_ns": 41553
+    "uncertainty_ns": 42195
   },
   "units": {
     "copy": "MiB completed per bin",
@@ -202,9 +202,9 @@
   "warnings": [
     {
       "diagnostic_source": 3,
-      "global_pid": 8,
+      "global_pid": 6,
       "pid": null,
-      "recorded_timestamp": 9381603266,
+      "recorded_timestamp": 9328604820,
       "scope": "session",
       "severity": "Warning",
       "source": "sqlite",
@@ -213,9 +213,9 @@
     },
     {
       "diagnostic_source": 3,
-      "global_pid": 9,
+      "global_pid": 7,
       "pid": null,
-      "recorded_timestamp": 9381760804,
+      "recorded_timestamp": 9328764741,
       "scope": "other",
       "severity": "Warning",
       "source": "sqlite",
@@ -224,9 +224,9 @@
     },
     {
       "diagnostic_source": 3,
-      "global_pid": 9,
+      "global_pid": 7,
       "pid": null,
-      "recorded_timestamp": 9381762958,
+      "recorded_timestamp": 9328766604,
       "scope": "other",
       "severity": "Warning",
       "source": "sqlite",
@@ -237,7 +237,7 @@
       "diagnostic_source": 3,
       "global_pid": 1,
       "pid": 2,
-      "recorded_timestamp": 9381763880,
+      "recorded_timestamp": 9328767476,
       "scope": "worker",
       "severity": "Warning",
       "source": "sqlite",
@@ -246,9 +246,9 @@
     },
     {
       "diagnostic_source": 3,
-      "global_pid": 10,
-      "pid": 11,
-      "recorded_timestamp": 9381767647,
+      "global_pid": 8,
+      "pid": 9,
+      "recorded_timestamp": 9328771203,
       "scope": "collector",
       "severity": "Warning",
       "source": "sqlite",
@@ -257,9 +257,9 @@
     },
     {
       "diagnostic_source": 3,
-      "global_pid": 9,
+      "global_pid": 7,
       "pid": null,
-      "recorded_timestamp": 9381770382,
+      "recorded_timestamp": 9328774058,
       "scope": "other",
       "severity": "Warning",
       "source": "sqlite",
@@ -268,9 +268,9 @@
     },
     {
       "diagnostic_source": 3,
-      "global_pid": 9,
+      "global_pid": 7,
       "pid": null,
-      "recorded_timestamp": 9381771564,
+      "recorded_timestamp": 9328775271,
       "scope": "other",
       "severity": "Warning",
       "source": "sqlite",
@@ -279,9 +279,9 @@
     },
     {
       "diagnostic_source": 3,
-      "global_pid": 10,
-      "pid": 11,
-      "recorded_timestamp": 9381773207,
+      "global_pid": 8,
+      "pid": 9,
+      "recorded_timestamp": 9328776864,
       "scope": "collector",
       "severity": "Warning",
       "source": "sqlite",
@@ -290,9 +290,9 @@
     },
     {
       "diagnostic_source": 3,
-      "global_pid": 10,
-      "pid": 11,
-      "recorded_timestamp": 9381773698,
+      "global_pid": 8,
+      "pid": 9,
+      "recorded_timestamp": 9328777335,
       "scope": "collector",
       "severity": "Warning",
       "source": "sqlite",

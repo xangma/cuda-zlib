@@ -1,6 +1,6 @@
 # General byte-stream benchmarks
 
-These four benchmarks ran on 2026-12-18 at [`28e7189`](https://github.com/xangma/cuda-zlib/tree/28e7189e7ba8e7ebb5452a82d1c888aac24d971f)
+These four benchmarks ran on 2026-12-18 at [`0a7dd44`](https://github.com/xangma/cuda-zlib/tree/0a7dd444930f629c39bccc9ea4dd9ec484a5327f)
 on a shared RTX 4090 and AMD Threadripper PRO 3995WX workstation. CPU
 comparisons use single-threaded stdlib zlib on the same host. Host-byte
 measurements include packing, transfers and byte copies. Compiled resident
@@ -38,27 +38,52 @@ short and mixed serial workloads on the standard emitter. The FIFO uses fixed
 shared memory; high-expansion streams also use the token-count workspace
 reported below.
 
+## Change since the previous RTX 4090 baseline
+
+The following table compares the [earlier full run](https://github.com/xangma/cuda-zlib/blob/0a7dd444930f629c39bccc9ea4dd9ec484a5327f/BENCHMARKS.md)
+at `28e7189` with `0a7dd44` after four optimization rounds. Each arrow shows
+the earlier and current CUDA median in milliseconds for **64 MiB**, with
+the same input and encoded stream hashes. Compression uses the eager
+device-to-device API. Decoding uses the checked JIT API on stdlib level-6
+streams. Both columns exclude payload transfers. The eager encoder still
+reads status and length metadata on the host.
+
+| Workload | Resident compression (ms) | Speedup | Resident checked decode (ms) | Speedup |
+| --- | ---: | ---: | ---: | ---: |
+| Zero bytes | 2.591 → 1.480 | 1.75× | 2.888 → 2.790 | 1.04× |
+| Generated text | 6.306 → 5.955 | 1.06× | 14.535 → 13.756 | 1.06× |
+| Integer counters | 13.902 → 5.597 | 2.48× | 12.572 → 11.912 | 1.06× |
+| Gaussian float32 | 8.252 → 6.670 | 1.24× | 15.163 → 11.178 | 1.36× |
+| Uniform random bytes | 5.436 → 4.025 | 1.35× | 1.960 → 0.691 | 2.84× |
+
+The largest changes were in counter compression and random-byte decoding.
+These are separate runs on a shared GPU. Small differences can reflect
+changes in load. The [individual experiments](README.md#performance)
+compare builds in alternating order to isolate each change.
+
 ## Single-stream results on RTX 4090
 
-Across the five **64 MiB** inputs, CUDA delivered **16.62–25.50×** the
-throughput of CPU zlib level 1 for compression and **1.32–5.58×** the
+Across the five **64 MiB** inputs, CUDA delivered **16.72–25.78×** the
+throughput of CPU zlib level 1 for compression and **1.35–6.02×** the
 CPU throughput for decoding identical level-6 streams. Both paths start and
-end with Python `bytes`. The CUDA timings include uploads, downloads, memory
+end with Python `bytes`. CUDA timings include uploads, downloads, memory
 allocation, codec status checks and output conversion.
 
 At **1 MiB**, CUDA compressed all five inputs faster. CUDA decoded zeros and
 Gaussian float32 faster, while CPU zlib decoded text, counters and random
 bytes faster. At **64 KiB**, CPU zlib decoded every workload faster. CUDA
-led compression for float32 and random bytes only.
+led compression for float32 in this run.
 
 ### GPU versus CPU, including transfers
 
 **Speedup = CPU median elapsed time / CUDA median elapsed time.** Above 1× favors
 CUDA. Below 1× favors CPU. Compression compares `cuda_compress_host_host` with
 CPU compression. Decompression compares `cuda_decompress_level6_host_host` with
-CPU decoding the identical level-6 stream. The host-array workflow returns a
-read-only NumPy view of pinned storage; the host-byte workflow additionally
-calls `.tobytes()`. CPU speedup uses matching Python `bytes` outputs.
+CPU decoding the identical level-6 stream. The compression benchmark keeps
+the original `np.asarray(compress_zlib(...)).tobytes()` path to compare
+against earlier runs. See [pinned compression output](#pinned-compression-output)
+for the dedicated host API. Decompression uses the pinned host array from
+`decompress_zlib_host` and calls `.tobytes()` for the host-byte result.
 
 ![64 MiB host-byte speedup over same-host CPU on RTX 4090](benchmarks/figures/cpu-speedup.png)
 
@@ -68,11 +93,11 @@ calls `.tobytes()`. CPU speedup uses matching Python `bytes` outputs.
 
 | Workload | Compression vs CPU level 1 | Compression vs CPU level 6 | Decompression vs CPU, level-6 stream |
 | --- | ---: | ---: | ---: |
-| Zero bytes | 17.69× | 40.94× | 5.04× |
-| Generated text | 18.67× | 59.75× | 2.52× |
-| Integer counters | 17.12× | 122.67× | 4.35× |
-| Gaussian float32 | 25.50× | 28.41× | 5.58× |
-| Uniform random bytes | 16.62× | 16.74× | 1.32× |
+| Zero bytes | 20.89× | 48.58× | 5.04× |
+| Generated text | 19.18× | 61.25× | 2.57× |
+| Integer counters | 19.64× | 140.66× | 4.46× |
+| Gaussian float32 | 25.78× | 28.83× | 6.02× |
+| Uniform random bytes | 16.72× | 16.75× | 1.35× |
 
 ### Smaller inputs
 
@@ -81,14 +106,34 @@ decompression uses identical level-6 streams.
 
 | Workload | 64 KiB compression | 1 MiB compression | 64 KiB decompression | 1 MiB decompression |
 | --- | ---: | ---: | ---: | ---: |
-| Zero bytes | 0.08× | 1.66× | 0.23× | 2.56× |
-| Generated text | 0.14× | 2.13× | 0.04× | 0.17× |
-| Integer counters | 0.29× | 3.93× | 0.03× | 0.68× |
-| Gaussian float32 | 1.27× | 16.61× | 0.06× | 1.73× |
-| Uniform random bytes | 1.17× | 14.72× | 0.04× | 0.46× |
+| Zero bytes | 0.09× | 1.90× | 0.26× | 2.58× |
+| Generated text | 0.15× | 2.18× | 0.04× | 0.17× |
+| Integer counters | 0.21× | 7.81× | 0.03× | 0.68× |
+| Gaussian float32 | 1.56× | 20.77× | 0.07× | 1.73× |
+| Uniform random bytes | 0.72× | 19.06× | 0.04× | 0.45× |
 
 Only the three recorded sizes were measured. Lines between points do not
 identify intermediate performance or a crossover size.
+
+#### Repeatability at 64 KiB
+
+Short CUDA calls varied on the shared GPU. We repeated all five 64 KiB
+cases in a fresh process after profiling. The table shows CUDA host-byte
+medians for the full run → repeat and speedups over the repeat's own CPU
+measurements. Both runs use the same native library, payloads, compressed
+streams and sample counts. The main tables and figures retain the full run.
+
+| Workload | Compression (ms) | Decompression (ms) | Repeat vs CPU level 1 | Repeat vs CPU decode |
+| --- | ---: | ---: | ---: | ---: |
+| Zero bytes | 1.123 → 1.153 | 0.800 → 0.821 | 0.09× | 0.25× |
+| Generated text | 2.186 → 2.314 | 2.814 → 2.809 | 0.14× | 0.04× |
+| Integer counters | 5.668 → 2.144 | 12.746 → 6.692 | 0.56× | 0.05× |
+| Gaussian float32 | 2.112 → 2.173 | 6.991 → 3.279 | 1.47× | 0.14× |
+| Uniform random bytes | 2.947 → 1.385 | 1.055 → 0.802 | 1.24× | 0.04× |
+
+To reproduce the [repeat](benchmarks/results/rtx4090-64kib-repeat-20261218.json),
+use the [single-stream command](#reproduce) with `--sizes 65536` and a new
+output path.
 
 ### 64 MiB encoded size
 
@@ -116,11 +161,11 @@ and synchronization are included; startup and warmup compilation are excluded.
 
 | Workload | CUDA resident | CUDA host bytes | CPU level 1 | CPU level 6 |
 | --- | ---: | ---: | ---: | ---: |
-| Zero bytes | 24699.6 | 7916.8 | 447.5 | 193.4 |
-| Generated text | 10149.7 | 3917.8 | 209.9 | 65.6 |
-| Integer counters | 4603.8 | 1029.6 | 60.1 | 8.4 |
-| Gaussian float32 | 7755.4 | 543.1 | 21.3 | 19.1 |
-| Uniform random bytes | 11773.3 | 520.9 | 31.3 | 31.1 |
+| Zero bytes | 43245.7 | 9322.4 | 446.2 | 191.9 |
+| Generated text | 10746.8 | 4021.5 | 209.7 | 65.7 |
+| Integer counters | 11435.0 | 1181.6 | 60.2 | 8.4 |
+| Gaussian float32 | 9595.1 | 548.1 | 21.3 | 19.0 |
+| Uniform random bytes | 15901.1 | 522.8 | 31.3 | 31.2 |
 
 ![Compression throughput across measured sizes on RTX 4090](benchmarks/figures/compression-throughput.png)
 
@@ -135,11 +180,11 @@ have separate timing scopes.
 
 | Workload | CUDA resident, codec stream | CPU, codec stream | CUDA resident, level-6 stream | CUDA host array, level-6 stream | CUDA host bytes, level-6 stream | CPU, level-6 stream |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Zero bytes | 14457.1 | 215.4 | 19627.3 | 10118.0 | 1095.6 | 217.5 |
-| Generated text | 7279.3 | 290.7 | 4371.9 | 3326.8 | 888.8 | 352.8 |
-| Integer counters | 4385.2 | 204.4 | 4832.0 | 3487.9 | 892.8 | 205.1 |
-| Gaussian float32 | 3781.3 | 149.3 | 3985.1 | 2596.3 | 810.8 | 145.4 |
-| Uniform random bytes | 36993.1 | 762.0 | 26608.9 | 5378.2 | 1002.6 | 759.2 |
+| Zero bytes | 15202.9 | 213.3 | 20324.9 | 10100.8 | 1087.5 | 215.9 |
+| Generated text | 8119.2 | 288.5 | 4559.9 | 3381.8 | 905.0 | 351.6 |
+| Integer counters | 4548.9 | 203.8 | 5055.7 | 3589.9 | 906.8 | 203.5 |
+| Gaussian float32 | 5013.6 | 148.9 | 5411.2 | 3100.6 | 872.3 | 144.9 |
+| Uniform random bytes | 63998.3 | 757.8 | 63949.5 | 5981.7 | 1015.9 | 754.2 |
 
 ![Decompression of identical stdlib level-6 streams on RTX 4090](benchmarks/figures/decompression-throughput.png)
 
@@ -159,6 +204,37 @@ All timed calls run to completion. The harness checks the **last output of each
 workflow** against the original bytes outside the timed region. Stdlib decodes
 CUDA output and CUDA decodes independent level-6 streams. A failed check stops the run.
 
+### Pinned compression output
+
+The dedicated `compress_zlib_host` API downloads the exact encoded stream
+to pinned memory. The original route downloads with `np.asarray`.
+Both start with **64 MiB of host input** and finish with `.tobytes()`.
+On float32 and random bytes, pinned downloads cut median end-to-end time
+by about 40%. The difference for zeros was small. Its compressed output
+was only 0.153% of the input.
+
+| Workload | Ordinary (ms) | Pinned (ms) | Speedup | Pinned wins |
+| --- | ---: | ---: | ---: | ---: |
+| Zero bytes | 7.85 | 7.59 | 1.03× | 10/16 |
+| Generated text | 16.12 | 14.41 | 1.12× | 16/16 |
+| Integer counters | 44.64 | 26.34 | 1.69× | 16/16 |
+| Gaussian float32 | 112.77 | 67.84 | 1.66× | 16/16 |
+| Uniform random bytes | 116.83 | 68.84 | 1.70× | 16/16 |
+
+This [separate comparison](benchmarks/results/host-outputs/rtx4090-compression.csv)
+uses two warmup pairs followed by 16 timed pairs per workload, alternating
+the first route. Each call produces fresh Python bytes. After timing, every
+stream is compared with a reference checked by stdlib zlib. The hashes match
+the full benchmark. Compute speedup from the two medians within this table.
+
+Run the [comparison script](benchmarks/compare_compression_outputs.py)
+from the current checkout in the [benchmark environment](#reproduce)
+with a fresh output path.
+
+```sh
+PYTHONPATH=src python benchmarks/compare_compression_outputs.py --output /tmp/compression-outputs.csv
+```
+
 ## Consumer output formats on RTX 4090
 
 These measurements start with **host compressed bytes** and finish with the
@@ -174,11 +250,11 @@ identical stdlib level-6 streams containing Gaussian float32 bytes.
 
 | Raw size | CPU array | CUDA array | CPU memoryview | CUDA memoryview | CPU bytes | CUDA bytes |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 64 KiB | 0.464 | 8.145 | 0.472 | 8.213 | 0.469 | 8.229 |
-| 1 MiB | 5.928 | 3.635 | 5.915 | 3.636 | 5.910 | 3.719 |
-| 64 MiB | 464.140 | 26.379 | 464.203 | 26.316 | 463.976 | 78.011 |
+| 64 KiB | 0.462 | 3.531 | 0.461 | 3.541 | 0.462 | 3.552 |
+| 1 MiB | 5.911 | 3.429 | 5.895 | 3.418 | 5.898 | 3.499 |
+| 64 MiB | 467.167 | 22.240 | 467.613 | 22.283 | 466.692 | 74.960 |
 
-At 64 MiB, CUDA array/memoryview output took about **34% of the time** required
+At 64 MiB, CUDA array/memoryview output took about **30% of the time** required
 for CUDA bytes output. The array and memoryview share the decoded buffer.
 Producing Python bytes adds an allocation and a copy. CPU zlib was faster
 at 64 KiB for all three formats. CUDA was faster at 1 MiB and 64 MiB for this
@@ -219,15 +295,16 @@ alive. File I/O remains outside the timing scope above.
 ## Independent small files on RTX 4090
 
 For **128 independent 64 KiB files**, CUDA's packed host-byte API delivered
-**2.84–31.22×** the compression throughput of CPU zlib level 1. With the same
-level-6 streams, CUDA decompression reached **12.17×** CPU throughput for
-zeros, **2.24×** for text and **1.02×** for random bytes.
+**2.63–34.49×** the compression throughput of CPU zlib level 1. With the same
+level-6 streams, CUDA decompression reached **12.22×** CPU throughput for
+zeros, **2.50×** for text and **1.01×** for random bytes.
 
-For **one file** in this suite, CPU zlib was faster than the CUDA single-file
-API for every workload and size. Compression of 64 KiB random data was close
-to parity. The single-file loop measured 0.92× CPU throughput and the packed
-API measured 1.04×. The [single-stream benchmark](#smaller-inputs) measured
-1.17× on the same payload with a separate sampling schedule.
+For **one file**, CPU zlib decoded every workload and size faster in this suite.
+CUDA led compression for 64 KiB of random bytes only. The single-file loop
+measured 1.13× CPU throughput and the packed API measured 1.33×. The
+[single-stream benchmark](#smaller-inputs) measured 0.72× on the same payload.
+The [repeat at 64 KiB](#repeatability-at-64-kib) measured 1.24×. The
+relative performance at this size was sensitive to the run.
 
 Packing independent streams shares dispatch costs. Each file has its own
 wrapper, history and checksum; batch decoding assigns one CUDA warp per file.
@@ -246,15 +323,15 @@ Decompression uses identical independent stdlib level-6 streams.
 
 | File size | Workload | CPU compression, level 1 | CUDA batch compression, resident | CUDA batch compression, host bytes | CPU decompression | CUDA batch decompression, resident | CUDA batch decompression, host bytes |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 256 B | Zero bytes | 3.48 | 1.27 | 7.27 | 1.27 | 1.56 | 6.93 |
-| 256 B | Generated text | 8.29 | 2.19 | 7.74 | 3.21 | 1.84 | 7.02 |
-| 256 B | Uniform random bytes | 31.16 | 3.61 | 9.12 | 0.58 | 0.97 | 6.92 |
-| 4 KiB | Zero bytes | 7.83 | 2.01 | 9.95 | 14.67 | 1.57 | 7.62 |
-| 4 KiB | Generated text | 19.76 | 3.32 | 11.23 | 8.81 | 3.08 | 9.98 |
-| 4 KiB | Uniform random bytes | 99.57 | 4.91 | 12.99 | 2.40 | 1.11 | 8.26 |
-| 64 KiB | Zero bytes | 105.34 | 30.58 | 37.06 | 203.33 | 2.28 | 16.71 |
-| 64 KiB | Generated text | 249.87 | 10.86 | 49.13 | 92.99 | 19.81 | 41.57 |
-| 64 KiB | Uniform random bytes | 1747.03 | 9.08 | 55.96 | 37.41 | 3.69 | 36.71 |
+| 256 B | Zero bytes | 3.41 | 1.32 | 7.51 | 1.25 | 1.64 | 6.81 |
+| 256 B | Generated text | 8.35 | 1.57 | 7.23 | 3.18 | 1.87 | 7.52 |
+| 256 B | Uniform random bytes | 30.91 | 1.96 | 7.43 | 0.58 | 1.07 | 6.87 |
+| 4 KiB | Zero bytes | 7.90 | 1.18 | 8.00 | 14.66 | 1.55 | 7.60 |
+| 4 KiB | Generated text | 19.96 | 2.58 | 9.39 | 8.80 | 27.69 | 9.83 |
+| 4 KiB | Uniform random bytes | 99.97 | 2.42 | 9.03 | 2.38 | 1.18 | 7.76 |
+| 64 KiB | Zero bytes | 105.42 | 1.87 | 40.07 | 203.64 | 2.28 | 16.66 |
+| 64 KiB | Generated text | 255.39 | 10.18 | 47.54 | 92.96 | 20.06 | 37.22 |
+| 64 KiB | Uniform random bytes | 1719.69 | 6.40 | 49.86 | 34.80 | 3.70 | 34.37 |
 
 ### Small-file plots
 
@@ -307,36 +384,36 @@ API measurements elsewhere; no CPU speedup is inferred from this dataset.
 
 | Stream size | Workload | Compressed bytes | Completed latency (ms) | Throughput (MiB/s) |
 | --- | --- | ---: | ---: | ---: |
-| 64 KiB | Zero bytes | 84 | 0.215 | 290.0 |
-| 64 KiB | Generated text | 7064 | 2.233 | 28.0 |
-| 64 KiB | Integer counters | 22701 | 8.953 | 7.0 |
-| 64 KiB | Gaussian float32 | 60709 | 7.304 | 8.6 |
-| 64 KiB | Uniform random bytes | 65562 | 0.237 | 263.3 |
-| 128 KiB | Zero bytes | 149 | 0.358 | 349.3 |
-| 128 KiB | Generated text | 13844 | 4.712 | 26.5 |
-| 128 KiB | Integer counters | 45357 | 6.051 | 20.7 |
-| 128 KiB | Gaussian float32 | 121355 | 2.654 | 47.1 |
-| 128 KiB | Uniform random bytes | 131118 | 0.402 | 310.7 |
-| 256 KiB | Zero bytes | 277 | 0.385 | 648.9 |
-| 256 KiB | Generated text | 27438 | 9.035 | 27.7 |
-| 256 KiB | Integer counters | 90669 | 6.190 | 40.4 |
-| 256 KiB | Gaussian float32 | 242724 | 2.721 | 91.9 |
-| 256 KiB | Uniform random bytes | 262230 | 0.442 | 565.3 |
-| 1 MiB | Zero bytes | 1039 | 0.562 | 1779.6 |
-| 1 MiB | Generated text | 108353 | 9.985 | 100.1 |
-| 1 MiB | Integer counters | 362577 | 6.329 | 158.0 |
-| 1 MiB | Gaussian float32 | 970987 | 2.864 | 349.2 |
-| 1 MiB | Uniform random bytes | 1048902 | 0.415 | 2409.4 |
-| 8 MiB | Zero bytes | 8163 | 1.733 | 4616.5 |
-| 8 MiB | Generated text | 863857 | 10.376 | 771.0 |
-| 8 MiB | Integer counters | 2900368 | 6.435 | 1243.3 |
-| 8 MiB | Gaussian float32 | 7768654 | 3.924 | 2038.9 |
-| 8 MiB | Uniform random bytes | 8391174 | 0.447 | 17903.8 |
-| 64 MiB | Zero bytes | 65238 | 2.888 | 22159.4 |
-| 64 MiB | Generated text | 6907553 | 14.535 | 4403.0 |
-| 64 MiB | Integer counters | 23203543 | 12.572 | 5090.8 |
-| 64 MiB | Gaussian float32 | 62154385 | 15.163 | 4220.8 |
-| 64 MiB | Uniform random bytes | 67129345 | 1.960 | 32656.9 |
+| 64 KiB | Zero bytes | 84 | 0.201 | 310.8 |
+| 64 KiB | Generated text | 7064 | 2.247 | 27.8 |
+| 64 KiB | Integer counters | 22701 | 6.220 | 10.0 |
+| 64 KiB | Gaussian float32 | 60709 | 2.625 | 23.8 |
+| 64 KiB | Uniform random bytes | 65562 | 0.202 | 308.7 |
+| 128 KiB | Zero bytes | 149 | 0.334 | 374.2 |
+| 128 KiB | Generated text | 13844 | 4.693 | 26.6 |
+| 128 KiB | Integer counters | 45357 | 6.040 | 20.7 |
+| 128 KiB | Gaussian float32 | 121355 | 2.609 | 47.9 |
+| 128 KiB | Uniform random bytes | 131118 | 0.376 | 332.7 |
+| 256 KiB | Zero bytes | 277 | 0.379 | 658.9 |
+| 256 KiB | Generated text | 27438 | 9.041 | 27.7 |
+| 256 KiB | Integer counters | 90669 | 6.024 | 41.5 |
+| 256 KiB | Gaussian float32 | 242724 | 2.630 | 95.1 |
+| 256 KiB | Uniform random bytes | 262230 | 0.403 | 620.5 |
+| 1 MiB | Zero bytes | 1039 | 0.557 | 1794.3 |
+| 1 MiB | Generated text | 108353 | 9.881 | 101.2 |
+| 1 MiB | Integer counters | 362577 | 6.286 | 159.1 |
+| 1 MiB | Gaussian float32 | 970987 | 2.679 | 373.2 |
+| 1 MiB | Uniform random bytes | 1048902 | 0.385 | 2595.0 |
+| 8 MiB | Zero bytes | 8163 | 1.661 | 4817.0 |
+| 8 MiB | Generated text | 863857 | 10.078 | 793.8 |
+| 8 MiB | Integer counters | 2900368 | 6.275 | 1274.9 |
+| 8 MiB | Gaussian float32 | 7768654 | 3.325 | 2406.2 |
+| 8 MiB | Uniform random bytes | 8391174 | 0.394 | 20283.7 |
+| 64 MiB | Zero bytes | 65238 | 2.790 | 22935.7 |
+| 64 MiB | Generated text | 6907553 | 13.756 | 4652.6 |
+| 64 MiB | Integer counters | 23203543 | 11.912 | 5372.7 |
+| 64 MiB | Gaussian float32 | 62154385 | 11.178 | 5725.8 |
+| 64 MiB | Uniform random bytes | 67129345 | 0.691 | 92598.6 |
 
 ![Resident checked decode latency and throughput on RTX 4090](benchmarks/figures/resident-checked.png)
 
@@ -356,7 +433,7 @@ under a 1 GiB retention threshold. This excludes JAX inputs and outputs.
 See [workspace bounds](README.md#installation).
 
 ```sh
-git checkout 28e7189e7ba8e7ebb5452a82d1c888aac24d971f
+git checkout 0a7dd444930f629c39bccc9ea4dd9ec484a5327f
 CUDACXX=/path/to/nvcc CUDA_ZLIB_CACHE_DIR=/path/to/codec-cache \
   XLA_PYTHON_CLIENT_PREALLOCATE=false CUDA_ZLIB_WORKSPACE_RETENTION_BYTES=1073741824 \
   PYTHONPATH=src python benchmarks/profile_resident.py --sizes 65536 131072 262144 1048576 8388608 67108864 \
@@ -393,9 +470,9 @@ JAX reported CUDA platform `cuda 12090`; the native codec compiler was
 version describe different components.
 File dates use Europe/London; `created_utc` timestamps in the portable reports use UTC.
 
-The measured checkout [`28e7189`](https://github.com/xangma/cuda-zlib/tree/28e7189e7ba8e7ebb5452a82d1c888aac24d971f) includes the
-[compression changes](https://github.com/xangma/cuda-zlib/commit/4f80dbfbab0d9139d9a7ab0bf1ecdc26f518dbe9)
-and the [decompression changes](https://github.com/xangma/cuda-zlib/commit/28e7189e7ba8e7ebb5452a82d1c888aac24d971f).
+The measured checkout [`0a7dd44`](https://github.com/xangma/cuda-zlib/tree/0a7dd444930f629c39bccc9ea4dd9ec484a5327f)
+includes all [four optimization rounds](README.md#performance).
+
 The portable reports record the Git revision, harness and codec source hashes.
 The `native_build` record identifies the loaded library, compiler, flags,
 source and header hashes and FFI targets. The single-stream and small-file
@@ -403,9 +480,9 @@ reports store this record under `environment`. Each figure manifest pins
 its input report and exports.
 
 All four datasets identify native library SHA-256
-`814a6ec28fc8f2ba00aed5a8a3a15489c78864ac1a0189f934cc0042ec259319`,
-cache key `3237ffaea1e2713e448aac6b8ed63b3f63575871f2cd004c66b744b9fe07f857`
-and build SHA-256 `23a23c68893180806a6b1ec48a57ce05cb7943c508067a968f1ec049e9833d08`.
+`8bcbad05585decdf89f0582f8d24791f5ef573722da3d17a99d6cea23a33a5e7`,
+cache key `88072dabeb31f0128c843240ac43f0a19d7aa16bae343d65db9a3a2ce15224ce`
+and build SHA-256 `e0a45973c5689a325f50b013549531de7d36797e9e06f8ab05711ac2cb61b12a`.
 
 All four runs reused the prebuilt library from a dedicated cache. The
 `compile_kernels` time covers loading and FFI registration. The single-stream
@@ -413,8 +490,8 @@ and batch benchmarks also record startup times and final workspace usage.
 
 | Run | Imports and CUDA init (s) | Native load and registration (s) | Reserved workspace after run (MiB) | Live scratch after run (bytes) |
 | --- | ---: | ---: | ---: | ---: |
-| Single streams | 0.917 | 0.008 | 576 | 0 |
-| Small-file batches | 0.860 | 0.008 | 64 | 0 |
+| Single streams | 0.877 | 0.009 | 576 | 0 |
+| Small-file batches | 0.871 | 0.009 | 64 | 0 |
 
 The release threshold was **1 GiB**. Reserved pages permit reuse and remain
 allocated after scratch is freed. Peak usage can exceed the retention threshold.
@@ -439,7 +516,7 @@ cache directory.
 ```sh
 git clone https://github.com/xangma/cuda-zlib.git
 cd cuda-zlib
-git checkout 28e7189e7ba8e7ebb5452a82d1c888aac24d971f
+git checkout 0a7dd444930f629c39bccc9ea4dd9ec484a5327f
 python -m pip install ".[cuda12]" "jax==0.11.2" "jaxlib==0.11.2" "numpy==2.2.6" matplotlib
 export PYTHONPATH=src CUDA_VISIBLE_DEVICES=0 XLA_PYTHON_CLIENT_PREALLOCATE=false
 export CUDA_ZLIB_CACHE_DIR=/path/to/codec-cache CUDACXX=/path/to/nvcc
@@ -483,9 +560,8 @@ python benchmarks/verify_figures.py
 ```
 
 The [publication settings](benchmarks/figures/publication.json) pin the four
-RTX 4090 benchmarks to `28e7189` and the three [Nsight figure sets](PROFILING.md)
-to `cc1b52d`. The codec source hashes match across the two revisions. Each
-run records its own native library hash. The verifier checks source, report,
+RTX 4090 benchmarks and three [Nsight figure sets](PROFILING.md) to `0a7dd44`.
+They used the same native library. The verifier checks source, report,
 renderer and figure hashes.
 
 To run CPU-only measurements, install NumPy and use `--cpu-only`.
