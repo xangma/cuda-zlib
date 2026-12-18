@@ -329,8 +329,19 @@ For a **1.10×** throughput gain at fixed size, total time must fall by
 The [follow-up decoder experiment](experiments/RTX4090_DESCRIPTION.md)
 reduced description time by **60% on counters**, **51% on text** and
 **18% on float32** in separate 64 MiB traces. Reference refinement then
-took the largest share on text. The figures here retain the measured
-`d1ceefd` baseline.
+took the largest share on text. [Shorter initial walks and sparse updates](experiments/RTX4090_REFINEMENT.md)
+cut refinement time from **3.89 to 2.39 ms on text**, **1.74 to 1.24 ms
+on counters** and **0.63 to 0.36 ms on float32**.
+
+In the [next 64 MiB comparison](experiments/RTX4090_EMISSION.md), cooperative
+copies reduced text emission from **2.632 to 0.865 ms**. Recognizing two-bit
+matches reduced counter description from **2.145 to 1.706 ms**.
+
+[Parallel Huffman decoding](experiments/RTX4090_HUFFMAN.md) then cut
+64 MiB description time from **2.531 to 0.828 ms on text** and **3.206 to
+2.622 ms on float32**. Reference refinement now takes **48.6%** of summed
+kernel time on text. Description remains the largest stage on counters and
+float32. The figures here retain the measured `d1ceefd` baseline.
 
 For compression, the [encoder measurements](experiments/RTX4090_REPLAY.md#compression)
 point to match finding and token collection, followed by output packing

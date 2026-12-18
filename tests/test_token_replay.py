@@ -95,6 +95,127 @@ def test_checked_replay_limits_and_recovery(counts, dense, cuda_device, monkeypa
                 _assert_bytes(result, raw, device)
 
 
+def _sparse_stream(middle_matches):
+    rng = random.Random(836)
+    output = bytearray(rng.randbytes(32768))
+    writer = _Writer()
+    writer.aligned(_stored(output, final=False))
+    # On a 16 KiB block each length-three match saves two tokens.
+    # 256 matches land on the sparse cutoff. One more in the middle
+    # block forces a dense pass over the whole stream.
+    for index, count in enumerate((255, middle_matches, 256)):
+        ll, dd = _match_block_header(writer, "dynamic", final=index == 2)
+        _match(writer, output, 3, 32768, ll, dd)
+        for _ in range(count - 1):
+            _match(writer, output, 3, 3, ll, dd)
+        tail = rng.randbytes(16384 - 3 * count)
+        _literals(writer, tail, ll)
+        output.extend(tail)
+        writer.put(*ll[256])
+    return _wrap(writer.finish(), output), bytes(output)
+
+
+@pytest.mark.parametrize("middle_matches", [256, 257])
+def test_sparse_stream_oracle(middle_matches):
+    stream, raw = _sparse_stream(middle_matches)
+    assert zlib.decompress(stream) == raw
+
+
+def _cooperative_stream(mixed):
+    output = bytearray(random.Random(437).randbytes(512))
+    writer = _Writer()
+    writer.aligned(_stored(output, final=False))
+    ll, dd = _match_block_header(writer, "dynamic", final=not mixed)
+    # Vary the period independently of the length. Cover partial, full
+    # and repeated 16-byte copies, plus seeds across group boundaries.
+    lengths = (3, 15, 16, 17, 31, 32, 33, 258)
+    distances = (1, 3, 7, 15, 16, 17, 31, 32, 33, 257, 511)
+    for index in range(32 * 32 + 14):
+        if index % 31 == 0:
+            writer.put(*ll[index % 256])
+            output.append(index % 256)
+        else:
+            _match(writer, output, lengths[index % len(lengths)],
+                   distances[index % len(distances)], ll, dd)
+    # Only the last match violates a 16 KiB window. It occupies lane
+    # group 14 of a partial batch.
+    _match(writer, output, 17, 32768, ll, dd)
+    writer.put(*ll[256])
+    if mixed:
+        # A short final block routes the chain through emit_blocks.
+        ll, _ = _match_block_header(writer, "dynamic")
+        _literals(writer, b"end", ll)
+        output.extend(b"end")
+        writer.put(*ll[256])
+    return _wrap(writer.finish(), output), bytes(output)
+
+
+@pytest.mark.parametrize("mixed", [False, True])
+def test_cooperative_stream_oracle(mixed):
+    stream, raw = _cooperative_stream(mixed)
+    assert zlib.decompress(stream) == raw
+    assert 4 * (len(stream) - 6) <= len(raw) < 64 * (len(stream) - 6)
+
+
+@pytest.mark.parametrize("make_stream,parameter", [
+    (_sparse_stream, 256), (_sparse_stream, 257),
+    (_cooperative_stream, False), (_cooperative_stream, True),
+])
+def test_checked_replay_sparse_and_mixed(make_stream, parameter, cuda_device, monkeypatch):
+    import jax
+
+    device = jax.devices("gpu")[cuda_device]
+    stream, raw = make_stream(parameter)
+    decode = _limited_checked_decoder(device, len(raw), blocks=4)
+    restricted = _header(cmf=0x68) + stream[2:]
+    corrupt = stream[:-1] + bytes([stream[-1] ^ 1])
+    with _no_cpu_codec(monkeypatch):
+        for data, expected in [(stream, 0), (restricted, 6), (corrupt, 21), (stream, 0)]:
+            result, status = decode(jax.device_put(np.frombuffer(data, np.uint8), device))
+            np.testing.assert_array_equal(np.asarray(status), [expected, 0])
+            if not expected:
+                _assert_bytes(result, raw, device)
+
+
+def _paired_stream(length, distance):
+    # Each tree has a one-bit zero code. Length 11 and distance 5
+    # need extra bits and must bypass the two-bit shortcut.
+    literals = [0] * (258 + length - 3)
+    literals[65], literals[66], literals[256], literals[-1] = 2, 3, 3, 1
+    distances = [0] * 6
+    distances[distance - 1] = distances[5] = 1
+    widths = [2] * 4 + [0] * 15
+    writer = _Writer()
+    output = bytearray(range(256))
+    writer.aligned(_stored(output, final=False))
+    writer.fields(_dynamic_header(len(literals), len(distances), widths))
+    codes = _codes(widths)
+    writer.fields(codes[w] for w in literals + distances)
+    ll, dd = _codes(literals), _codes(distances)
+    # Vary bit alignment and interleave matches using the other distance.
+    for i in range(8192):
+        value = 65 + (i % 3 != 0)
+        writer.put(*ll[value])
+        output.append(value)
+        _match(writer, output, length, 7 if i % 37 == 0 else distance, ll, dd)
+    writer.put(*ll[256])
+    return _wrap(writer.finish(), output), bytes(output)
+
+
+@pytest.mark.parametrize("length,distance", [(3, 4), (10, 1), (11, 4), (3, 5)])
+def test_checked_replay_two_bit_pairs(length, distance, cuda_device, monkeypatch):
+    import jax
+
+    device = jax.devices("gpu")[cuda_device]
+    stream, raw = _paired_stream(length, distance)
+    assert zlib.decompress(stream) == raw
+    decode = _limited_checked_decoder(device, len(raw), blocks=2)
+    with _no_cpu_codec(monkeypatch):
+        result, status = decode(jax.device_put(np.frombuffer(stream, np.uint8), device))
+        np.testing.assert_array_equal(np.asarray(status), [0, 0])
+        _assert_bytes(result, raw, device)
+
+
 def _straddling_stream():
     # Distinct history bytes expose a lost high bit in the distance.
     output = bytearray(random.Random(731).randbytes(32768))
@@ -143,6 +264,75 @@ def test_checked_replay_straddling_match(cuda_device, monkeypatch):
     restricted = _header(cmf=0x68) + stream[2:]
     with _no_cpu_codec(monkeypatch):
         for data, expected in [(stream, 0), (truncated, 1), (restricted, 6), (stream, 0)]:
+            result, status = decode(jax.device_put(np.frombuffer(data, np.uint8), device))
+            np.testing.assert_array_equal(np.asarray(status), [expected, 0])
+            if not expected:
+                _assert_bytes(result, raw, device)
+
+
+def _tile_stream(width, count):
+    # The stored prefix makes the output large enough for one replay slot.
+    # Give the dynamic block a usable distance tree even though all its
+    # tokens are literals, so it can take the parallel parser.
+    rng = random.Random(812)
+    prefix = rng.randbytes(12288)
+    writer = _Writer()
+    writer.aligned(_stored(prefix, final=False))
+    if width == 6:
+        # Nearly uniform codes. Occasionally change width in the middle of
+        # a warp, then restart from the end of the longer token.
+        lengths = [6] * 62 + [7] * 3 + [0] * 191 + [7]
+        body = bytes(62 if i % 47 == 19 else i % 62 for i in range(count))
+    elif width == 7:
+        # Keep a quarter of the code space at a different width to exercise
+        # the speculative parser. Even shifted runs of zero decode at 7 bits.
+        lengths = [7] * 95 + [8] * 64 + [0] * 97 + [7]
+        body = bytes(count)
+    elif width == 8:
+        lengths = [7] * 32 + [8] * 191 + [0] * 33 + [8]
+        body = bytes(rng.randrange(32, 223) for _ in range(count))
+    else:
+        # Complete tree with codes both inside and beyond the primary table.
+        assert width == 15
+        lengths = list(range(1, 16)) + [0] * 241 + [15]
+        body = bytes(rng.randrange(15) for _ in range(count))
+    code_lengths = [4] * 16 + [0] * 3
+    writer.fields(_dynamic_header(257, 1, code_lengths))
+    codes = _codes(code_lengths)
+    writer.fields(codes[n] for n in lengths + [1])
+    literals = _codes(lengths)
+    _literals(writer, body, literals)
+    writer.put(*literals[256])
+    return _wrap(writer.finish(), prefix + body), prefix + body
+
+
+_TILE_CASES = [
+    # Eight-bit codes put EOB immediately before, at or after a full warp.
+    (8, 8191), (8, 8192), (8, 8193),
+    # Seven-bit codes never align at lane one's speculative start. Only
+    # lane zero advances, 293 literals per wave. The second case must retry.
+    (7, 9000), (7, 12000), (6, 12000), (15, 10000),
+]
+
+
+@pytest.mark.parametrize("width,count", _TILE_CASES)
+def test_tile_stream_oracle(width, count):
+    stream, raw = _tile_stream(width, count)
+    assert zlib.decompress(stream) == raw
+    with pytest.raises(zlib.error):
+        zlib.decompress(stream[:-5] + stream[-4:])
+
+
+@pytest.mark.parametrize("width,count", _TILE_CASES)
+def test_checked_replay_tile_boundaries(width, count, cuda_device, monkeypatch):
+    import jax
+
+    device = jax.devices("gpu")[cuda_device]
+    stream, raw = _tile_stream(width, count)
+    decode = _limited_checked_decoder(device, len(raw), blocks=2)
+    truncated = stream[:-5] + stream[-4:]
+    with _no_cpu_codec(monkeypatch):
+        for data, expected in [(stream, 0), (truncated, 1), (stream, 0)]:
             result, status = decode(jax.device_put(np.frombuffer(data, np.uint8), device))
             np.testing.assert_array_equal(np.asarray(status), [expected, 0])
             if not expected:

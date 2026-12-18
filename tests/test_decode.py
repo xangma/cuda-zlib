@@ -323,6 +323,9 @@ def _grid_stride_stream():
     return _wrap(body, prefix + suffix), prefix + suffix
 
 
+_REFINEMENT_BOUNDARIES = (15, 16, 1023, 1024)
+
+
 def _deep_reference_stream(match_blocks):
     seed = bytes(range(256)) + b"\x00\x01"
     fixed = _codes([8] * 144 + [9] * 112 + [7] * 24 + [8] * 8)
@@ -382,7 +385,7 @@ def test_handbuilt_deflate_fixtures_match_independent_stdlib():
     assert zlib.decompress(payload) == raw
     # stdlib accepts this smaller CINFO despite its over-window distance.
     assert zlib.decompress(small_window) == raw
-    for match_blocks in (257, 1050):
+    for match_blocks in (*_REFINEMENT_BOUNDARIES, 257, 1050):
         payload, raw = _deep_reference_stream(match_blocks)
         assert zlib.decompress(payload) == raw
     for prefix_bytes in (65537, 1048577):
@@ -973,7 +976,7 @@ def test_jit_checked_medium_repetition_respects_declared_window(
     _assert_bytes(recovered, raw, device)
 
 
-@pytest.mark.parametrize("match_blocks", [257, 1050], ids=["two-rounds", "three-rounds"])
+@pytest.mark.parametrize("match_blocks", [*_REFINEMENT_BOUNDARIES, 257, 1050])
 def test_jit_checked_deep_cross_block_references(
     cuda_device, forbid_cpu_inflation, match_blocks,
 ):
@@ -982,10 +985,14 @@ def test_jit_checked_deep_cross_block_references(
 
     device = jax.devices("gpu")[cuda_device]
     payload, raw = _deep_reference_stream(match_blocks)
-    # Both exceed SmallDecode's output limit; their chains need 2/3 32-hop rounds.
-    assert len(raw) > 65536
     source = jax.device_put(np.frombuffer(payload, np.uint8), device)
-    decode = jax.jit(lambda value: decompress_zlib_checked(value, len(raw), device))
+    if match_blocks in _REFINEMENT_BOUNDARIES:
+        # Force the general decoder with exactly one seed and N matches.
+        # Depths 16 and 1024 need one more pass than 15 and 1023.
+        decode = _limited_checked_decoder(device, len(raw), blocks=match_blocks + 1)
+    else:
+        assert len(raw) > 65536
+        decode = jax.jit(lambda value: decompress_zlib_checked(value, len(raw), device))
     result, metadata = decode(source)
     assert result.devices() == metadata.devices() == {device}
     np.testing.assert_array_equal(np.asarray(metadata), [0, 0])

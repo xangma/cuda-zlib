@@ -434,6 +434,7 @@ __global__ void ChainStatus(const U32* block_count, const U32* chain_status,
   if (!error && *block_count > capacity) error = 9;
   state->status = error;
   state->active = 0;
+  state->sparse = 0;
   state->selector = 0;
   state->pending = 0;
   state->refine_status = 0;
@@ -450,7 +451,7 @@ __global__ void EmissionStatus(const U32* input, const U32* block_count,
   U32 error = 0, external = 0;
   for (U32 i = threadIdx.x; i < blocks; i += blockDim.x) {
     error = max(error, input[i]);
-    external = max(external, input[blocks + i]);
+    external |= input[blocks + i];
   }
   errors[threadIdx.x] = error;
   pending[threadIdx.x] = external;
@@ -458,28 +459,39 @@ __global__ void EmissionStatus(const U32* input, const U32* block_count,
   for (U32 stride = 128; stride; stride >>= 1) {
     if (threadIdx.x < stride) {
       errors[threadIdx.x] = max(errors[threadIdx.x], errors[threadIdx.x + stride]);
-      pending[threadIdx.x] = max(pending[threadIdx.x], pending[threadIdx.x + stride]);
+      pending[threadIdx.x] |= pending[threadIdx.x + stride];
     }
     __syncthreads();
   }
   if (!threadIdx.x) {
     state->status = errors[0];
     state->active = !errors[0] && pending[0];
+    // Any ordinary reference sets bit zero and requires the dense path.
+    state->sparse = pending[0] == decoder::SPARSE_REFERENCES;
     state->selector = 0;
     state->pending = 0;
     state->refine_status = 0;
   }
 }
 
-// Ordinary emission flattens local matches, leaving at most blocks-1
-// backward links. Replay can also leave intra-block links. Every link
-// strictly decreases the output offset, so output size bounds that depth.
-// At most six 32-hop passes suffice even at the 256 MiB limit.
-U32 RefinementRounds(U32 bound) {
+// Limit dependent loads in the first pass. Later passes can follow
+// longer walks because they read the shortcuts made by earlier passes.
+constexpr U32 RefinementHops(U32 round) { return round ? 63u : 15u; }
+
+// Each pass reads the initial root plus up to RefinementHops links. An
+// unresolved root skips at least 16 original links after the first pass
+// and at least 64 times as many with each further pass. Ordinary emission
+// bounds the chain by the block count. Replay can leave intra-block links,
+// so use the output size to bound the strictly decreasing offsets.
+constexpr U32 RefinementRounds(U32 bound) {
   U32 rounds = 0, covered = 1;
-  while (covered < bound) { covered *= 32; ++rounds; }
+  while (covered < bound) {
+    covered *= 1 + RefinementHops(rounds);
+    ++rounds;
+  }
   return rounds;
 }
+static_assert(RefinementRounds(kMaxBytes) == 5);
 
 __global__ void RefinementStatus(checksum::DecodeState* state, U32 last_round) {
   if (blockIdx.x || threadIdx.x || !state->active) return;
@@ -488,9 +500,9 @@ __global__ void RefinementStatus(checksum::DecodeState* state, U32 last_round) {
     state->active = 0;
     return;
   }
-  // Advance only after a completed pass. Skipped launches must not select an
-  // unwritten alternate buffer or move away from the first resolved snapshot.
-  state->selector ^= 1u;
+  // Sparse passes keep the original plane. Only completed dense passes
+  // publish a new snapshot. Skipped launches leave the selector alone.
+  if (!state->sparse) state->selector ^= 1u;
   if (!state->pending) state->active = 0;
   else if (last_round) {
     state->status = kReferenceDepthExceeded;
@@ -948,7 +960,8 @@ cudaError_t Decompress(cudaStream_t stream, std::int64_t max_candidates,
         data, length, starts, expected, ends, sizes, finals, status,
         candidates, discovery_status, candidate_tokens);
   } else {
-    decoder::describe_candidates<<<std::min<U32>(parser_grid, candidate_capacity), 1, 0, stream>>>(
+    const U32 parser_threads = slots ? 32 : 1;
+    decoder::describe_candidates<<<std::min<U32>(parser_grid, candidate_capacity), parser_threads, 0, stream>>>(
         data, length, starts, expected, ends, sizes, finals, status,
         candidates, discovery_status, replay, candidate_tokens);
   }
@@ -1022,11 +1035,12 @@ cudaError_t Decompress(cudaStream_t stream, std::int64_t max_candidates,
   const U32 emission_threads = slots ? 32 : 1;
   // On a replay miss, accepted-chain density selects serial or queued emission.
   if (pipeline_stream) {
-    decoder::emit_blocks<<<emission_grid, emission_threads, 0, stream>>>(
+    const U32 replay_threads = 32 * decoder::REPLAY_LANES;
+    decoder::emit_blocks<<<emission_grid, slots ? replay_threads : 1, 0, stream>>>(
         data, length, block_starts, block_ends, prefix, block_sizes,
         expected, roots, emission, framing + 1, blocks, block_tokens + block_capacity, replay);
     CUDA_TRY(cudaGetLastError());
-    decoder::emit_blocks_pipeline<<<emission_grid, 64, 0, stream>>>(
+    decoder::emit_blocks_pipeline<<<emission_grid, slots ? replay_threads : 64, 0, stream>>>(
         data, length, block_starts, block_ends, prefix, block_sizes,
         expected, roots, emission, framing + 1, blocks, &decode_state->status,
         block_tokens, block_tokens + block_capacity, replay);
@@ -1050,7 +1064,7 @@ cudaError_t Decompress(cudaStream_t stream, std::int64_t max_candidates,
       1, std::min<U32>(16384, (expected + 255) / 256));
   for (U32 round = 0; round < rounds; ++round) {
     checksum::refine_roots<<<refine_grid, 256, 0, stream>>>(
-        roots, alternate, expected, decode_state);
+        roots, alternate, expected, decode_state, RefinementHops(round));
     CUDA_TRY(cudaGetLastError());
     RefinementStatus<<<1, 1, 0, stream>>>(decode_state, round + 1 == rounds);
     CUDA_TRY(cudaGetLastError());

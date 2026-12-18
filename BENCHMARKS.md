@@ -18,6 +18,15 @@ phases and transfers for the same codec sources. The profiles include
 instrumentation and validation. The timings below come from separate runs.
 The [sliding-window experiment](experiments/RTX4090_DESCRIPTION.md) compares
 a subsequent decoder change against this revision on GPU-resident inputs.
+The [reference refinement experiment](experiments/RTX4090_REFINEMENT.md)
+uses the sliding-window decoder as its baseline and adds a 16 MiB case.
+The [match copy and token parsing experiment](experiments/RTX4090_EMISSION.md)
+then compares the refinement decoder with the combined changes over 64
+paired calls per workload and size.
+The [parallel Huffman experiment](experiments/RTX4090_HUFFMAN.md) measures
+the next change with 32 pairs on stdlib streams and 24 pairs on cuda-zlib
+streams. At 4 MiB, median decode time for stdlib text fell from 3.313 to
+1.503 ms and float32 fell from 1.902 to 1.069 ms.
 
 These synthetic workloads cover discrete input sizes. Results may vary with
 other activity on the workstation. They do not establish exact crossover

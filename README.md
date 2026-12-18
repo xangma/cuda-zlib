@@ -224,14 +224,26 @@ the shared workstation.
 In a [follow-up experiment](experiments/RTX4090_DESCRIPTION.md), a sliding
 bit window increased GPU-resident checked decode throughput at **64 MiB**
 by **52%** on counters, **25%** on text and **9%** on float32.
+Faster [reference refinement](experiments/RTX4090_REFINEMENT.md) then
+increased throughput over the sliding-window decoder by **17.5%** on text,
+**8.7%** on counters and **4.0%** on float32 at the same size.
+With [cooperative match copies and two-bit parsing](experiments/RTX4090_EMISSION.md),
+64 MiB throughput rose a further **24.8%** on text and **8.5%** on counters.
+Float32 was essentially unchanged.
+[Parallel Huffman decoding](experiments/RTX4090_HUFFMAN.md) then raised
+throughput by **31.5%** on text and **6.8%** on float32 at 64 MiB.
+At 4 MiB it more than doubled text throughput and improved float32 by
+**78.0%** and counters by **37.4%**.
+
 The host-byte table above and the [Nsight figures](PROFILING.md) measure
 the [original token replay decoder](experiments/RTX4090_REPLAY.md). Earlier
 experiments cover [warp encoding](experiments/RTX4090_OPTIMIZATIONS.md),
 [header filtering](experiments/RTX4090_ROUND2.md), [small and stored streams](experiments/RTX4090_ROUND3.md)
 and [uniform chunks and smaller trees](experiments/RTX4090_ROUND4.md).
 
-The parallel decoder can save tokens while describing dynamic blocks and
-replay them in groups of 32 after the GPU selects the exact block chain.
+The parallel decoder can split a dynamic block across a warp and save
+tokens only from ranges that agree on exact token boundaries. It replays
+them in groups of 32 after the GPU selects the exact block chain.
 It borrows the second reference buffer until refinement begins. Blocks
 that do not fit retain the original emitters. Eligible dense blocks can
 still overlap parsing and writing using a shared FIFO with two 32-token

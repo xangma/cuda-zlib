@@ -12,36 +12,56 @@ struct DecodeState {
   unsigned int selector;
   unsigned int pending;
   unsigned int refine_status;
+  unsigned int sparse;
 };
+
+template<bool Sparse>
+__device__ __forceinline__ int walk_roots(
+    unsigned int* first, unsigned int* second, unsigned int size,
+    DecodeState* state, unsigned int hops) {
+  using Root = cuda::atomic_ref<unsigned int, cuda::thread_scope_device>;
+  using cuda::std::memory_order_relaxed;
+  unsigned int* input = state->selector ? second : first;
+  unsigned int* output = state->selector ? first : second;
+  // The launch covers at most 2^22 threads and size is at most 2^28.
+  const unsigned int stride = blockDim.x * gridDim.x;
+  int unresolved = 0;
+  for (unsigned int i = blockIdx.x * blockDim.x + threadIdx.x; i < size; i += stride) {
+    unsigned int upper = i;
+    // Each position has one writer. Sparse walks update only links in
+    // place. A relaxed device-wide load can see the old link or a shortcut
+    // to the same literal. Both choices advance at least as far as the
+    // previous pass guaranteed. No other data depends on the store.
+    unsigned int value = Sparse ? Root(input[i]).load(memory_order_relaxed) : input[i];
+    if (Sparse && (value & 0x80000000u)) continue;
+    for (unsigned int step = 0; step < hops && value < upper; ++step) {
+      upper = value;
+      value = Sparse ? Root(input[value]).load(memory_order_relaxed) : input[value];
+    }
+    // Tagged literals are above every valid offset. An untagged link
+    // must still decrease even when it is the last load of the pass.
+    if (!(value & 0x80000000u)) {
+      if (value >= upper) {
+        atomicExch(&state->refine_status, 6u);
+        continue;
+      }
+      unresolved = 1;
+    }
+    if (Sparse) Root(input[i]).store(value, memory_order_relaxed);
+    else output[i] = value;
+  }
+  return unresolved;
+}
 
 extern "C" __global__ void refine_roots(
     unsigned int* first, unsigned int* second, unsigned int size,
-    DecodeState* state) {
-  // active is changed only between kernels, so all threads reach the vote
-  // together. Never gate on the error reduction written during this launch.
+    DecodeState* state, unsigned int hops) {
+  // Both gates are stable for the whole launch. Never branch on the
+  // error reduction before the collective vote.
   if (!state->active) return;
-  const unsigned int* input = state->selector ? second : first;
-  unsigned int* output = state->selector ? first : second;
-  const unsigned long long stride = (unsigned long long)blockDim.x * gridDim.x;
-  int unresolved = 0;
-  for (unsigned long long index = (unsigned long long)blockIdx.x * blockDim.x + threadIdx.x;
-       index < size; index += stride) {
-    const unsigned int i = (unsigned int)index;
-    unsigned int value = input[i];
-    bool valid = true;
-    for (int step = 0; step < 32 && !(value & 0x80000000u); ++step) {
-      if (value >= i) { atomicExch(&state->refine_status, 6u); valid = false; break; }
-      unsigned int next = input[value];
-      if (!(next & 0x80000000u) && next >= value) {
-        atomicExch(&state->refine_status, 6u); valid = false; break;
-      }
-      value = next;
-    }
-    if (valid) {
-      output[i] = value;
-      unresolved |= !(value & 0x80000000u);
-    }
-  }
+  const int unresolved = state->sparse
+      ? walk_roots<true>(first, second, size, state, hops)
+      : walk_roots<false>(first, second, size, state, hops);
   int block_pending = __syncthreads_or(unresolved);
   if (threadIdx.x == 0 && block_pending) atomicExch(&state->pending, 1u);
 }
