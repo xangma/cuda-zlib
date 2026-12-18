@@ -12,13 +12,13 @@ import cuda_zlib as codec
 from test_decode import cuda_device
 
 
-def check_scalar_and_batch(raw, expected, device):
-    stream = np.asarray(codec.compress_zlib(raw, device)).tobytes()
+def check_scalar_and_batch(raw, expected, device, chunk_bytes=32768):
+    stream = np.asarray(codec.compress_zlib(raw, device, chunk_bytes=chunk_bytes)).tobytes()
     assert hashlib.sha256(stream).hexdigest() == expected
     assert zlib.decompress(stream) == raw
     # Include empty and short ragged siblings in the shared encoder call.
     inputs = (raw, b"", raw[:260])
-    streams = codec.compress_zlib_batch_host(inputs, device)
+    streams = codec.compress_zlib_batch_host(inputs, device, chunk_bytes=chunk_bytes)
     assert streams[0] == stream
     assert tuple(zlib.decompress(value) for value in streams) == inputs
 
@@ -55,3 +55,46 @@ def test_encoder_dictionary_collisions(cuda_device, alphabet, expected):
     raw = np.random.default_rng(811).integers(
         0, alphabet, 4096, dtype=np.uint8).tobytes()
     check_scalar_and_batch(raw, expected, cuda_device)
+
+
+# Digests below come from the scalar literal scan and bit writer at b8e5e46.
+def test_same_tile_hash_predecessors(cuda_device):
+    # "abc" and "zmH" both hash to slot 2017. A different triple must
+    # displace the older match, even when both are in the current tile.
+    raw = b"abc0zmH1abc2abc3zmH4zmH5abcdefgabc6abc7" + bytes(1024)
+    check_scalar_and_batch(
+        raw, "43560a9a94a3c19369bd5acad57e463a113b774f4aa9c281ab6d7ab97e9dad84",
+        cuda_device)
+
+
+def test_overlapping_match_dictionary_tail(cuda_device):
+    raw = bytearray()
+    for period in (1, 2, 3, 4, 5, 7, 13, 31, 32, 33, 47, 128, 255):
+        seed = bytes(range(1, period + 1))
+        raw += (seed * 300)[:period + 258] + b"\x00" + seed[-2:] + b"\x00" + seed
+    check_scalar_and_batch(
+        bytes(raw), "6d5fedbf9c56bc49a5c67d4aebf1e1d8799e71bed09ddf47a382330e432ccf3d",
+        cuda_device)
+
+
+def test_full_window_and_high_dictionary_positions(cuda_device):
+    seed = random.Random(1729).randbytes(127)
+    raw = (seed + bytes(32768 - len(seed)) + seed + bytes(32000) +
+           b"abc0zmH1abc2abc3" * 32).ljust(65535, b"Y")
+    check_scalar_and_batch(
+        raw, "23ad0bba42762cf72bbceb5e9cb66dc655ec0d63ab3ac6e1118268b4d1b22485",
+        cuda_device, chunk_bytes=65535)
+
+
+def test_warp_packing_tails_and_length_codes(cuda_device):
+    # Vary the end-of-block lane across a full warp of dynamic codes, then
+    # exercise every match length through 258 with fixed codes.
+    dynamic = tuple(bytes(range(n)) + bytes(5000) for n in range(1, 34))
+    fixed = tuple(b"A" * n + b"x" for n in range(1, 264))
+    for inputs, expected in (
+        (dynamic, "767737cd32e959c07133bf714ed500eefa0f014b542cc740cf13ff6728fc10a7"),
+        (fixed, "b50443981460d48b487732f4ce979a49b7682dcbbcbb6a46431b39999c3dfcd9"),
+    ):
+        streams = codec.compress_zlib_batch_host(inputs, cuda_device)
+        assert hashlib.sha256(b"".join(streams)).hexdigest() == expected
+        assert tuple(map(zlib.decompress, streams)) == inputs

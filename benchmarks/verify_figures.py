@@ -13,8 +13,10 @@ import json
 import math
 from pathlib import Path
 import re
+import shutil
 import statistics
 import sys
+import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 FIGURES = ROOT / "benchmarks/figures"
@@ -270,6 +272,7 @@ def check_sources(report, kind):
     require(set(recorded) == required,
             f"stale source inventory: missing {sorted(required - set(recorded))}; "
             f"unexpected {sorted(set(recorded) - required)}")
+    measured = {}
     for name, expected in recorded.items():
         # The recorded plotter is provenance for how the measurement was
         # presented at collection time. The current plotting implementation
@@ -278,7 +281,34 @@ def check_sources(report, kind):
             require(isinstance(expected, str) and re.fullmatch(r"[0-9a-f]{64}", expected),
                     "invalid measured plotter identity")
             continue
-        check_hash(repo_path(name), expected)
+        path = repo_path(name)
+        if name in package:
+            # A published measurement can predate an encoder change. Keep
+            # only the changed files from that revision in the source export.
+            snapshot = repo_path(f"benchmarks/sources/{revision}/{name}")
+            if snapshot.is_file():
+                path = snapshot
+            measured[name] = path
+        check_hash(path, expected)
+    return measured
+
+
+def verify_native_sources(extractor, report, measured):
+    """Run the original generated-header proof against the measured files."""
+    if all(path == repo_path(name) for name, path in measured.items()):
+        extractor.source_binding(report, ROOT)
+        return
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory)
+        for name, path in measured.items():
+            target = root / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(path, target)
+        (root / "benchmarks").mkdir()
+        for name in ("benchmark.py", "profile_resident.py", "profile_timeline.py",
+                     "profile_workflow.py"):
+            shutil.copyfile(repo_path("benchmarks/" + name), root / "benchmarks" / name)
+        extractor.source_binding(report, root)
 
 
 def verify_exports(path, exports, count):
@@ -388,7 +418,7 @@ def verify_workflow_manifest(path, manifest, plotter, count):
                 report["schema_version"] == 1 and report["operation"] == operation and
                 report["kind"] == "workflow_timeline" and report["profiled"] is True,
                 "expected complete profiled schema-1 workflow for " + operation)
-        check_sources(report, "workflow")
+        sources = check_sources(report, "workflow")
         measured = {"revision": report["source_revision"], "harness_sha256": report["harness_sha256"],
                     "sha256": report["source_sha256"]}
         require(manifest["measurement_sources"][operation] == measured, "workflow measured source differs")
@@ -405,7 +435,7 @@ def verify_workflow_manifest(path, manifest, plotter, count):
         spec = importlib.util.spec_from_file_location("workflow_figure_source_proof", repo_path("benchmarks/extract_workflow.py"))
         extractor = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(extractor)
-        extractor.source_binding(report, ROOT)
+        verify_native_sources(extractor, report, sources)
         evidence_fields = ("native_build", "extractor_sha256", "dependencies_sha256",
                            "extractor_dependencies_sha256")
         if not portable:
@@ -540,12 +570,12 @@ def verify_host_outputs_manifest(path, manifest, plotter, count):
             report["profile_resident_sha256"] == dependencies["benchmarks/profile_resident.py"],
             "host-output dependency aliases differ")
     proof = {**report, "harness_sha256": dependencies["benchmarks/profile_timeline.py"]}
-    check_sources(proof, "timeline")
+    sources = check_sources(proof, "timeline")
     # The frozen native-source proof uses only the standard library.
     spec = importlib.util.spec_from_file_location("host_output_source_proof", repo_path("benchmarks/extract_timeline.py"))
     extractor = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(extractor)
-    extractor.source_binding(proof, ROOT)
+    verify_native_sources(extractor, proof, sources)
     measured = {"revision": report["source_revision"], "harness_sha256": report["harness_sha256"], "sha256": report["source_sha256"]}
     require(manifest["measurement_source"] == measured, "host-output measured source differs")
     fields = ("dependencies_sha256", "benchmark_sha256", "profile_resident_sha256", "native_build", "environment", "arguments",

@@ -159,6 +159,23 @@ def test_changed_measured_or_rendering_dependency_is_rejected(publication, filen
         verify()
 
 
+def test_archived_encoder_is_bound_to_the_measured_revision(publication):
+    root, _, reports, _, verify = publication
+    revision = reports["compress"]["source_revision"]
+    name = "src/cuda_zlib/_encode_kernels.py"
+    snapshot = root / "benchmarks/sources" / revision / name
+    snapshot.parent.mkdir(parents=True)
+    snapshot.write_bytes((root / name).read_bytes())
+    (root / name).write_text('CUDA_SOURCE = "different encoder"\n')
+    assert len(verify()) == 12
+    snapshot.write_bytes(snapshot.read_bytes() + b"\n")
+    with pytest.raises(ValueError, match="stale"):
+        verify()
+    snapshot.rename(snapshot.with_name("other.py"))
+    with pytest.raises(ValueError, match="stale"):
+        verify()
+
+
 @pytest.mark.parametrize("mutation", ["single-operation", "swapped-report", "native-build", "raw-trace", "command",
                                      "receipt", "worker", "published-sqlite", "missing-runner", "figure-operation"])
 def test_workflow_provenance_tampering_is_rejected(publication, mutation):

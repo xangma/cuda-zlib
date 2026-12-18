@@ -3,9 +3,10 @@
 
 """Independent RFC 1951 encoder with bounded per-chunk Huffman trees.
 
-Chunks have no shared history. One greedy pass caches tokens and collects
-histograms. Complete stored, fixed and dynamic extents determine the
-representation; empty stored blocks align nonfinal compressed chunks.
+Chunks have no shared history. A warp discovers candidate matches and packs
+codes in parallel, preserving greedy token order. Complete stored, fixed and
+dynamic extents determine the representation. Empty stored blocks align
+nonfinal compressed chunks.
 """
 
 KERNEL_NAMES = ("encode_chunks", "pack_chunks", "write_wrapper")
@@ -31,12 +32,21 @@ struct BitWriter {
     if (bits) { byte(cache & 255u); cache = 0; bits = 0; }
   }
 };
+
+struct TokenBits {
+  enc_u64 code;
+  enc_u32 bits;
+  __device__ void put(enc_u32 value, enc_u32 n) {
+    code |= (enc_u64)value << bits;
+    bits += n;
+  }
+};
 __device__ enc_u32 enc_reverse(enc_u32 x, enc_u32 n) {
   enc_u32 result = 0;
   for (enc_u32 i = 0; i < n; ++i) { result = (result << 1) | (x & 1u); x >>= 1; }
   return result;
 }
-__device__ void fixed_symbol(BitWriter& w, enc_u32 symbol) {
+__device__ void fixed_symbol(TokenBits& w, enc_u32 symbol) {
   enc_u32 code, bits;
   if (symbol <= 143) { code = 0x30u + symbol; bits = 8; }
   else if (symbol <= 255) { code = 0x190u + symbol - 144u; bits = 9; }
@@ -47,7 +57,7 @@ __device__ void fixed_symbol(BitWriter& w, enc_u32 symbol) {
 __device__ enc_u32 enc_hash(const enc_u8* data, enc_u32 pos) {
   enc_u32 value = (enc_u32)data[pos] | ((enc_u32)data[pos+1] << 8) |
                  ((enc_u32)data[pos+2] << 16);
-  return (value * 2654435761u) >> 19; // 8192 slots, 32 KiB shared memory
+  return (value * 2654435761u) >> 19; // 8192 slots, 16 KiB shared memory
 }
 __device__ __constant__ enc_u32 enc_lb[29] = {
   3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,
@@ -190,91 +200,171 @@ __device__ enc_u32 enc_rle(enc_u32 nll, enc_u32 ndist, const enc_u8* ll,
   return size;
 }
 
-// Preserve the original one-candidate matcher and its insertion order. A
-// literal consumes one byte; a match consumes at least three, so n token slots
-// suffice. The first warp compares a candidate and inserts consumed positions
-// together. atomicMax retains the last position when their hashes collide.
-// Literal runs remain in lane zero, avoiding a collective for each byte.
-// All 32 lanes must call this helper; only lane zero returns the token count.
+// Insert every three-byte prefix in this tile, including positions that
+// the greedy parser skips inside matches. For each hash, the first lane
+// sees the old dictionary entry, each subsequent lane sees its nearest
+// predecessor in the tile, and only the last lane updates the dictionary.
+// The 65535-byte chunk limit leaves room for 1-based positions in a u16.
+__device__ __forceinline__ enc_u32 enc_insert_tile(
+    const enc_u8* data, enc_u32 n, enc_u32 base, enc_u32 end, enc_u16* last) {
+  const enc_u32 lane = threadIdx.x & 31u, pos = base + lane;
+  const bool valid = pos < end && pos + 2u < n;
+  const enc_u32 hash = valid ? enc_hash(data, pos) : 8192u;
+  enc_u32 previous = valid ? last[hash] : 0;
+#if __CUDA_ARCH__ >= 700
+  const enc_u32 peers = __match_any_sync(0xffffffffu, hash);
+#else
+  // Match on all 13 hash bits and the invalid sentinel on pre-Volta GPUs.
+  enc_u32 peers = 0xffffffffu;
+  for (enc_u32 bit = 1; bit <= 8192u; bit <<= 1) {
+    enc_u32 set = __ballot_sync(0xffffffffu, hash & bit);
+    peers &= (hash & bit) ? set : ~set;
+  }
+#endif
+  const enc_u32 lower = peers & ((1u << lane) - 1u);
+  if (lower) previous = base + 32u - __clz(lower);
+  __syncwarp();
+  if (valid && lane == 31u - __clz(peers)) last[hash] = (enc_u16)(pos + 1u);
+  __syncwarp();
+  return valid ? previous : 0;
+}
+
+// After the initial unit-width codes, lengths have four codes per extra-bit
+// count and distances have two. Length 258 has a dedicated code.
+__device__ enc_u32 enc_match_token(
+    enc_u32 match, enc_u32 distance, enc_u32* ll_freq, enc_u32* d_freq,
+    enc_u32& extra_bits) {
+  enc_u32 len = match - 3u, dist = distance - 1u;
+  enc_u32 le = len < 8u ? 0u : 29u - __clz(len);
+  enc_u32 de = dist < 4u ? 0u : 30u - __clz(dist);
+  enc_u32 li = match == 258u ? 28u : 4u * le + (len >> le);
+  enc_u32 di = 2u * de + (dist >> de);
+  ++ll_freq[257u+li];
+  ++d_freq[di];
+  extra_bits += enc_le[li] + enc_de[di];
+  return 0x80000000u | li | (di << 5) |
+         ((match - enc_lb[li]) << 10) | ((distance - enc_db[di]) << 15);
+}
+
+// The first warp discovers candidate starts in parallel. Consume them in
+// order, discarding starts covered by a longer match. A literal consumes one
+// byte and a match at least three, so n token slots suffice.
 __device__ enc_u32 enc_collect(
-    const enc_u8* data, enc_u32 n, enc_u32* last,
+    const enc_u8* data, enc_u32 n, enc_u16* last,
     enc_u32* ll_freq, enc_u32* d_freq, enc_u32& extra_bits,
     enc_u32* tokens) {
   const enc_u32 lane = threadIdx.x & 31u;
   enc_u32 pos = 0, count = 0;
-  while (true) {
-    enc_u32 earlier = 0;
-    if (!lane) {
-      while (pos < n) {
-        bool candidate = false;
-        if (n - pos >= 3u) {
-          enc_u32 hash = enc_hash(data, pos), previous = last[hash];
-          last[hash] = pos + 1u;
-          if (previous) {
-            earlier = previous - 1u;
-            enc_u32 distance = pos - earlier;
-            candidate = distance && distance <= 32768u &&
-                data[earlier] == data[pos] && data[earlier+1u] == data[pos+1u] &&
-                data[earlier+2u] == data[pos+2u];
-          }
-        }
-        if (candidate) break;
-        ++ll_freq[data[pos]];
-        tokens[count++] = data[pos++];
+  while (pos < n) {
+    const enc_u32 base = pos, p = base + lane;
+    const enc_u32 end = min(base + 32u, n);
+    const enc_u32 previous = enc_insert_tile(data, n, base, end, last);
+    const enc_u32 prior = previous - 1u;
+    bool candidate = previous && p - prior <= 32768u &&
+        data[prior] == data[p] && data[prior+1u] == data[p+1u] &&
+        data[prior+2u] == data[p+2u];
+    enc_u32 candidates = __ballot_sync(0xffffffffu, candidate);
+    while (pos < end) {
+      const enc_u32 next = candidates ? base + __ffs(candidates) - 1u : end;
+      if (p >= pos && p < next) {
+        enc_u32 literal = data[p];
+        atomicAdd(ll_freq + literal, 1u);
+        tokens[count + (p - pos)] = literal;
       }
-    }
-    pos = __shfl_sync(0xffffffffu, pos, 0);
-    if (pos == n) break;
-    earlier = __shfl_sync(0xffffffffu, earlier, 0);
-    enc_u32 limit = n - pos;
-    if (limit > 258u) limit = 258u;
-    enc_u32 match = limit;
-    for (enc_u32 base = 3u; base < limit; base += 32u) {
-      enc_u32 offset = base + lane;
-      enc_u32 different = __ballot_sync(0xffffffffu, offset < limit &&
-          data[earlier+offset] != data[pos+offset]);
-      if (different) { match = base + __ffs(different) - 1u; break; }
-    }
-    __syncwarp();
-    for (enc_u32 j = 1u + lane; j < match && n - (pos + j) >= 3u; j += 32u)
-      atomicMax(last + enc_hash(data, pos + j), pos + j + 1u);
-    __syncwarp();
-    if (!lane) {
-      enc_u32 distance = pos - earlier;
-      enc_u32 li = 0, di = 0;
-      while (li < 28u && match >= enc_lb[li+1u]) ++li;
-      while (di < 29u && distance >= enc_db[di+1u]) ++di;
-      ++ll_freq[257u+li]; ++d_freq[di]; extra_bits += enc_le[li] + enc_de[di];
-      tokens[count++] = 0x80000000u | li | (di << 5) |
-                         ((match - enc_lb[li]) << 10) |
-                         ((distance - enc_db[di]) << 15);
+      count += next - pos;
+      pos = next;
+      if (!candidates) break;
+
+      const enc_u32 earlier = __shfl_sync(0xffffffffu, prior, pos - base);
+      const enc_u32 limit = min(258u, n - pos);
+      enc_u32 match = limit;
+      for (enc_u32 i = 3u; i < limit; i += 32u) {
+        enc_u32 offset = i + lane;
+        enc_u32 different = __ballot_sync(0xffffffffu, offset < limit &&
+            data[earlier+offset] != data[pos+offset]);
+        if (different) { match = i + __ffs(different) - 1u; break; }
+      }
+      const enc_u32 distance = pos - earlier;
+      if (!lane)
+        tokens[count] = enc_match_token(match, distance, ll_freq, d_freq, extra_bits);
+      ++count;
       pos += match;
+      if (pos >= end) {
+        // In an overlapping match, each earlier triple repeats one
+        // distance later. Insert only the last period plus the two
+        // prefixes that can extend beyond the end of the match.
+        const enc_u32 tail = max(end, pos - distance - 2u);
+        for (enc_u32 i = tail; i < pos; i += 32u)
+          enc_insert_tile(data, n, i, pos, last);
+        break;
+      }
+      candidates &= 0xffffffffu << (pos - base);
     }
   }
+  __syncwarp();
   if (!lane) ++ll_freq[256];
   return count;
 }
 
+// Pack one token per lane. A match needs at most 15 + 5 + 15 + 13 bits.
+// The warp carries at most seven header or previous-tile bits, so 49
+// shared words suffice for 32 tokens. Only complete bytes leave the tile.
 __device__ void enc_emit(
     const enc_u32* tokens, enc_u32 count, BitWriter& w, bool dynamic,
     const enc_u8* ll_lengths, const enc_u16* ll_codes,
     const enc_u8* d_lengths, const enc_u16* d_codes) {
-  for (enc_u32 i = 0; i < count; ++i) {
-    enc_u32 token = tokens[i];
-    if (token & 0x80000000u) {
-      enc_u32 li = token & 31u, di = (token >> 5) & 31u;
-      if (dynamic) w.put(ll_codes[257u+li], ll_lengths[257u+li]);
-      else fixed_symbol(w, 257u+li);
-      w.put((token >> 10) & 31u, enc_le[li]);
-      w.put(dynamic ? d_codes[di] : enc_reverse(di, 5), dynamic ? d_lengths[di] : 5u);
-      w.put((token >> 15) & 8191u, enc_de[di]);
-    } else {
-      if (dynamic) w.put(ll_codes[token], ll_lengths[token]);
-      else fixed_symbol(w, token);
+  constexpr enc_u32 word_count = (7u + 32u * 48u + 31u) / 32u;
+  __shared__ enc_u32 words[word_count];
+  const enc_u32 lane = threadIdx.x & 31u;
+  w.size = __shfl_sync(0xffffffffu, w.size, 0);
+  w.bits = __shfl_sync(0xffffffffu, w.bits, 0);
+  w.cache = __shfl_sync(0xffffffffu, w.cache, 0);
+  for (enc_u32 base = 0; base <= count; base += 32u) {
+    enc_u32 i = base + lane;
+    TokenBits t = {0, 0};
+    if (i <= count) {
+      enc_u32 token = i == count ? 256u : tokens[i];  // Include end-of-block.
+      bool match = token & 0x80000000u;
+      enc_u32 li = token & 31u, symbol = match ? 257u + li : token;
+      if (dynamic) t.put(ll_codes[symbol], ll_lengths[symbol]);
+      else fixed_symbol(t, symbol);
+      if (match) {
+        enc_u32 di = (token >> 5) & 31u;
+        t.put((token >> 10) & 31u, enc_le[li]);
+        t.put(dynamic ? d_codes[di] : enc_reverse(di, 5), dynamic ? d_lengths[di] : 5u);
+        t.put((token >> 15) & 8191u, enc_de[di]);
+      }
     }
+    // An inclusive scan gives each lane its end position in the bitstream.
+    enc_u32 prefix = t.bits;
+    for (enc_u32 step = 1; step < 32u; step *= 2u) {
+      enc_u32 add = __shfl_up_sync(0xffffffffu, prefix, step);
+      if (lane >= step) prefix += add;
+    }
+    enc_u32 start = w.bits + prefix - t.bits;
+    enc_u32 total = w.bits + __shfl_sync(0xffffffffu, prefix, 31);
+    enc_u32 bytes = total >> 3;
+    if (bytes > w.capacity - w.size) { w.error = 1; return; }
+
+    words[lane] = lane ? 0 : w.cache;
+    if (32u + lane < word_count) words[32u + lane] = 0;
+    __syncwarp();
+    // Adjacent codes can share words, but never share bits.
+    if (t.bits) {
+      enc_u32 word = start >> 5, shift = start & 31u;
+      enc_u64 value = t.code << shift;
+      atomicOr(words + word, (enc_u32)value);
+      if (shift + t.bits > 32u) atomicOr(words + word + 1u, (enc_u32)(value >> 32));
+      if (shift + t.bits > 64u) atomicOr(words + word + 2u, (enc_u32)(t.code >> (64u - shift)));
+    }
+    __syncwarp();
+    const enc_u8* packed = reinterpret_cast<const enc_u8*>(words);
+    for (enc_u32 j = lane; j < bytes; j += 32u) w.data[w.size + j] = packed[j];
+    w.size += bytes;
+    w.bits = total & 7u;
+    w.cache = packed[bytes];
+    __syncwarp();
   }
-  if (dynamic) w.put(ll_codes[256], ll_lengths[256]);
-  else fixed_symbol(w, 256);
 }
 
 __device__ enc_u32 enc_extent(enc_u32 bits, bool final) {
@@ -284,7 +374,7 @@ __device__ __forceinline__ void encode_chunk(
     const enc_u8* input, enc_u32 total, enc_u32 chunk_bytes, enc_u32 chunks,
     enc_u32 chunk, enc_u32 slot_bytes, enc_u8* scratch, enc_u32* sizes,
     enc_u32* status, enc_u32* tokens) {
-  __shared__ enc_u32 last[8192];
+  __shared__ enc_u16 last[8192];
   __shared__ enc_u32 freq[335], weight[571];
   __shared__ enc_u16 codes[335], parent[571], heap[286];
   __shared__ enc_u8 lengths[335], rle_symbols[316], rle_extras[316];
@@ -367,20 +457,23 @@ __device__ __forceinline__ void encode_chunk(
     for (enc_u32 i = threadIdx.x; i < n; i += blockDim.x) slot[5u+i] = data[i];
     return;
   }
-  if (threadIdx.x) return;
+  if (threadIdx.x >= 32u) return;
   bool dynamic = mode == 2u;
-  w.put((final ? 1u : 0u) | (dynamic ? 4u : 2u), 3);
-  if (dynamic) {
-    w.put(nll-257u, 5); w.put(ndist-1u, 5); w.put(ncl-4u, 4);
-    for (enc_u32 i = 0; i < ncl; ++i) w.put(lengths[316u+enc_cl_order[i]], 3);
-    for (enc_u32 i = 0; i < rle_size; ++i) {
-      enc_u32 symbol = rle_symbols[i];
-      w.put(codes[316u+symbol], lengths[316u+symbol]);
-      if (symbol >= 16u) w.put(rle_extras[i], symbol == 16u ? 2u : symbol == 17u ? 3u : 7u);
+  if (!threadIdx.x) {
+    w.put((final ? 1u : 0u) | (dynamic ? 4u : 2u), 3);
+    if (dynamic) {
+      w.put(nll-257u, 5); w.put(ndist-1u, 5); w.put(ncl-4u, 4);
+      for (enc_u32 i = 0; i < ncl; ++i) w.put(lengths[316u+enc_cl_order[i]], 3);
+      for (enc_u32 i = 0; i < rle_size; ++i) {
+        enc_u32 symbol = rle_symbols[i];
+        w.put(codes[316u+symbol], lengths[316u+symbol]);
+        if (symbol >= 16u) w.put(rle_extras[i], symbol == 16u ? 2u : symbol == 17u ? 3u : 7u);
+      }
     }
   }
   enc_emit(tokens+start, token_count, w, dynamic, lengths, codes,
            lengths+286, codes+286);
+  if (threadIdx.x) return;
   if (!final) {
     w.put(0, 3); // Nonfinal empty stored block realigns the next chunk.
     w.align();
