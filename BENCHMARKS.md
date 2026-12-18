@@ -13,9 +13,9 @@ measurements exclude transfers and host status checks.
 | Independent small files | 256 B, 4 KiB, 64 KiB; 1, 8, 32, 128 files | Compiled resident calls and synchronous host-byte calls | Same-host CPU processing the same files |
 | Resident checked decode | 64 KiB–64 MiB; five workloads | One completed checked `jax.jit` call | None; no CPU speedup inferred |
 
-[Nsight profiles](PROFILING.md) show kernel stages, host phases and transfers
-from an earlier RTX 3090 run at `d323fee`. Changes in GPU and runtime prevent
-attributing differences between the two machines to the code changes alone.
+The [RTX 4090 Nsight profiles](PROFILING.md) show kernel stages, host
+phases and transfers for the same codec sources. The profiles include
+instrumentation and validation. The timings below come from separate runs.
 
 These synthetic workloads cover discrete input sizes. Results may vary with
 other activity on the workstation. They do not establish exact crossover
@@ -483,10 +483,10 @@ python benchmarks/verify_figures.py
 ```
 
 The [publication settings](benchmarks/figures/publication.json) pin the four
-RTX 4090 benchmarks to `28e7189` and the three [RTX 3090 profiles](PROFILING.md)
-to `d323fee`. The verifier checks each group against its own revision, using
-the [archived encoder and decoder](benchmarks/sources/d323fee215658d2c03731c2e282b395860a27ac8/src/cuda_zlib/)
-for the earlier measurements. It also verifies report, renderer and export hashes.
+RTX 4090 benchmarks to `28e7189` and the three [Nsight figure sets](PROFILING.md)
+to `cc1b52d`. The codec source hashes match across the two revisions. Each
+run records its own native library hash. The verifier checks source, report,
+renderer and figure hashes.
 
 To run CPU-only measurements, install NumPy and use `--cpu-only`.
 

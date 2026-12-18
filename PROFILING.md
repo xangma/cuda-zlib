@@ -1,15 +1,18 @@
-# Compression and decompression profiles on RTX 3090
+# Compression and decompression profiles on RTX 4090
 
-[Synchronized workflow timelines](#synchronized-workflow-timelines) show host
-phases, CUDA activity, transfers and sampled resources. The
-[resident decoding stage matrix](#resident-decoding-stage-matrix) compares
-recorded kernels across input types and sizes. Use [benchmarks](BENCHMARKS.md)
-for throughput, latency and CPU comparisons; these instrumented diagnostics
-have different timing scopes.
+These profiles were recorded on 2026-12-18 on a shared NVIDIA GeForce RTX 4090
+at [`cc1b52d`](https://github.com/xangma/cuda-zlib/tree/cc1b52dc05b303ce4565231f9b6514dea51dc274). The [workflow timelines](#synchronized-workflow-timelines)
+cover complete calls with transfers and output checks. The
+[resident decode traces](#resident-decoding-stage-matrix) isolate a warmed
+decode with data already on the GPU.
 
-The captures use source
-[`d323fee`](https://github.com/xangma/cuda-zlib/tree/d323fee215658d2c03731c2e282b395860a27ac8),
-with runtime, harness and loaded-native identities recorded in each report.
+Across 20 measured workflows with **64 MiB of Gaussian float32 data**,
+chunk encoding accounted for **93.0%** of recorded compression kernel
+time. Candidate discovery was the largest decompression stage at **36.8%**.
+On the host, compression spent the most time validating the encoded stream.
+Decompression spent the most time creating the host array and copying it
+into Python bytes. See the [benchmarks](BENCHMARKS.md) for throughput and
+CPU comparisons.
 
 ## Synchronized workflow timelines
 
@@ -17,8 +20,15 @@ Both operations use the same seeded 64 MiB Gaussian float32 payload, two complet
 warmups and 20 checked workflows. Each workflow uploads input, completes a JIT
 codec call, checks native metadata, downloads output, constructs Python bytes
 and validates the result. Decompression consumes an independent stdlib level-6
-stream. Compression uses 32 KiB chunks and downloads its full padded array;
-only the metadata-validated meaningful prefix becomes bytes.
+stream. Compression uses 32 KiB chunks. It downloads the full
+67,119,110-byte padded array and converts the 62,162,219-byte encoded prefix
+to Python `bytes` after checking its length.
+
+The CUDA/NVTX traces below recorded **7.55 ms** of compression kernels and
+**15.43 ms** of decompression kernels per file on average. Each value is the
+sum of recorded kernel durations in the measured loop divided by 20. The
+[completed codec call](#host-download-and-validation-costs) also includes
+the host's wait for the input transfer and for both output arrays.
 
 ### Compression
 
@@ -58,104 +68,92 @@ JAX pinned host memory. Their host timing scopes differ.
 
 The five-condition [instrumentation comparison](benchmarks/results/workflow/instrumentation.json)
 uses separate processes, the same fixture and native build, and fresh outputs.
-Values below are the measured-loop wall time divided by 20 files, including
-validation and time between annotations:
+Each entry divides measured loop wall time by 20 files. It includes validation
+and time between annotations.
 
 | Condition, in recorded order | Compression (ms/file) | Decompression (ms/file) |
 | --- | ---: | ---: |
-| Plain, no telemetry or NVTX | 865.7 | 191.6 |
-| Process-tree telemetry | 862.8 | 190.3 |
-| Telemetry + CUDA/NVTX | 865.5 | 193.1 |
-| Telemetry + CUDA/NVTX/OSRT | 865.0 | 191.4 |
-| Plain repeat | 867.1 | 190.5 |
+| Plain, no telemetry or NVTX | 602.2 | 148.3 |
+| Process-tree telemetry | 599.7 | 150.1 |
+| Telemetry + CUDA/NVTX | 595.0 | 147.6 |
+| Telemetry + CUDA/NVTX/OSRT | 603.2 | 147.6 |
+| Plain repeat | 605.6 | 146.7 |
 
-The large host costs persist in both plain controls. These sequential shared-host
-runs do not separate instrumentation effects from system variation, and do not
-support Nsight as the main cause of the long download/check interval.
+The plain runs bracket the instrumented runs in time. They show similar
+overall costs. This sequential experiment on a shared GPU cannot separate
+profiler overhead from changes in system load.
 
-Median phase times in the CUDA/NVTX capture separate the costs:
+The next table shows the median duration of each host phase across the
+20 measured files in the **CUDA/NVTX** run used for the figures. The codec
+phase waits for input, output and metadata. Each row has its own median,
+so summing the rows will not reproduce the loop mean above.
 
-| Phase | Compression (ms) | Decompression (ms) |
+| Host phase | Compression (ms) | Decompression (ms) |
 | --- | ---: | ---: |
-| Completed codec call | 167.48 | 47.77 |
-| Native metadata download | 0.53 | 0.47 |
-| Output materialization | 58.94 | 60.27 |
-| Host array → Python bytes | 55.59 | 60.11 |
-| Output validation | 555.72 | 5.52 |
+| Upload enqueue | 8.28 | 7.99 |
+| Completed codec call | 15.39 | 22.13 |
+| Native metadata download | 0.40 | 0.38 |
+| Status and extent checks | 0.03 | 0.03 |
+| Output materialization | 51.05 | 51.36 |
+| Host array → Python bytes | 46.96 | 51.82 |
+| Output validation | 457.34 | 5.25 |
 
-The instrumentation comparison report retains every condition's values. The
-capture uses two warmups followed by 20 measured workflows; phase values are
-the median of measured workflows. Phase medians need not add; container
-annotations and gaps have separate scopes. Compression's large
-validation interval is the independent CPU decompression oracle. Decompression's
-long host interval is mostly output materialization and bytes construction.
-These costs do not indicate a GPU decoder stall.
-
-JAX's version-matched [host conversion source](https://github.com/jax-ml/jax/blob/32544801e26115ac1794926d027148abf3baf009/jaxlib/py_array.cc)
-allocates value-initialized contiguous host storage before submitting the copy,
-which makes allocation/first-touch a concrete hypothesis for part of the
-materialization interval; the trace does not time that allocator separately.
-Exact installed-wheel-to-upstream-source provenance is unverified. NumPy's
-[`tobytes()`](https://numpy.org/doc/stable/reference/generated/numpy.ndarray.tobytes.html)
-creates another copy. Keeping a host array or memoryview can avoid that bytes
-copy when the caller accepts those output types. Moving validation out of a
-performance benchmark changes its timing scope; it does not speed up decoding.
+For compression, the independent CPU zlib check took **457.34 ms** per file
+at the median. It decodes each stream and compares the result with the input.
+For decompression, making the host array and copying its contents into
+Python bytes took **51.36 ms** and **51.82 ms** respectively. These steps
+follow the completed codec call. Materializing the host array includes both
+allocation and transfer work.
 
 ### Pinned transfers and bounded scheduling
 
-A separate [resident-input download diagnostic](benchmarks/results/workflow/rtx3090-download-float32.json)
-compares fresh results from the same codecs, with two warmups and 12 measured
-cases per mode. Upload is outside these loops; bytes construction and validation
-remain inside. The native build and payload match the workflow captures.
+A separate [download diagnostic](benchmarks/results/workflow/rtx4090-download-float32.json)
+uses the same 64 MiB fixture with inputs already on the GPU. Each route has
+two warmups and 12 measured files. The table divides batch wall time by 12,
+including host byte construction and validation. Each call produces a fresh
+result.
 
-| Host route | Compression batch wall time (ms/file) | Decompression batch wall time (ms/file) |
+| Host route | Compression (ms/file) | Decompression (ms/file) |
 | --- | ---: | ---: |
-| Ordinary `np.asarray` | 863.8 | 187.2 |
-| Pinned host transfer, serial | 798.6 | 119.2 |
-| Pinned host transfer, depth-two queue | 797.6 | 117.8 |
+| Ordinary `np.asarray` | 596.52 | 146.32 |
+| Pinned host transfer, serial | 539.08 | 86.95 |
+| Pinned host transfer, depth-two queue | 539.44 | 86.23 |
 
-These are batch wall times divided by 12 cases, including validation; the report
-also preserves per-case latency and phase medians. For decompression, ordinary
-output materialization has medians of **59.48 ms wall time**, **52.04 ms
-calling-thread CPU time**, and **16,385 process minor faults**. Serial pinned
-output materialization takes **3.43 ms wall time**, **0.28 ms thread CPU**, and
-**zero process minor faults**. Compression shows the same pattern (59.43 ms
-versus 3.44 ms materialization). High thread CPU and minor faults support
-host allocation/first-touch as a substantial cost; process fault counters can
-also include concurrent JAX activity and do not identify an allocator function.
-Major-fault medians are zero.
+The next table isolates the **output materialization** phase. Values are the
+medians across 12 decompressions. The pinned routes use a JAX transfer to
+pinned host memory. The ordinary route calls `np.asarray` on the device array.
 
-Pinned transfer leaves the roughly **61 ms** decompression bytes copy intact.
-`decompress_zlib_host` already uses this pinned-host route and returns a read-only
-NumPy view; `memoryview(result)` shares its storage. Calling `.tobytes()` adds the
-allocation and copy shown above. The codec implementation is identical across
-these diagnostic modes.
+| Decompression output route | Wall time (ms) | Calling-thread CPU (ms) | Process minor faults |
+| --- | ---: | ---: | ---: |
+| Ordinary `np.asarray` | 53.10 | 45.89 | 16,385 |
+| Pinned host transfer, serial | 3.55 | 0.25 | 0 |
+| Pinned host transfer, depth-two queue | 17.89 | 0.26 | 0 |
 
-For a complete public-API comparisonFor a public-API comparison with fresh host inputs and matching CPU output
-types, see the [RTX 4090 consumer benchmarks](BENCHMARKS.md#consumer-output-formats-on-rtx-4090).
-The [earlier RTX 3090 measurements](benchmarks/results/host-outputs/rtx3090-float32.json)
-used the same revision as these profiles. For 64 MiB of float32 data, CUDA
-took 51.9 ms for a host array, 52.0 ms for a memoryview and 112.5 ms for
-Python bytes, with validation outside timing.
-The [file example](examples/decompress_file.py) writes the shared memoryview
-without constructing a full-size Python bytes output. These consumer timings
-have a separate scope from the resident-input diagnostic above.
+Serial pinned transfer also reduced median output materialization for
+compression, from **50.72 ms** to **3.55 ms**. The lower calling-thread CPU
+time and minor-fault counts are consistent with a reduction in host allocation
+and first-touch costs. Process counters include other threads, so they cannot
+identify a particular allocation. Median major faults were zero.
 
-The depth-two queue enqueues the next independent codec result before consuming
-the current result. It checks each status before its pinned output copy and
-retains at most two results. Its batch totals are close to serial pinned results;
-this run does not establish a useful overlap gain. Per-case queue latency has a
-different scope from batch time per file, and actual GPU overlap is unproven
-without a matching trace. The fixed mode order and shared workstation also
-leave allocation/cache/device-state effects possible. Queued decompression output
-materialization has a 39.93 ms median, including scheduling and completion waits;
-this phase is not an isolated D2H copy measurement.
+After a serial pinned download, converting the decompressed array to Python
+`bytes` still took **53.00 ms** at the median. `decompress_zlib_host` returns
+a read-only array in pinned host memory. A consumer that accepts a
+`memoryview` can share that buffer, as the [file example](examples/decompress_file.py)
+does. See [consumer output formats](BENCHMARKS.md#consumer-output-formats-on-rtx-4090)
+for complete calls starting with host input and matching CPU output types.
 
-A separate cache probe takes about 59.7 ms for a fresh ordinary host conversion,
-then about 0.08 ms for a second conversion of the same result. That second call
-shares cached host storage; it is excluded from all fresh-result summaries.
+The depth-two queue submits the next independent codec call before consuming
+the current output. It retains at most two results and checks metadata before
+each host transfer. Its batch times were close to serial pinned times. A
+queued download can include scheduling and waiting. The fixed run order and
+shared machine limit what we can conclude about overlap.
 
-Reproduce the diagnostic with a fresh output path:
+In a separate decompression cache probe, the first `np.asarray` took
+**52.68 ms**. Repeating it on the same result took
+**0.070 ms** and shared the first array's storage. Both probe
+calls are excluded from the fresh-result table.
+
+Use a fresh output path to reproduce this diagnostic.
 
 ```sh
 PYTHONPATH=src CUDA_VISIBLE_DEVICES=0 XLA_PYTHON_CLIENT_PREALLOCATE=false \
@@ -192,27 +190,28 @@ bracket's host/CUDA alignment uncertainty. Resource sampling has its own wider
 query windows. Missing observations remain gaps. NVML utilization has a native
 reporting window that polling cannot improve.
 
-The detailed compression/decompression captures recorded 425/234 resource
-samples, with median intervals of 53.7/53.9 ms and origin half-brackets of
-54.784/58.907 µs. The coarse decode capture recorded 203 samples at a median
-61.9 ms interval, with a 50.992 µs origin half-bracket. These are achieved
-query cadences and host/CUDA alignment bounds, rather than 10 ms resource
-resolution. Whole-device and worker-attributable memory have separate scopes;
-the captures do not establish exclusive GPU use.
+| Capture | Resource samples | Median interval (ms) | Origin uncertainty (µs) | GPU activities |
+| --- | ---: | ---: | ---: | ---: |
+| Compression | 380 | 42.63 | ±44.339 | 246 |
+| Decompression | 244 | 41.74 | ±45.676 | 950 |
+| Coarse decompression | 206 | 49.16 | ±41.553 | 950 |
 
-Every expected host range is checked against the trace and clock brackets.
-Collection warnings retain process scope in reports and manifests. Scheduling
-information is absent, so intervals without recorded GPU activity are not
-attributed to CPU execution, preemption or synchronization. Exclusive annotation
-time and unannotated intervals likewise describe wall-time coverage only.
+Nsight warned that some NVTX events might be missing. The extractor matched
+all **180** expected host ranges in each detailed trace and all **70** in
+the coarse trace. In the detailed timelines, the CUDA startup and
+no-CUDA-event warnings refer to the collector and a different process in
+the worker's process tree. All 246 and 950 recorded GPU activities belong to
+the corresponding codec worker. Without scheduling data,
+gaps in recorded activity cannot be assigned to CPU execution, preemption
+or synchronization.
 
-[Normalized compression](benchmarks/results/workflow/rtx3090-compress-float32.json)
-and [normalized decompression](benchmarks/results/workflow/rtx3090-decompress-float32.json)
+[Normalized compression](benchmarks/results/workflow/rtx4090-compress-float32.json)
+and [normalized decompression](benchmarks/results/workflow/rtx4090-decompress-float32.json)
 reports retain runtime, harness, runner, extractor and native-library identities.
-Raw traces and collection receipts remain local; the public reports and figures
-can be verified without them. The
-[coarse-phase decoding capture](benchmarks/results/timeline/rtx3090-float32.json)
-provides the same seven resource/activity panels with fewer host annotations
+Raw traces and collection receipts remain local. The public reports and
+figures can be verified without them. The
+[coarse decoding capture](benchmarks/results/timeline/rtx4090-float32.json)
+provides the same seven resource and activity panels with fewer host annotations
 ([whole process](benchmarks/figures/timeline/whole-process.png),
 [warmed loop](benchmarks/figures/timeline/warmed-loop.png)).
 
@@ -222,9 +221,7 @@ These Nsight Systems figures show **recorded GPU activity for one warmed,
 checked JIT decoding call per case**. They identify where recorded kernel time
 is spent.
 
-The captures use an RTX 3090, stdlib zlib level-6 input
-streams, and source revision
-[`d323fee215658d2c03731c2e282b395860a27ac8`](https://github.com/xangma/cuda-zlib/tree/d323fee215658d2c03731c2e282b395860a27ac8).
+The input streams were compressed with stdlib zlib level 6.
 The matrix covers five synthetic workloads at 64 KiB, 1 MiB and 64 MiB,
 plus a 128 KiB integer stream. Inputs are already on the GPU. Native build,
 compilation, payload generation, upload, host status reads and output byte
@@ -232,11 +229,11 @@ comparisons happen outside the capture. Each result is checked byte for byte
 against the CPU oracle after capture; CPU codec calls are forbidden during
 the measured call.
 
-**Nsight reports: “Not all CUDA events might have been collected.”** This
-diagnostic is retained in the normalized data and figure manifest. Import
-succeeded, but these plots cannot establish complete activity collection.
-They also do not identify instruction stalls, bandwidth limits or the cause
-of time between recorded GPU activities.
+All 16 captures include the warning **“Not all CUDA events might have been
+collected.”** Each SQLite import passed the checks for kernel mapping, input
+identity and output bytes. The figures show the recorded activities. Missing
+events could affect the stage shares and gaps. These traces cannot establish
+instruction stalls, bandwidth limits or the reason for a gap.
 
 ## Kernel time by stage
 
@@ -251,11 +248,23 @@ denominator. The number beside each bar is the kernel sum in milliseconds;
 equal bar lengths do not imply equal decoding time. Guarded launches count
 even when a kernel takes an early exit.
 
-At 64 MiB, emission has the largest recorded share for zeros, text and integer
-counters; discovery leads for float32, and stored-block chain validation leads
-for random bytes. The 128 KiB integer timeline below spends **98.19%** of recorded
-kernel time in token description and emission combined. This variation makes workload-specific
-profiles useful when choosing what to optimize.
+Emission accounts for the largest share of kernel time for 64 MiB of zeros,
+text and counters. Candidate discovery leads for float32. Stored-block chain
+selection dominates random bytes. These percentages come from individual
+resident calls, so they can differ from the 20-file workflow averages.
+
+| 64 MiB workload | Kernel sum (ms) | GPU span (ms) | Largest stage | Share of kernel sum |
+| --- | ---: | ---: | --- | ---: |
+| Zeros | 2.711 | 2.843 | Emission | 47.37% |
+| Generated text | 14.724 | 14.817 | Emission | 40.47% |
+| Integer counters | 12.697 | 12.794 | Emission | 41.89% |
+| Gaussian float32 | 15.292 | 15.390 | Discovery | 37.03% |
+| Uniform random bytes | 1.818 | 1.910 | Chain selection | 76.46% |
+
+For the 128 KiB integer stream in the [activity timeline](#execution-timeline),
+token description and emission together account for
+**98.12%** of the 6.097 ms kernel sum. Each 64 KiB case
+used one fused kernel, so its internal work cannot be separated in this view.
 
 | Stage | Work represented by the recorded kernels |
 | --- | --- |
@@ -286,16 +295,45 @@ can differ from the span and from the harness's completed-call wall time.
 
 ## Published profile data and reproduction
 
-The [normalized report](benchmarks/results/nsight/rtx3090-decode.json) records
+The [normalized report](benchmarks/results/nsight/rtx4090-decode.json) records
 per-activity durations, kernel geometry, source and native-library identities,
-and collection warnings. The repository publishes this derived report and its
-figures; raw Nsight traces, SQLite exports, launch receipts and logs stay in the
-local capture package. The figure verifier checks normalized reports, source
-identities and exported figure hashes without requiring those private files.
+and collection warnings. The repository publishes the normalized reports and
+figures. The private capture package retains the original Nsight traces,
+launch receipts and logs. SQLite exports can be regenerated from the traces.
+The figure verifier checks normalized reports, source identities and exported
+figure hashes without requiring private files.
 
-The measured profile used Nsight Systems **2026.1.3**, CUDA toolkit **12.6.85**,
-driver **610.57.04**, and JAX/JAXlib **0.11.2**. With a compatible GPU environment,
-capture one case from the repository root:
+All captures used **Nsight Systems 2026.1.3**, CUDA toolkit **12.1.105**,
+driver **610.57.04**, Python **3.12.8**, NumPy **2.2.6** and JAX/JAXlib
+**0.11.2**. The [RTX 4090 benchmarks](BENCHMARKS.md#recorded-cuda-results)
+and these profiles have identical codec source hashes and native build
+settings. All the profiles used one freshly built library. Its SHA-256 is
+`0282f14ea13ca04e501e316a8b1967ecb690fcbb11e28a3bc06768dcb73e5b31`.
+The earlier benchmark binary has a different hash.
+
+The shared workstation's display driver blocked the first Nsight launch.
+For these headless runs we used a private mount namespace with `/dev/null`
+bound over `/dev/nvidia-modeset` for the profiling process tree. The CUDA
+compute devices remained available. The commands below assume a working
+Nsight installation and a prebuilt native cache.
+
+### Render all eight figures
+
+Use the current checkout and Matplotlib 3.11.2 with NumPy 2.5.3 to
+regenerate the figures from the published reports.
+
+```sh
+python benchmarks/plot_nsight.py
+python benchmarks/plot_timeline.py
+python benchmarks/plot_workflow.py \
+  --compress benchmarks/results/workflow/rtx4090-compress-float32.json \
+  --decompress benchmarks/results/workflow/rtx4090-decompress-float32.json
+python benchmarks/verify_figures.py
+```
+
+### Capture the resident decode stages
+
+Run the following commands from the repository root at the measured revision.
 
 ```sh
 PYTHONPATH=src CUDA_VISIBLE_DEVICES=0 XLA_PYTHON_CLIENT_PREALLOCATE=false \
@@ -311,88 +349,91 @@ nsys export --type sqlite --output /tmp/uint32-131072.sqlite \
   /tmp/uint32-131072.nsys-rep
 ```
 
-Regenerate the figures from the committed normalized data with Matplotlib:
-
-```sh
-python benchmarks/plot_nsight.py
-python benchmarks/plot_timeline.py
-python benchmarks/verify_figures.py
-```
-
-The command above collects one local trace. To regenerate the published stage
-matrix, collect every case and retain its local stage/native receipts for
-extraction. Figure verification validates the published report identities and
-figure exports without requiring those private receipts.
+For the full matrix, run a separate process per workload and size, with
+one marked decode per trace. Use `zeros`, `text`, `uint32`, `float32` and
+`random` at 65536, 1048576 and 67108864 bytes, plus `uint32` at 131072 bytes.
+Keep the command, logs, launch time and artifact digests for every case,
+together with the stage and native receipts for the run.
 
 To extract locally collected stage captures, export each `.nsys-rep` to an
 adjacent `.sqlite` file with the command above, then provide the local capture
-directory and receipts:
+directory and receipts to the extractor.
 
 ```sh
 python benchmarks/extract_nsight.py --capture-dir /tmp/cuda-zlib-captures \
   --stage-receipt /tmp/cuda-zlib-captures/STAGE.json \
   --native-receipt /tmp/cuda-zlib-captures/native.json \
-  --source-revision d323fee215658d2c03731c2e282b395860a27ac8 \
-  --reexported-sqlite --output /tmp/rtx3090-decode.json
+  --source-revision cc1b52dc05b303ce4565231f9b6514dea51dc274 \
+  --output /tmp/rtx4090-decode.json
 ```
 
-`--reexported-sqlite` explicitly allows SQLite bytes to differ from the original
-export. The extractor checks the raw trace, source, fixture and launch identities.
-It rejects unmapped kernels and failed imports; it retains collection warnings.
+If regenerating SQLite from a saved trace, `--reexported-sqlite` allows the
+SQLite hash to differ from the original export. The extractor checks the
+raw trace, source, fixture and launch identities. It rejects unmapped
+kernels and failed imports and retains collection warnings.
 
 ### Capture and plot both workflows with one command
 
 Install `psutil`, `nvidia-ml-py`, NumPy and Matplotlib in a compatible CUDA/JAX
-profiling environment. Select the UUID from `nvidia-smi -L`, its CUDA-visible
-ordinal, and the toolkit's `libnvToolsExt.so`. Prepare the native cache if the
-capture should measure cached loading rather than a cold compiler build.
-Use an output directory that does not exist:
+profiling environment. This example selects GPU 0 and the CUDA 12.1 NVTX
+library. Adjust the library path for your toolkit. Use a fresh output
+directory and a prebuilt native cache to match this run.
 
 ```sh
+GPU_UUID="$(nvidia-smi -i 0 --query-gpu=uuid --format=csv,noheader)"
+NVTX=/usr/local/cuda-12.1/lib64/libnvToolsExt.so
 PYTHONPATH=src CUDA_VISIBLE_DEVICES=0 XLA_PYTHON_CLIENT_PREALLOCATE=false \
 python benchmarks/run_workflow.py --output-dir /tmp/cuda-zlib-workflows \
-  --gpu-uuid GPU-YOUR-UUID --device 0 \
-  --nvtx-library /usr/local/cuda/lib64/libnvToolsExt.so \
+  --gpu-uuid "$GPU_UUID" --device 0 --nvtx-library "$NVTX" \
   --operation both --size 67108864 --workload float32 --seed 20261008 \
-  --warmups 2 --iterations 20 --sample-ms 10
+  --warmups 2 --iterations 20 --sample-ms 10 --compare-instrumentation
 ```
 
-The runner records the checkout revision; for a source archive, supply its full
+The runner records the checkout revision. For a source archive, supply its full
 `--source-revision`. Source hashes identify the actual runtime and harness.
 It captures CUDA/NVTX, exports private SQLite intermediates, validates and
 normalizes each capture, and renders both whole-process and warmed-loop plots
 as PNG, SVG and PDF. Every subprocess has a launch receipt, exact command,
 PID, log and stop command. Failure leaves its diagnostic files and stops the
-owned launch tree. `--operation compress` or `decompress` selects one codec;
+owned launch tree. `--operation compress` or `decompress` selects one codec.
 `--no-plots` permits collection without Matplotlib on the GPU host.
 
-Add `--compare-instrumentation` to run, in order, plain, telemetry-only,
+The `--compare-instrumentation` option runs, in order, plain, telemetry-only,
 CUDA/NVTX, CUDA/NVTX/OSRT, then a second plain control for each operation.
 `comparison.json` contains the complete measured-loop duration and separate
 phase statistics for every condition. Nested phases must not be added to their
-parent duration. This comparison exposes observer effects and drift; it is
-separate from same-host CPU speedup benchmarks. `--trace cuda,nvtx,osrt` selects
-OSRT for the rendered capture. No affinity or numerical thread limits are forced.
+parent duration. The published figures use the CUDA/NVTX run for each
+operation. `--trace cuda,nvtx,osrt` selects the OS runtime trace for rendering.
 
-The default `--nvtx-domain-exclude=TSL` preserves application markers and avoids
-a string-table import error on JAX 0.11.2 / Nsight Systems 2026.1.3. Captures also
-use CUDA toolkit 12.6.85, driver 610.57.04, `psutil` 7.0.0 and
-`nvidia-ml-py` 13.615.71. Successful extraction requires imported GPU kernels,
-checked workflows, native/source identity, selected physical GPU, clock origin
-and unambiguous host launch correlations; collection warnings are retained.
+The default `--nvtx-domain-exclude=TSL` keeps the application's markers
+and excludes JAX's TSL domain. These captures used `psutil` 7.0.0 and
+`nvidia-ml-py` 13.615.71. Extraction checks imported kernels, output bytes,
+source and native build identities, the physical GPU, clock alignment and
+host launch correlations. Collection warnings remain in each report.
 
-To render the committed reports without CUDA:
+### Capture the coarse decode timeline
+
+Use the same `GPU_UUID` and `NVTX` values as above. This separate capture
+groups the download and validation phases together.
 
 ```sh
-python benchmarks/plot_workflow.py \
-  --compress benchmarks/results/workflow/rtx3090-compress-float32.json \
-  --decompress benchmarks/results/workflow/rtx3090-decompress-float32.json --prefix rtx3090
-python benchmarks/verify_figures.py
+PYTHONPATH=src CUDA_VISIBLE_DEVICES=0 XLA_PYTHON_CLIENT_PREALLOCATE=false \
+nsys profile --trace=cuda,nvtx,osrt --nvtx-domain-exclude=TSL \
+  --cuda-graph-trace=node --cuda-event-trace=false --sample=none \
+  --cpuctxsw=none --wait=all --discard-environment=true \
+  --output /tmp/cuda-zlib-coarse \
+  python benchmarks/profile_timeline.py --output /tmp/cuda-zlib-coarse.json \
+    --source-revision "$(git rev-parse HEAD)" --gpu-uuid "$GPU_UUID" \
+    --nvtx-library "$NVTX" --device 0 --size 67108864 --workload float32 \
+    --seed 20261008 --warmups 2 --iterations 20 --sample-ms 10
+nsys export --type sqlite --output /tmp/cuda-zlib-coarse.sqlite \
+  /tmp/cuda-zlib-coarse.nsys-rep
 ```
 
-For separate extraction, `extract_workflow.py` takes `--sqlite`, `--telemetry`,
-`--receipt` and `--output`; the runner's `capture.json` records relative files
-and hashes. Re-exported SQLite bytes can differ: update only its hash in a copy
-of the receipt while preserving raw trace and other artifact hashes.
-`--control --telemetry ... --output ...` normalizes a telemetry-only control;
-absent CUDA measurements remain null rather than measured zero activity.
+Use [extract_timeline.py](benchmarks/extract_timeline.py) for the coarse
+capture and [extract_workflow.py](benchmarks/extract_workflow.py) for
+detailed captures. Both accept `--sqlite`, `--telemetry`, `--receipt` and
+`--output`. Keep the command, logs and artifact hashes with the capture
+receipt. The detailed workflow runner writes this receipt as `capture.json`.
+If a fresh SQLite export differs, update its hash in a copy of the receipt
+while preserving all other hashes.

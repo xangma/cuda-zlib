@@ -201,9 +201,10 @@ workload, input size and output format.
   JIT measurements keep inputs, outputs and status on the GPU. They exclude
   transfers and host checks.
 
-The [Nsight profiles](PROFILING.md) show kernel stages and transfer timelines
-from the earlier RTX 3090 run at `d323fee`. Hardware and runtime differences
-limit direct comparisons between runs.
+The [RTX 4090 Nsight profiles](PROFILING.md) show compression and
+decompression kernel stages, transfers, host validation and output copies.
+These captures include profiler overhead. The table above uses separate
+uninstrumented runs.
 
 Eligible dense serial blocks parse tokens and emit reference roots concurrently
 on XLA's stream, using a shared FIFO with two 32-token slots. A conservative

@@ -1,815 +1,742 @@
 {
-  "artifact_sha256": {
-    "benchmarks/results/workflow/captures/compress/cuda-nvtx-osrt/capture.json": "a49f7952a7aa0125507fd41c62a7fd794dec34b76721948021fe20c105b4dfde",
-    "benchmarks/results/workflow/captures/compress/cuda-nvtx-osrt/capture.log": "40efedf360867e76e228ae5ddb80f3c42bf0771a26fb8d4f1d0200e0a8726125",
-    "benchmarks/results/workflow/captures/compress/cuda-nvtx-osrt/capture.nsys-rep": "72672a578786c10f8f44ece88bd7c6d2cbf8eb3187e44d76ab2fec00c1f42280",
-    "benchmarks/results/workflow/captures/compress/cuda-nvtx-osrt/command.json": "884ed035ea246d96aed6fd292b8292af6f88f17eb962414cb4d3649509fb0303",
-    "benchmarks/results/workflow/captures/compress/cuda-nvtx-osrt/export.log": "fe51fbe4954ef129eeee543417c9302c0d474a2f2ee26a4dcff127d279bf2068",
-    "benchmarks/results/workflow/captures/compress/cuda-nvtx-osrt/telemetry-worker.json": "216225e8bbecf171a84e392448150c8e78928cc2f203ab88af3035f15f827339",
-    "benchmarks/results/workflow/captures/compress/cuda-nvtx-osrt/telemetry-worker.log": "878d7369cfaa9da8594ae71a50caa73758c0ceea8755cd30bf9b48746e024144",
-    "benchmarks/results/workflow/captures/compress/cuda-nvtx-osrt/telemetry.json": "448ca9b7f7e8046d600df9b8fa8979672382299a7883cacef3de39e59eba40fe",
-    "benchmarks/results/workflow/captures/compress/cuda-nvtx/capture.json": "69f94dad8464afa7f7cf47dc7c4b88802af06a3dca82ba10c6711742faca7cff",
-    "benchmarks/results/workflow/captures/compress/cuda-nvtx/capture.log": "77988a6bdee978b683f88a08d6e56da5c581c1392f838348e56cba44ad03308a",
-    "benchmarks/results/workflow/captures/compress/cuda-nvtx/capture.nsys-rep": "974d46d613c6ca41ecaef759d840c1b5e23ae23ea4a857d7b4fd9f8d8853bca0",
-    "benchmarks/results/workflow/captures/compress/cuda-nvtx/command.json": "28c78f5c5c684aef0bc64e13a732f577dcc266ae30dc2105fa42f8241fccc149",
-    "benchmarks/results/workflow/captures/compress/cuda-nvtx/export.log": "1df2b924c943c0041d60a4fae0d65e623de8c56d67a22a504582e4e535aad9ec",
-    "benchmarks/results/workflow/captures/compress/cuda-nvtx/telemetry-worker.json": "ccd5cf8de6b62cab16f140deeba9a35c40b4913434bb2c918ab0cdf0f9b0bb5b",
-    "benchmarks/results/workflow/captures/compress/cuda-nvtx/telemetry-worker.log": "02a168a9370d26a2520cb2bf95038d03a96ce03b5534e33703c293a29045ecda",
-    "benchmarks/results/workflow/captures/compress/cuda-nvtx/telemetry.json": "bb49627b9f4d94ffffbc0e8451f15830f0fd97809ac8014b78c4615e63a59a8a",
-    "benchmarks/results/workflow/captures/compress/plain-repeat/capture.log": "9fb69a9d025c0e03eed1e866a6c3a606ddfa3c972ca3c0d04fdf6ef4210a3b02",
-    "benchmarks/results/workflow/captures/compress/plain-repeat/command.json": "f29fc5f883bd635477451fac0c12c2740d638626849e565276c36fcb72ccc7cc",
-    "benchmarks/results/workflow/captures/compress/plain-repeat/telemetry-worker.json": "071567f0bde00c004f69b07f25fe4915092912c28f815d376bacd13f958888fe",
-    "benchmarks/results/workflow/captures/compress/plain-repeat/telemetry-worker.log": "9b2034c98ff598ae23f48d44ef8076c09598aaf12c88ec746ef9e0810d08f290",
-    "benchmarks/results/workflow/captures/compress/plain-repeat/telemetry.json": "24fe227133b5e02ec85607d025fe906cdc3cccbd5b17f8cd52360a5deea50988",
-    "benchmarks/results/workflow/captures/compress/plain/capture.log": "9fb69a9d025c0e03eed1e866a6c3a606ddfa3c972ca3c0d04fdf6ef4210a3b02",
-    "benchmarks/results/workflow/captures/compress/plain/command.json": "34a34e4366aaf43c4b6c4e862197e8755df3b8b18c196aabb7142f7981546d4c",
-    "benchmarks/results/workflow/captures/compress/plain/telemetry-worker.json": "81e4daae23b0aa9d503b705d1abc51978dbe03bba19dbe70d57be287428881db",
-    "benchmarks/results/workflow/captures/compress/plain/telemetry-worker.log": "f1093bfd297fbf9ba1600a4b538a1c0fe69c4942ce56a84a6766dd0f5f7c6002",
-    "benchmarks/results/workflow/captures/compress/plain/telemetry.json": "c7f3a2e8fdaddb7087c835934726aa89f3409877dc2107e28e149c79b62df3e9",
-    "benchmarks/results/workflow/captures/compress/telemetry/capture.log": "9fb69a9d025c0e03eed1e866a6c3a606ddfa3c972ca3c0d04fdf6ef4210a3b02",
-    "benchmarks/results/workflow/captures/compress/telemetry/command.json": "9705aebd71df80795382786519fa61c2b63109b5655db9209281ecc28a5b00cd",
-    "benchmarks/results/workflow/captures/compress/telemetry/telemetry-worker.json": "bd674307deda7bcff1b54007dddd2d46f68bdc2403f856d8cd831ee2c693cfb9",
-    "benchmarks/results/workflow/captures/compress/telemetry/telemetry-worker.log": "8d7236cc4a3307be2198e8e6f7fc6cee3c36ee80a459719efea07516cfa3e674",
-    "benchmarks/results/workflow/captures/compress/telemetry/telemetry.json": "b7b03934ae651613bc05cc8279bb699e6be739fbcec640b7df8c2211c5c1a0c5",
-    "benchmarks/results/workflow/captures/decompress/cuda-nvtx-osrt/capture.json": "987984f3945323404c57241466f3af194007a1b06371e4db22198f005f980cbf",
-    "benchmarks/results/workflow/captures/decompress/cuda-nvtx-osrt/capture.log": "515810b3762c7e94b7017dc7b8cec53eeb6ba8e1b3ad9c16f65b3e10ae6da5aa",
-    "benchmarks/results/workflow/captures/decompress/cuda-nvtx-osrt/capture.nsys-rep": "867f6a3d6ccddca6219c74fd0907b785b1d33e8e52d07ff70bb3a27574a6f43a",
-    "benchmarks/results/workflow/captures/decompress/cuda-nvtx-osrt/command.json": "2e22ae8baea0ad4c4d45fb4bd08df9788ca0dc5d8ecb9ae5c46a56ac4d149605",
-    "benchmarks/results/workflow/captures/decompress/cuda-nvtx-osrt/export.log": "2a57bccb63d9124294ab963c26e000ac578d148261b4544fc664ad354cdce515",
-    "benchmarks/results/workflow/captures/decompress/cuda-nvtx-osrt/telemetry-worker.json": "e8148a81c57cf26ae1d6a368455afcc8b81899b1945cd336d786b810be90f527",
-    "benchmarks/results/workflow/captures/decompress/cuda-nvtx-osrt/telemetry-worker.log": "e13314656a4014890917ab750f74258d3415dc50a350c2c0a5934f62f8388b6c",
-    "benchmarks/results/workflow/captures/decompress/cuda-nvtx-osrt/telemetry.json": "255ac54959d6cc98ebad5d087014659261d2ecc4d67f0ce5eff35f754fe863ab",
-    "benchmarks/results/workflow/captures/decompress/cuda-nvtx/capture.json": "d98337c522af46253a8f328cd90461ebe98df6b9e0445fbeb43ef9ffee3017c2",
-    "benchmarks/results/workflow/captures/decompress/cuda-nvtx/capture.log": "e26dd272b7ff1ffd3f8c61bdf24ab6a32ecb43efc5e677fd14a7dd1b7749dbda",
-    "benchmarks/results/workflow/captures/decompress/cuda-nvtx/capture.nsys-rep": "d6f865377108baf76b31f3381c26f70943648495c6d38ebc3b1bd92d3e0e9836",
-    "benchmarks/results/workflow/captures/decompress/cuda-nvtx/command.json": "a7e6014dbc08f3e1ac5af75b7b3d2d1f8dcd921e3c63f0c297f4b6aa686b2822",
-    "benchmarks/results/workflow/captures/decompress/cuda-nvtx/export.log": "d243bb6d6e16e6a21c74934a237019a7af65310253aa512bfd0311ebc294ad9e",
-    "benchmarks/results/workflow/captures/decompress/cuda-nvtx/telemetry-worker.json": "35d26f2995a219cd8a17513521b94c492eadbdb44c4c22c5ce0977ced31fcc8b",
-    "benchmarks/results/workflow/captures/decompress/cuda-nvtx/telemetry-worker.log": "747421433e041ec3c29ff73e9204ca63d2f93a4912442f51d7426f955de2e00a",
-    "benchmarks/results/workflow/captures/decompress/cuda-nvtx/telemetry.json": "3ec01a139161c751f17bbe9156a291b2680333ecb9e9909ce902c2c67e6d23de",
-    "benchmarks/results/workflow/captures/decompress/plain-repeat/capture.log": "9fb69a9d025c0e03eed1e866a6c3a606ddfa3c972ca3c0d04fdf6ef4210a3b02",
-    "benchmarks/results/workflow/captures/decompress/plain-repeat/command.json": "97637493689eb38c63a934028ebcc594559f334c8618f93dfcfd62b6313d421f",
-    "benchmarks/results/workflow/captures/decompress/plain-repeat/telemetry-worker.json": "5212248972cece212c44b063bf30c6679195e31e5b899f9210961fd8c7c1da00",
-    "benchmarks/results/workflow/captures/decompress/plain-repeat/telemetry-worker.log": "88c0fd877a66e0363b490f32e34ebf5f6239e9b53854be060436cffee511c2e4",
-    "benchmarks/results/workflow/captures/decompress/plain-repeat/telemetry.json": "57796734726dd4558d1fa03791327d0f3746b2c5d3a5007e0f355069e413d99e",
-    "benchmarks/results/workflow/captures/decompress/plain/capture.log": "9fb69a9d025c0e03eed1e866a6c3a606ddfa3c972ca3c0d04fdf6ef4210a3b02",
-    "benchmarks/results/workflow/captures/decompress/plain/command.json": "71b252542fe249f3ee8eae07a169bd9c833eb8b05196277884f66a492fc08359",
-    "benchmarks/results/workflow/captures/decompress/plain/telemetry-worker.json": "be71de645478e196daa27936aa49310cb2899ef074044c6ece025b72f04e628a",
-    "benchmarks/results/workflow/captures/decompress/plain/telemetry-worker.log": "5b72eb5f3cbf1f7cd926b7accd42fc1ffca5650c664c2ddb318722e5a89de649",
-    "benchmarks/results/workflow/captures/decompress/plain/telemetry.json": "2affaeba3c90841e812b80f90905f523aa923e076e4ce0a0bc2bcdd097eae1e4",
-    "benchmarks/results/workflow/captures/decompress/telemetry/capture.log": "9fb69a9d025c0e03eed1e866a6c3a606ddfa3c972ca3c0d04fdf6ef4210a3b02",
-    "benchmarks/results/workflow/captures/decompress/telemetry/command.json": "d772f1c0f4d51cab78276e9f018bddb9cd50d22906565a56f066281450606aac",
-    "benchmarks/results/workflow/captures/decompress/telemetry/telemetry-worker.json": "8cea1aada7dab11a2275b130017bc27b1ad292b33cb72c837b647df8f6e574e3",
-    "benchmarks/results/workflow/captures/decompress/telemetry/telemetry-worker.log": "f345077cdb3f9831f4d61351f771028d5940640e030cf0f35f0b6dab290cb97a",
-    "benchmarks/results/workflow/captures/decompress/telemetry/telemetry.json": "8d45134507e7b3578025b495dc6c11cbcd5c59c707aa16ff3ad8fae0d460736b"
-  },
   "complete": true,
   "kind": "workflow_instrumentation_controls",
-  "methodology": "Sequential plain, telemetry, CUDA/NVTX, CUDA/NVTX/OSRT and repeated plain conditions; instrumented diagnostics, shared workstation.",
+  "methodology": "Sequential plain, process-tree telemetry, CUDA/NVTX, CUDA/NVTX/OSRT and repeated plain controls per operation. Each run has two warmups followed by 20 checked 64 MiB float32 workflows on a shared RTX 4090. The loop includes validation. Each phase has its own timing scope.",
+  "publication": {
+    "kind": "portable_measurement",
+    "private_evidence_sha256": "e1f175d1f62c1993a7afacf810aab2138881223f7fffa3f7f9b821e2f6fa6098",
+    "schema_version": 1
+  },
   "runs": [
     {
-      "capture_started_utc": "2026-10-09T14:53:39.494928+00:00",
+      "capture_started_utc": "2026-12-18T09:56:50.929702+00:00",
       "harness_sha256": "64aef6db9083c6f55e3c35f0b1c2747fb5428c66fffe38f91b076c300fa67631",
       "host_statistics": {
-        "measured_loop_ms": 13669.114412,
+        "measured_loop_ms": 12043.348747,
         "phases": {
           "codec": {
             "count": 20,
-            "maximum_ms": 124.042029,
-            "median_ms": 96.03678149999999,
-            "minimum_ms": 91.255794,
-            "sum_ms": 1941.845341
+            "maximum_ms": 27.23843,
+            "median_ms": 15.48027,
+            "minimum_ms": 14.69366,
+            "sum_ms": 327.695854
           },
           "download_check": {
             "count": 20,
-            "maximum_ms": 576.665279,
-            "median_ms": 559.2194085,
-            "minimum_ms": 556.437076,
-            "sum_ms": 11251.4811
+            "maximum_ms": 564.302281,
+            "median_ms": 562.200197,
+            "minimum_ms": 558.492125,
+            "sum_ms": 11235.055435
           },
           "host_bytes": {
             "count": 20,
-            "maximum_ms": 52.288681,
-            "median_ms": 47.4407035,
-            "minimum_ms": 45.791701,
-            "sum_ms": 953.575474
+            "maximum_ms": 48.665106,
+            "median_ms": 47.938357999999994,
+            "minimum_ms": 47.541533,
+            "sum_ms": 959.543431
           },
           "metadata_download": {
             "count": 20,
-            "maximum_ms": 1.311002,
-            "median_ms": 0.3341275,
-            "minimum_ms": 0.293726,
-            "sum_ms": 7.656446
+            "maximum_ms": 1.260771,
+            "median_ms": 0.34134,
+            "minimum_ms": 0.319814,
+            "sum_ms": 8.022941
           },
           "output_download": {
             "count": 20,
-            "maximum_ms": 54.454631,
-            "median_ms": 52.805869,
-            "minimum_ms": 51.025291,
-            "sum_ms": 1054.841425
+            "maximum_ms": 52.875016,
+            "median_ms": 52.0463265,
+            "minimum_ms": 51.665722,
+            "sum_ms": 1041.786051
           },
           "status_check": {
             "count": 20,
-            "maximum_ms": 0.046237,
-            "median_ms": 0.032451,
-            "minimum_ms": 0.031419,
-            "sum_ms": 0.683018
+            "maximum_ms": 0.038723,
+            "median_ms": 0.028594500000000002,
+            "minimum_ms": 0.027622,
+            "sum_ms": 0.5902270000000001
           },
           "upload": {
             "count": 20,
-            "maximum_ms": 9.929067,
-            "median_ms": 8.605456499999999,
-            "minimum_ms": 7.683827,
-            "sum_ms": 176.290716
+            "maximum_ms": 9.489391,
+            "median_ms": 8.663310500000001,
+            "minimum_ms": 8.02725,
+            "sum_ms": 172.022789
           },
           "validate": {
             "count": 20,
-            "maximum_ms": 472.940512,
-            "median_ms": 458.716235,
-            "minimum_ms": 456.817832,
-            "sum_ms": 9228.838479
+            "maximum_ms": 462.500183,
+            "median_ms": 461.19298249999997,
+            "minimum_ms": 458.578605,
+            "sum_ms": 9219.547993
           }
         }
       },
       "operation": "compress",
       "runner_sha256": "9d860bc8e688b4b598e999eb219900e8a766556a20acbed4b2b15083fc797d3b",
-      "source_revision": "bb00aea62bae71542cbb896b339da4842c976499",
+      "source_revision": "cc1b52dc05b303ce4565231f9b6514dea51dc274",
       "telemetry": "none",
-      "telemetry_path": "benchmarks/results/workflow/captures/compress/plain/telemetry.json",
-      "telemetry_sha256": "c7f3a2e8fdaddb7087c835934726aa89f3409877dc2107e28e149c79b62df3e9",
+      "telemetry_sha256": "efa450a95271c6e9d028e850d0a18bac2a66ee3b3922377a41c1cd83439e9446",
       "trace": null,
       "variant": "plain"
     },
     {
-      "capture_started_utc": "2026-10-09T14:53:57.247976+00:00",
+      "capture_started_utc": "2026-12-18T09:57:06.574451+00:00",
       "harness_sha256": "64aef6db9083c6f55e3c35f0b1c2747fb5428c66fffe38f91b076c300fa67631",
       "host_statistics": {
-        "measured_loop_ms": 13509.587965,
+        "measured_loop_ms": 11993.697187,
         "phases": {
           "codec": {
             "count": 20,
-            "maximum_ms": 130.419546,
-            "median_ms": 93.31313850000001,
-            "minimum_ms": 91.052826,
-            "sum_ms": 1913.242677
+            "maximum_ms": 16.189785,
+            "median_ms": 14.720575,
+            "minimum_ms": 14.389405,
+            "sum_ms": 297.254189
           },
           "download_check": {
             "count": 20,
-            "maximum_ms": 561.583918,
-            "median_ms": 556.7331775,
-            "minimum_ms": 554.452937,
-            "sum_ms": 11137.79304
+            "maximum_ms": 566.262325,
+            "median_ms": 560.2549369999999,
+            "minimum_ms": 559.055712,
+            "sum_ms": 11219.276316
           },
           "host_bytes": {
             "count": 20,
-            "maximum_ms": 48.231273,
-            "median_ms": 46.5183655,
-            "minimum_ms": 45.778654,
-            "sum_ms": 932.198317
+            "maximum_ms": 49.040223,
+            "median_ms": 47.6943865,
+            "minimum_ms": 47.574014,
+            "sum_ms": 956.199105
           },
           "metadata_download": {
             "count": 20,
-            "maximum_ms": 1.845083,
-            "median_ms": 0.3641545,
-            "minimum_ms": 0.321298,
-            "sum_ms": 8.704999
+            "maximum_ms": 1.327497,
+            "median_ms": 0.380093,
+            "minimum_ms": 0.322229,
+            "sum_ms": 8.475275
           },
           "output_download": {
             "count": 20,
-            "maximum_ms": 51.887705,
-            "median_ms": 50.908618000000004,
-            "minimum_ms": 50.44155,
-            "sum_ms": 1021.392575
+            "maximum_ms": 53.325196,
+            "median_ms": 52.266386,
+            "minimum_ms": 52.050969,
+            "sum_ms": 1046.194403
           },
           "status_check": {
             "count": 20,
-            "maximum_ms": 0.039846,
-            "median_ms": 0.030378000000000002,
-            "minimum_ms": 0.028413,
-            "sum_ms": 0.6359940000000001
+            "maximum_ms": 0.040547,
+            "median_ms": 0.030322,
+            "minimum_ms": 0.028534,
+            "sum_ms": 0.624901
           },
           "upload": {
             "count": 20,
-            "maximum_ms": 8.987012,
-            "median_ms": 8.299251,
-            "minimum_ms": 7.69686,
-            "sum_ms": 164.691801
+            "maximum_ms": 9.300945,
+            "median_ms": 8.6609065,
+            "minimum_ms": 8.049301,
+            "sum_ms": 171.451969
           },
           "validate": {
             "count": 20,
-            "maximum_ms": 462.685708,
-            "median_ms": 458.2554455,
-            "minimum_ms": 456.589065,
-            "sum_ms": 9168.670783
+            "maximum_ms": 462.99904,
+            "median_ms": 459.5467085,
+            "minimum_ms": 458.477499,
+            "sum_ms": 9202.035297
           }
         }
       },
       "operation": "compress",
       "runner_sha256": "9d860bc8e688b4b598e999eb219900e8a766556a20acbed4b2b15083fc797d3b",
-      "source_revision": "bb00aea62bae71542cbb896b339da4842c976499",
+      "source_revision": "cc1b52dc05b303ce4565231f9b6514dea51dc274",
       "telemetry": "process-tree",
-      "telemetry_path": "benchmarks/results/workflow/captures/compress/telemetry/telemetry.json",
-      "telemetry_sha256": "b7b03934ae651613bc05cc8279bb699e6be739fbcec640b7df8c2211c5c1a0c5",
+      "telemetry_sha256": "85b4748bf78e23cd384c4324150563e612e390dd6ec0d90a687b0cb86713ad41",
       "trace": null,
       "variant": "telemetry"
     },
     {
-      "capture_receipt_sha256": "69f94dad8464afa7f7cf47dc7c4b88802af06a3dca82ba10c6711742faca7cff",
-      "capture_started_utc": "2026-10-09T14:54:15.063124+00:00",
+      "capture_receipt_sha256": "1cd200afa751365407b211dccc90fee0d6438191ff252e893be92aa3335df168",
+      "capture_started_utc": "2026-12-18T09:57:22.330072+00:00",
       "harness_sha256": "64aef6db9083c6f55e3c35f0b1c2747fb5428c66fffe38f91b076c300fa67631",
       "host_statistics": {
-        "measured_loop_ms": 13548.943486,
+        "measured_loop_ms": 11900.977572,
         "phases": {
           "codec": {
             "count": 20,
-            "maximum_ms": 137.570078,
-            "median_ms": 93.578158,
-            "minimum_ms": 89.827891,
-            "sum_ms": 1925.118692
+            "maximum_ms": 16.578879,
+            "median_ms": 15.3935155,
+            "minimum_ms": 14.816701,
+            "sum_ms": 307.697334
           },
           "download_check": {
             "count": 20,
-            "maximum_ms": 568.539677,
-            "median_ms": 557.3608145000001,
-            "minimum_ms": 554.211556,
-            "sum_ms": 11165.749
+            "maximum_ms": 562.249754,
+            "median_ms": 555.7310785,
+            "minimum_ms": 555.248765,
+            "sum_ms": 11136.771334000001
           },
           "host_bytes": {
             "count": 20,
-            "maximum_ms": 56.419117,
-            "median_ms": 47.2084385,
-            "minimum_ms": 46.206176,
-            "sum_ms": 955.849571
+            "maximum_ms": 48.26637,
+            "median_ms": 46.9565475,
+            "minimum_ms": 46.600815,
+            "sum_ms": 942.289627
           },
           "metadata_download": {
             "count": 20,
-            "maximum_ms": 0.547336,
-            "median_ms": 0.382003,
-            "minimum_ms": 0.350223,
-            "sum_ms": 7.930371
+            "maximum_ms": 0.460159,
+            "median_ms": 0.400206,
+            "minimum_ms": 0.343398,
+            "sum_ms": 7.9885150000000005
           },
           "output_download": {
             "count": 20,
-            "maximum_ms": 54.956357,
-            "median_ms": 51.2038705,
-            "minimum_ms": 50.350121,
-            "sum_ms": 1032.969003
+            "maximum_ms": 55.657188,
+            "median_ms": 51.046155,
+            "minimum_ms": 50.552378,
+            "sum_ms": 1025.979918
           },
           "status_check": {
             "count": 20,
-            "maximum_ms": 0.051728,
-            "median_ms": 0.0376965,
-            "minimum_ms": 0.035818,
-            "sum_ms": 0.788271
+            "maximum_ms": 0.044625,
+            "median_ms": 0.0336735,
+            "minimum_ms": 0.031871,
+            "sum_ms": 0.689453
           },
           "upload": {
             "count": 20,
-            "maximum_ms": 8.940734,
-            "median_ms": 8.205822999999999,
-            "minimum_ms": 7.550874,
-            "sum_ms": 162.294913
+            "maximum_ms": 9.295866,
+            "median_ms": 8.276705,
+            "minimum_ms": 7.692968,
+            "sum_ms": 164.372884
           },
           "validate": {
             "count": 20,
-            "maximum_ms": 460.250415,
-            "median_ms": 458.25624849999997,
-            "minimum_ms": 456.295784,
-            "sum_ms": 9162.155017000001
+            "maximum_ms": 461.366525,
+            "median_ms": 457.33700799999997,
+            "minimum_ms": 456.640875,
+            "sum_ms": 9153.761
           }
         }
       },
-      "normalized_path": "benchmarks/results/workflow/rtx4090-compress-float32.json",
-      "normalized_sha256": "c6cd47f4e37f555e8602f878eb7366e6e9780edd73969df2b87b63050570e2e7",
+      "normalized_sha256": "1eeae482fda598a3a30e4a7a22c0fc7a51a0e4307365357e82a07ab6378c7e2b",
       "operation": "compress",
       "runner_sha256": "9d860bc8e688b4b598e999eb219900e8a766556a20acbed4b2b15083fc797d3b",
-      "source_revision": "bb00aea62bae71542cbb896b339da4842c976499",
+      "source_revision": "cc1b52dc05b303ce4565231f9b6514dea51dc274",
       "telemetry": "process-tree",
-      "telemetry_path": "benchmarks/results/workflow/captures/compress/cuda-nvtx/telemetry.json",
-      "telemetry_sha256": "bb49627b9f4d94ffffbc0e8451f15830f0fd97809ac8014b78c4615e63a59a8a",
+      "telemetry_sha256": "88c6f15bcb6cfa036f9258f905f9d84cfc69f4493e5580cf401fc79366a06392",
       "trace": "cuda,nvtx",
       "variant": "cuda-nvtx"
     },
     {
-      "capture_receipt_sha256": "a49f7952a7aa0125507fd41c62a7fd794dec34b76721948021fe20c105b4dfde",
-      "capture_started_utc": "2026-10-09T14:54:38.298510+00:00",
+      "capture_receipt_sha256": "8eff851625a80d9de72afa55d89c6393f716840da2794de35bbe2870cf948bb4",
+      "capture_started_utc": "2026-12-18T09:57:43.416520+00:00",
       "harness_sha256": "64aef6db9083c6f55e3c35f0b1c2747fb5428c66fffe38f91b076c300fa67631",
       "host_statistics": {
-        "measured_loop_ms": 13557.207089,
+        "measured_loop_ms": 12063.929018,
         "phases": {
           "codec": {
             "count": 20,
-            "maximum_ms": 120.303261,
-            "median_ms": 93.31397849999999,
-            "minimum_ms": 90.01927,
-            "sum_ms": 1906.50318
+            "maximum_ms": 32.731513,
+            "median_ms": 19.004900499999998,
+            "minimum_ms": 14.428327,
+            "sum_ms": 406.089163
           },
           "download_check": {
             "count": 20,
-            "maximum_ms": 564.348719,
-            "median_ms": 559.089334,
-            "minimum_ms": 556.098634,
-            "sum_ms": 11181.097088
+            "maximum_ms": 573.724833,
+            "median_ms": 558.1929785,
+            "minimum_ms": 555.529384,
+            "sum_ms": 11190.492632
           },
           "host_bytes": {
             "count": 20,
-            "maximum_ms": 50.175394,
-            "median_ms": 47.069044,
-            "minimum_ms": 46.450561,
-            "sum_ms": 946.044005
+            "maximum_ms": 50.995693,
+            "median_ms": 47.0748095,
+            "minimum_ms": 46.681236,
+            "sum_ms": 949.602399
           },
           "metadata_download": {
             "count": 20,
-            "maximum_ms": 0.55472,
-            "median_ms": 0.4691225,
-            "minimum_ms": 0.405367,
-            "sum_ms": 9.518065
+            "maximum_ms": 0.563244,
+            "median_ms": 0.4266205,
+            "minimum_ms": 0.36553,
+            "sum_ms": 8.485274
           },
           "output_download": {
             "count": 20,
-            "maximum_ms": 53.730781,
-            "median_ms": 51.70021,
-            "minimum_ms": 50.193476,
-            "sum_ms": 1036.678562
+            "maximum_ms": 55.852947,
+            "median_ms": 51.381457,
+            "minimum_ms": 50.795637,
+            "sum_ms": 1036.261856
           },
           "status_check": {
             "count": 20,
-            "maximum_ms": 0.067408,
-            "median_ms": 0.039764499999999994,
-            "minimum_ms": 0.036228,
-            "sum_ms": 0.833827
+            "maximum_ms": 0.046027,
+            "median_ms": 0.036354,
+            "minimum_ms": 0.035217,
+            "sum_ms": 0.7567
           },
           "upload": {
             "count": 20,
-            "maximum_ms": 10.121618,
-            "median_ms": 8.518259,
-            "minimum_ms": 7.546074,
-            "sum_ms": 171.50821200000001
+            "maximum_ms": 9.703605,
+            "median_ms": 8.323864,
+            "minimum_ms": 7.785973,
+            "sum_ms": 166.462801
           },
           "validate": {
             "count": 20,
-            "maximum_ms": 462.282133,
-            "median_ms": 458.8425795,
-            "minimum_ms": 456.072466,
-            "sum_ms": 9181.780283
+            "maximum_ms": 466.092452,
+            "median_ms": 458.7021185,
+            "minimum_ms": 457.201995,
+            "sum_ms": 9189.176177
           }
         }
       },
-      "normalized_path": "benchmarks/results/workflow/rtx4090-compress-float32-osrt.json",
-      "normalized_sha256": "ec9eddd88e1a420d7e68e2cf687691e7e2f10a646e9734ed3e8881ad5e18cb36",
+      "normalized_sha256": "90ce8b87a7ac9f6b9343d3db73ccf65cb94bafce7154db668043658dad440ca1",
       "operation": "compress",
       "runner_sha256": "9d860bc8e688b4b598e999eb219900e8a766556a20acbed4b2b15083fc797d3b",
-      "source_revision": "bb00aea62bae71542cbb896b339da4842c976499",
+      "source_revision": "cc1b52dc05b303ce4565231f9b6514dea51dc274",
       "telemetry": "process-tree",
-      "telemetry_path": "benchmarks/results/workflow/captures/compress/cuda-nvtx-osrt/telemetry.json",
-      "telemetry_sha256": "448ca9b7f7e8046d600df9b8fa8979672382299a7883cacef3de39e59eba40fe",
+      "telemetry_sha256": "cdd7ba4afc1f9a4547e2cc60d604200586984bdc8d15d466aa3e5daa6cb048a2",
       "trace": "cuda,nvtx,osrt",
       "variant": "cuda-nvtx-osrt"
     },
     {
-      "capture_started_utc": "2026-10-09T14:55:32.381770+00:00",
+      "capture_started_utc": "2026-12-18T09:58:33.852992+00:00",
       "harness_sha256": "64aef6db9083c6f55e3c35f0b1c2747fb5428c66fffe38f91b076c300fa67631",
       "host_statistics": {
-        "measured_loop_ms": 13706.361333,
+        "measured_loop_ms": 12111.694358,
         "phases": {
           "codec": {
             "count": 20,
-            "maximum_ms": 133.917894,
-            "median_ms": 94.9981405,
-            "minimum_ms": 90.294255,
-            "sum_ms": 1958.403527
+            "maximum_ms": 15.227556,
+            "median_ms": 14.847293,
+            "minimum_ms": 14.623976,
+            "sum_ms": 297.549243
           },
           "download_check": {
             "count": 20,
-            "maximum_ms": 571.194988,
-            "median_ms": 562.3429095,
-            "minimum_ms": 558.767981,
-            "sum_ms": 11260.934238
+            "maximum_ms": 566.60553,
+            "median_ms": 565.2321414999999,
+            "minimum_ms": 563.879711,
+            "sum_ms": 11305.047716000001
           },
           "host_bytes": {
             "count": 20,
-            "maximum_ms": 55.848636,
-            "median_ms": 48.13271949999999,
-            "minimum_ms": 47.045204,
-            "sum_ms": 968.080693
+            "maximum_ms": 49.148123,
+            "median_ms": 48.974976,
+            "minimum_ms": 48.361999,
+            "sum_ms": 978.651825
           },
           "metadata_download": {
             "count": 20,
-            "maximum_ms": 1.419175,
-            "median_ms": 0.3653565,
-            "minimum_ms": 0.338951,
-            "sum_ms": 8.333368
+            "maximum_ms": 1.282091,
+            "median_ms": 0.3671435,
+            "minimum_ms": 0.342106,
+            "sum_ms": 8.268737
           },
           "output_download": {
             "count": 20,
-            "maximum_ms": 54.141646,
-            "median_ms": 52.912188,
-            "minimum_ms": 51.806285,
-            "sum_ms": 1058.617565
+            "maximum_ms": 53.431722,
+            "median_ms": 53.1022855,
+            "minimum_ms": 52.490125,
+            "sum_ms": 1061.397121
           },
           "status_check": {
             "count": 20,
-            "maximum_ms": 0.043182,
-            "median_ms": 0.034861500000000004,
-            "minimum_ms": 0.03201,
-            "sum_ms": 0.746874
+            "maximum_ms": 0.030107,
+            "median_ms": 0.029035,
+            "minimum_ms": 0.028193,
+            "sum_ms": 0.581117
           },
           "upload": {
             "count": 20,
-            "maximum_ms": 10.135592,
-            "median_ms": 8.863499000000001,
-            "minimum_ms": 8.114036,
-            "sum_ms": 177.855135
+            "maximum_ms": 10.02957,
+            "median_ms": 9.4544085,
+            "minimum_ms": 8.598678,
+            "sum_ms": 184.35979
           },
           "validate": {
             "count": 20,
-            "maximum_ms": 462.507295,
-            "median_ms": 461.3739865,
-            "minimum_ms": 459.200806,
-            "sum_ms": 9218.906458
+            "maximum_ms": 463.849401,
+            "median_ms": 462.6270075,
+            "minimum_ms": 461.319341,
+            "sum_ms": 9250.869999
           }
         }
       },
       "operation": "compress",
       "runner_sha256": "9d860bc8e688b4b598e999eb219900e8a766556a20acbed4b2b15083fc797d3b",
-      "source_revision": "bb00aea62bae71542cbb896b339da4842c976499",
+      "source_revision": "cc1b52dc05b303ce4565231f9b6514dea51dc274",
       "telemetry": "none",
-      "telemetry_path": "benchmarks/results/workflow/captures/compress/plain-repeat/telemetry.json",
-      "telemetry_sha256": "24fe227133b5e02ec85607d025fe906cdc3cccbd5b17f8cd52360a5deea50988",
+      "telemetry_sha256": "24d24079fe7bf6e48fbac0dea5e01a33c0ba4565685afe514d167f9f4167a27b",
       "trace": null,
       "variant": "plain-repeat"
     },
     {
-      "capture_started_utc": "2026-10-09T14:55:50.234779+00:00",
+      "capture_started_utc": "2026-12-18T09:58:49.646060+00:00",
       "harness_sha256": "64aef6db9083c6f55e3c35f0b1c2747fb5428c66fffe38f91b076c300fa67631",
       "host_statistics": {
-        "measured_loop_ms": 3169.170709,
+        "measured_loop_ms": 2965.868006,
         "phases": {
           "codec": {
             "count": 20,
-            "maximum_ms": 54.476164,
-            "median_ms": 32.773467999999994,
-            "minimum_ms": 30.787835,
-            "sum_ms": 690.912415
+            "maximum_ms": 22.977191,
+            "median_ms": 22.423375,
+            "minimum_ms": 22.082311,
+            "sum_ms": 449.959846
           },
           "download_check": {
             "count": 20,
-            "maximum_ms": 115.657398,
-            "median_ms": 107.78667300000001,
-            "minimum_ms": 106.703103,
-            "sum_ms": 2165.75773
+            "maximum_ms": 111.214641,
+            "median_ms": 109.4808865,
+            "minimum_ms": 108.938192,
+            "sum_ms": 2191.743319
           },
           "host_bytes": {
             "count": 20,
-            "maximum_ms": 57.767954,
-            "median_ms": 50.6391735,
-            "minimum_ms": 50.002248,
-            "sum_ms": 1021.06447
+            "maximum_ms": 52.552281,
+            "median_ms": 51.3365355,
+            "minimum_ms": 50.748054,
+            "sum_ms": 1027.623143
           },
           "metadata_download": {
             "count": 20,
-            "maximum_ms": 1.461696,
-            "median_ms": 0.368788,
-            "minimum_ms": 0.336788,
-            "sum_ms": 8.507538
+            "maximum_ms": 1.349779,
+            "median_ms": 0.3227195,
+            "minimum_ms": 0.303323,
+            "sum_ms": 7.744473
           },
           "output_download": {
             "count": 20,
-            "maximum_ms": 51.830078,
-            "median_ms": 50.919244,
-            "minimum_ms": 50.614246,
-            "sum_ms": 1021.236073
+            "maximum_ms": 52.803215,
+            "median_ms": 52.2829325,
+            "minimum_ms": 51.95354,
+            "sum_ms": 1045.78123
           },
           "status_check": {
             "count": 20,
-            "maximum_ms": 0.046158,
-            "median_ms": 0.032887,
-            "minimum_ms": 0.031339,
-            "sum_ms": 0.683344
+            "maximum_ms": 0.038071,
+            "median_ms": 0.0294105,
+            "minimum_ms": 0.028033,
+            "sum_ms": 0.611113
           },
           "upload": {
             "count": 20,
-            "maximum_ms": 8.118975,
-            "median_ms": 7.75451,
-            "minimum_ms": 7.671668,
-            "sum_ms": 155.47449
+            "maximum_ms": 8.833241,
+            "median_ms": 8.1793565,
+            "minimum_ms": 8.148648,
+            "sum_ms": 164.412561
           },
           "validate": {
             "count": 20,
-            "maximum_ms": 5.526689,
-            "median_ms": 5.436719,
-            "minimum_ms": 5.353963,
-            "sum_ms": 108.89885
+            "maximum_ms": 5.600516,
+            "median_ms": 5.226104,
+            "minimum_ms": 5.200861,
+            "sum_ms": 104.913252
           }
         }
       },
       "operation": "decompress",
       "runner_sha256": "9d860bc8e688b4b598e999eb219900e8a766556a20acbed4b2b15083fc797d3b",
-      "source_revision": "bb00aea62bae71542cbb896b339da4842c976499",
+      "source_revision": "cc1b52dc05b303ce4565231f9b6514dea51dc274",
       "telemetry": "none",
-      "telemetry_path": "benchmarks/results/workflow/captures/decompress/plain/telemetry.json",
-      "telemetry_sha256": "2affaeba3c90841e812b80f90905f523aa923e076e4ce0a0bc2bcdd097eae1e4",
+      "telemetry_sha256": "b678f88587453fc97322c23ea70e44d914c909a99d8ef93c87631ac9d86ec8d3",
       "trace": null,
       "variant": "plain"
     },
     {
-      "capture_started_utc": "2026-10-09T14:56:00.274134+00:00",
+      "capture_started_utc": "2026-12-18T09:58:59.129736+00:00",
       "harness_sha256": "64aef6db9083c6f55e3c35f0b1c2747fb5428c66fffe38f91b076c300fa67631",
       "host_statistics": {
-        "measured_loop_ms": 3283.235087,
+        "measured_loop_ms": 3001.475426,
         "phases": {
           "codec": {
             "count": 20,
-            "maximum_ms": 32.425803,
-            "median_ms": 30.879171499999998,
-            "minimum_ms": 29.720444,
-            "sum_ms": 617.921454
+            "maximum_ms": 23.07713,
+            "median_ms": 22.6926785,
+            "minimum_ms": 22.29912,
+            "sum_ms": 452.842448
           },
           "download_check": {
             "count": 20,
-            "maximum_ms": 120.639542,
-            "median_ms": 113.7372245,
-            "minimum_ms": 112.723101,
-            "sum_ms": 2304.269976
+            "maximum_ms": 116.726198,
+            "median_ms": 110.23984899999999,
+            "minimum_ms": 109.911188,
+            "sum_ms": 2217.489963
           },
           "host_bytes": {
             "count": 20,
-            "maximum_ms": 59.709766,
-            "median_ms": 53.324687999999995,
-            "minimum_ms": 52.839014,
-            "sum_ms": 1079.561284
+            "maximum_ms": 54.597043,
+            "median_ms": 51.499418000000006,
+            "minimum_ms": 51.240493,
+            "sum_ms": 1035.131893
           },
           "metadata_download": {
             "count": 20,
-            "maximum_ms": 1.343382,
-            "median_ms": 0.3781355,
-            "minimum_ms": 0.313573,
-            "sum_ms": 8.607068
+            "maximum_ms": 1.177895,
+            "median_ms": 0.379772,
+            "minimum_ms": 0.310206,
+            "sum_ms": 8.229921
           },
           "output_download": {
             "count": 20,
-            "maximum_ms": 60.88523,
-            "median_ms": 54.164382,
-            "minimum_ms": 53.423741,
-            "sum_ms": 1097.290675
+            "maximum_ms": 56.056949,
+            "median_ms": 52.9006635,
+            "minimum_ms": 52.646228,
+            "sum_ms": 1063.472186
           },
           "status_check": {
             "count": 20,
-            "maximum_ms": 0.046488,
-            "median_ms": 0.033172499999999994,
-            "minimum_ms": 0.03164,
-            "sum_ms": 0.699704
+            "maximum_ms": 0.036509,
+            "median_ms": 0.0284185,
+            "minimum_ms": 0.027111,
+            "sum_ms": 0.58202
           },
           "upload": {
             "count": 20,
-            "maximum_ms": 10.873858,
-            "median_ms": 8.902207,
-            "minimum_ms": 8.7822,
-            "sum_ms": 183.846437
+            "maximum_ms": 8.824484,
+            "median_ms": 8.3726455,
+            "minimum_ms": 8.291959,
+            "sum_ms": 168.276795
           },
           "validate": {
             "count": 20,
-            "maximum_ms": 5.864368,
-            "median_ms": 5.6025075,
-            "minimum_ms": 5.434404,
-            "sum_ms": 112.525677
+            "maximum_ms": 5.375241,
+            "median_ms": 5.223584499999999,
+            "minimum_ms": 5.204588,
+            "sum_ms": 104.837859
           }
         }
       },
       "operation": "decompress",
       "runner_sha256": "9d860bc8e688b4b598e999eb219900e8a766556a20acbed4b2b15083fc797d3b",
-      "source_revision": "bb00aea62bae71542cbb896b339da4842c976499",
+      "source_revision": "cc1b52dc05b303ce4565231f9b6514dea51dc274",
       "telemetry": "process-tree",
-      "telemetry_path": "benchmarks/results/workflow/captures/decompress/telemetry/telemetry.json",
-      "telemetry_sha256": "8d45134507e7b3578025b495dc6c11cbcd5c59c707aa16ff3ad8fae0d460736b",
+      "telemetry_sha256": "67af4f772f8d4a7a1b83310a20716da1137c4e8bd1e564264f43406d92e8f671",
       "trace": null,
       "variant": "telemetry"
     },
     {
-      "capture_receipt_sha256": "d98337c522af46253a8f328cd90461ebe98df6b9e0445fbeb43ef9ffee3017c2",
-      "capture_started_utc": "2026-10-09T14:56:10.666629+00:00",
+      "capture_receipt_sha256": "b51296494ba18c7eeba08ce6e96b16b15365f1e25a77ba562d46e14d709e77ac",
+      "capture_started_utc": "2026-12-18T09:59:08.818476+00:00",
       "harness_sha256": "64aef6db9083c6f55e3c35f0b1c2747fb5428c66fffe38f91b076c300fa67631",
       "host_statistics": {
-        "measured_loop_ms": 3161.751473,
+        "measured_loop_ms": 2952.326448,
         "phases": {
           "codec": {
             "count": 20,
-            "maximum_ms": 33.56096,
-            "median_ms": 30.0423615,
-            "minimum_ms": 28.587097,
-            "sum_ms": 604.26724
+            "maximum_ms": 22.746905,
+            "median_ms": 22.128728000000002,
+            "minimum_ms": 21.832689,
+            "sum_ms": 443.693113
           },
           "download_check": {
             "count": 20,
-            "maximum_ms": 116.039109,
-            "median_ms": 110.67055500000001,
-            "minimum_ms": 110.092315,
-            "sum_ms": 2226.044116
+            "maximum_ms": 111.674958,
+            "median_ms": 109.067219,
+            "minimum_ms": 108.006481,
+            "sum_ms": 2183.7441790000003
           },
           "host_bytes": {
             "count": 20,
-            "maximum_ms": 56.919693,
-            "median_ms": 52.151585999999995,
-            "minimum_ms": 51.66516,
-            "sum_ms": 1047.664172
+            "maximum_ms": 54.060087,
+            "median_ms": 51.817342,
+            "minimum_ms": 50.7148,
+            "sum_ms": 1038.491166
           },
           "metadata_download": {
             "count": 20,
-            "maximum_ms": 0.53369,
-            "median_ms": 0.403619,
-            "minimum_ms": 0.38046,
-            "sum_ms": 8.341466
+            "maximum_ms": 0.425283,
+            "median_ms": 0.3827575,
+            "minimum_ms": 0.32871,
+            "sum_ms": 7.512725
           },
           "output_download": {
             "count": 20,
-            "maximum_ms": 57.870212,
-            "median_ms": 52.28823800000001,
-            "minimum_ms": 51.677533,
-            "sum_ms": 1052.739415
+            "maximum_ms": 51.548866,
+            "median_ms": 51.3629545,
+            "minimum_ms": 50.833955,
+            "sum_ms": 1026.583663
           },
           "status_check": {
             "count": 20,
-            "maximum_ms": 0.066576,
-            "median_ms": 0.043132000000000004,
-            "minimum_ms": 0.035728,
-            "sum_ms": 0.885785
+            "maximum_ms": 0.040105,
+            "median_ms": 0.033257999999999996,
+            "minimum_ms": 0.031579,
+            "sum_ms": 0.68835
           },
           "upload": {
             "count": 20,
-            "maximum_ms": 9.206422,
-            "median_ms": 8.2471665,
-            "minimum_ms": 8.093766,
-            "sum_ms": 167.774022
+            "maximum_ms": 9.663569,
+            "median_ms": 7.994130999999999,
+            "minimum_ms": 7.954792,
+            "sum_ms": 161.962743
           },
           "validate": {
             "count": 20,
-            "maximum_ms": 5.599276,
-            "median_ms": 5.518343,
-            "minimum_ms": 5.439664,
-            "sum_ms": 110.270953
+            "maximum_ms": 5.415688,
+            "median_ms": 5.247865,
+            "minimum_ms": 5.222983,
+            "sum_ms": 105.136261
           }
         }
       },
-      "normalized_path": "benchmarks/results/workflow/rtx4090-decompress-float32.json",
-      "normalized_sha256": "fb3425e9bf42365f3db3ef10cd5204ce71f00f5b69217064fc5ca0dd302ff070",
+      "normalized_sha256": "0608972e7607ca1cb715728b8a958463df22dd14498e85775b3f45fc45a4be57",
       "operation": "decompress",
       "runner_sha256": "9d860bc8e688b4b598e999eb219900e8a766556a20acbed4b2b15083fc797d3b",
-      "source_revision": "bb00aea62bae71542cbb896b339da4842c976499",
+      "source_revision": "cc1b52dc05b303ce4565231f9b6514dea51dc274",
       "telemetry": "process-tree",
-      "telemetry_path": "benchmarks/results/workflow/captures/decompress/cuda-nvtx/telemetry.json",
-      "telemetry_sha256": "3ec01a139161c751f17bbe9156a291b2680333ecb9e9909ce902c2c67e6d23de",
+      "telemetry_sha256": "14ad68fbb6097b712299fdf6568f0d274bdbd6ad5891028f532094b62093fce0",
       "trace": "cuda,nvtx",
       "variant": "cuda-nvtx"
     },
     {
-      "capture_receipt_sha256": "987984f3945323404c57241466f3af194007a1b06371e4db22198f005f980cbf",
-      "capture_started_utc": "2026-10-09T14:56:30.429929+00:00",
+      "capture_receipt_sha256": "4be20d1d303e241223757a537efb7972cc5cbf31945030feafa58fbb32440bcc",
+      "capture_started_utc": "2026-12-18T09:59:27.897769+00:00",
       "harness_sha256": "64aef6db9083c6f55e3c35f0b1c2747fb5428c66fffe38f91b076c300fa67631",
       "host_statistics": {
-        "measured_loop_ms": 3255.007002,
+        "measured_loop_ms": 2952.948063,
         "phases": {
           "codec": {
             "count": 20,
-            "maximum_ms": 50.625117,
-            "median_ms": 30.0922835,
-            "minimum_ms": 28.396674,
-            "sum_ms": 654.512282
+            "maximum_ms": 23.357779,
+            "median_ms": 22.390566999999997,
+            "minimum_ms": 22.143867,
+            "sum_ms": 448.731092
           },
           "download_check": {
             "count": 20,
-            "maximum_ms": 122.223994,
-            "median_ms": 111.89627949999999,
-            "minimum_ms": 109.973541,
-            "sum_ms": 2264.434964
+            "maximum_ms": 112.672671,
+            "median_ms": 109.00531050000001,
+            "minimum_ms": 108.755223,
+            "sum_ms": 2184.269271
           },
           "host_bytes": {
             "count": 20,
-            "maximum_ms": 54.1193,
-            "median_ms": 52.326011,
-            "minimum_ms": 51.159508,
-            "sum_ms": 1049.260071
+            "maximum_ms": 55.488534,
+            "median_ms": 51.574929,
+            "minimum_ms": 51.408429,
+            "sum_ms": 1035.135568
           },
           "metadata_download": {
             "count": 20,
-            "maximum_ms": 0.588975,
-            "median_ms": 0.5080415,
-            "minimum_ms": 0.440224,
-            "sum_ms": 9.99369
+            "maximum_ms": 0.500856,
+            "median_ms": 0.385969,
+            "minimum_ms": 0.334722,
+            "sum_ms": 8.186411
           },
           "output_download": {
             "count": 20,
-            "maximum_ms": 61.649318,
-            "median_ms": 52.8405645,
-            "minimum_ms": 51.69944,
-            "sum_ms": 1084.574511
+            "maximum_ms": 52.100286,
+            "median_ms": 51.561193,
+            "minimum_ms": 51.212069,
+            "sum_ms": 1031.10615
           },
           "status_check": {
             "count": 20,
-            "maximum_ms": 0.080472,
-            "median_ms": 0.0482965,
-            "minimum_ms": 0.038553,
-            "sum_ms": 0.995142
+            "maximum_ms": 0.045847,
+            "median_ms": 0.036073499999999994,
+            "minimum_ms": 0.033653,
+            "sum_ms": 0.743205
           },
           "upload": {
             "count": 20,
-            "maximum_ms": 10.022385,
-            "median_ms": 8.2965145,
-            "minimum_ms": 7.930246,
-            "sum_ms": 174.518308
+            "maximum_ms": 8.045052,
+            "median_ms": 8.016458499999999,
+            "minimum_ms": 7.952809,
+            "sum_ms": 160.217284
           },
           "validate": {
             "count": 20,
-            "maximum_ms": 6.55313,
-            "median_ms": 5.547337499999999,
-            "minimum_ms": 5.394558,
-            "sum_ms": 112.947489
+            "maximum_ms": 5.244293,
+            "median_ms": 5.1680345,
+            "minimum_ms": 5.135578,
+            "sum_ms": 103.619885
           }
         }
       },
-      "normalized_path": "benchmarks/results/workflow/rtx4090-decompress-float32-osrt.json",
-      "normalized_sha256": "9640b8dca735c561e890a2b92eeaf3404ddbaaa6eea9376fa39c9cf7c7c1561b",
+      "normalized_sha256": "5ebdae50eaef9f76e71480318e0d6d926627b942b6cfad1fe27c158a3549a4d5",
       "operation": "decompress",
       "runner_sha256": "9d860bc8e688b4b598e999eb219900e8a766556a20acbed4b2b15083fc797d3b",
-      "source_revision": "bb00aea62bae71542cbb896b339da4842c976499",
+      "source_revision": "cc1b52dc05b303ce4565231f9b6514dea51dc274",
       "telemetry": "process-tree",
-      "telemetry_path": "benchmarks/results/workflow/captures/decompress/cuda-nvtx-osrt/telemetry.json",
-      "telemetry_sha256": "255ac54959d6cc98ebad5d087014659261d2ecc4d67f0ce5eff35f754fe863ab",
+      "telemetry_sha256": "96abba1ddd9a23d4fbd9518eb7505e2f0b60218cdf83cd3b4305f79c51deb7ae",
       "trace": "cuda,nvtx,osrt",
       "variant": "cuda-nvtx-osrt"
     },
     {
-      "capture_started_utc": "2026-10-09T14:57:13.108837+00:00",
+      "capture_started_utc": "2026-12-18T10:00:08.803760+00:00",
       "harness_sha256": "64aef6db9083c6f55e3c35f0b1c2747fb5428c66fffe38f91b076c300fa67631",
       "host_statistics": {
-        "measured_loop_ms": 3161.23391,
+        "measured_loop_ms": 2933.619038,
         "phases": {
           "codec": {
             "count": 20,
-            "maximum_ms": 31.962477,
-            "median_ms": 30.307009,
-            "minimum_ms": 28.791527,
-            "sum_ms": 608.317467
+            "maximum_ms": 22.724792,
+            "median_ms": 21.867138,
+            "minimum_ms": 21.356108,
+            "sum_ms": 439.45462200000003
           },
           "download_check": {
             "count": 20,
-            "maximum_ms": 120.126422,
-            "median_ms": 110.380387,
-            "minimum_ms": 108.616305,
-            "sum_ms": 2219.355836
+            "maximum_ms": 109.746252,
+            "median_ms": 108.6186575,
+            "minimum_ms": 108.26272,
+            "sum_ms": 2174.754229
           },
           "host_bytes": {
             "count": 20,
-            "maximum_ms": 52.974403,
-            "median_ms": 51.8028965,
-            "minimum_ms": 51.121508,
-            "sum_ms": 1038.528415
+            "maximum_ms": 51.531792,
+            "median_ms": 51.379448999999994,
+            "minimum_ms": 51.233478,
+            "sum_ms": 1027.555824
           },
           "metadata_download": {
             "count": 20,
-            "maximum_ms": 1.385822,
-            "median_ms": 0.395714,
-            "minimum_ms": 0.352607,
-            "sum_ms": 8.970084
+            "maximum_ms": 1.367402,
+            "median_ms": 0.3338405,
+            "minimum_ms": 0.288154,
+            "sum_ms": 7.580739
           },
           "output_download": {
             "count": 20,
-            "maximum_ms": 61.213943,
-            "median_ms": 52.197674,
-            "minimum_ms": 51.376511,
-            "sum_ms": 1056.756394
+            "maximum_ms": 52.069085,
+            "median_ms": 51.43846,
+            "minimum_ms": 50.976443,
+            "sum_ms": 1029.47293
           },
           "status_check": {
             "count": 20,
-            "maximum_ms": 0.070414,
-            "median_ms": 0.031169000000000002,
-            "minimum_ms": 0.029626,
-            "sum_ms": 0.674797
+            "maximum_ms": 0.036358,
+            "median_ms": 0.028729499999999998,
+            "minimum_ms": 0.026981,
+            "sum_ms": 0.587639
           },
           "upload": {
             "count": 20,
-            "maximum_ms": 9.793992,
-            "median_ms": 8.3248815,
-            "minimum_ms": 8.147776,
-            "sum_ms": 170.583473
+            "maximum_ms": 8.104394,
+            "median_ms": 8.013297,
+            "minimum_ms": 7.936397,
+            "sum_ms": 160.319842
           },
           "validate": {
             "count": 20,
-            "maximum_ms": 5.624412,
-            "median_ms": 5.4491555,
-            "minimum_ms": 5.389127,
-            "sum_ms": 109.12684
+            "maximum_ms": 5.278528,
+            "median_ms": 5.235998,
+            "minimum_ms": 5.210229,
+            "sum_ms": 104.730632
           }
         }
       },
       "operation": "decompress",
       "runner_sha256": "9d860bc8e688b4b598e999eb219900e8a766556a20acbed4b2b15083fc797d3b",
-      "source_revision": "bb00aea62bae71542cbb896b339da4842c976499",
+      "source_revision": "cc1b52dc05b303ce4565231f9b6514dea51dc274",
       "telemetry": "none",
-      "telemetry_path": "benchmarks/results/workflow/captures/decompress/plain-repeat/telemetry.json",
-      "telemetry_sha256": "57796734726dd4558d1fa03791327d0f3746b2c5d3a5007e0f355069e413d99e",
+      "telemetry_sha256": "ba34dbaacf90abbba8f43773fa5a4e2815c85c1b60d69349844dee2d16c45dbe",
       "trace": null,
       "variant": "plain-repeat"
     }
   ],
   "schema_version": 1,
-  "source_revision": "bb00aea62bae71542cbb896b339da4842c976499"
+  "source_revision": "cc1b52dc05b303ce4565231f9b6514dea51dc274"
 }

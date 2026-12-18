@@ -1,17 +1,17 @@
 {
   "exports": {
-    "compress-warmed-loop.pdf": "9fa6b87383e14a35b06218321d14eeab9d9fa623f65a6f89222b5cf94701a369",
-    "compress-warmed-loop.png": "0a6c48a4c88f9aa05b1fe1617bd14bf4de7f44d2264f51722898fb7329d97cd5",
-    "compress-warmed-loop.svg": "65165a370f82dc4c200dace716d3619baa00aa355e6779e0566dfeeec1c86cc8",
-    "compress-whole-process.pdf": "1e678a7a5527f5a96ae4580b9b94c61be1abda197d67d7adb60057dc26373803",
-    "compress-whole-process.png": "4707141b794b1db7215283723d700f4735fe2ac74f71e4e5d945e7e5ed1576c5",
-    "compress-whole-process.svg": "ab2516dda2e77916cfb55a5289cb932727d76b0d39999048ac5817c2f0c3baa1",
-    "decompress-warmed-loop.pdf": "674c12e0c0f7ca92b2f26f2b588c093b7730ea9038d68efef676d47673052cad",
-    "decompress-warmed-loop.png": "92b6fa641c026e469dbe0faf2df5ec17e6f451b4f228c016bc3d87aaf6fb95e1",
-    "decompress-warmed-loop.svg": "c0a187687f9834c7da5310fb4649d4667943c64bfda9e3e94b6633d360e4ef4c",
-    "decompress-whole-process.pdf": "3b8a32b87e77b859e99492b3f8d6ab157470d3d8cecfafafd58cdd78d1d8fd55",
-    "decompress-whole-process.png": "21dbd02fc8a20637940c9b3828b923ab8a015e813ecd028fd611fca7b106ecb9",
-    "decompress-whole-process.svg": "fdb6100be46724e43db991a043b50af71f103974416bf352f876c77506e10d18"
+    "compress-warmed-loop.pdf": "9d3635eccb51b801b7aa8780e318c6a80687d87102b28a909b89dc4bf914cfdf",
+    "compress-warmed-loop.png": "b2953a77dd0dfaee515fe9671b8366edae395b8b46c601c45568b2838c48d7be",
+    "compress-warmed-loop.svg": "8122179d5112df06b5ddccf81f76be357db952b8d45f9a921b4bed8e399a10d3",
+    "compress-whole-process.pdf": "6d6ec8b87f0cbe1829647905a7d5ed2bec8b9339295617efa4c8a01f0ebdd88a",
+    "compress-whole-process.png": "078cf22d13683c69eb3655b91c1c8a5d617a290ec7dc6a78ef8b68e3b849a9a4",
+    "compress-whole-process.svg": "ebfd12fcd0a3b8385952623018ddf74e3e4e03498eec2f9fec8cc1507918b0ee",
+    "decompress-warmed-loop.pdf": "0ffa072d616120a936635f4e64b2f29ef485ee2d1d42412a2c83e45882edf219",
+    "decompress-warmed-loop.png": "97f86a317953976f7bfd065bf5075f19ff9173455c709724414648f052f08d8a",
+    "decompress-warmed-loop.svg": "2d09bc1cec04f65375c6beeb0f157ef7120ff3919a27f1114be5eb587b0c2d29",
+    "decompress-whole-process.pdf": "e4da58c8d1a8a0c1e01a61aa09c2952373eeb1d4acb735868d3261ee1688e22a",
+    "decompress-whole-process.png": "a8dfe3af21891f5b0c0ccaead896e312146882e9d62928c45c81d4fab3646c99",
+    "decompress-whole-process.svg": "0bd6e51fc3ad665f18446ebd9698a1cc620176bb914c2e67a232c917884c030d"
   },
   "figures": {
     "compress-warmed-loop": {
@@ -22,15 +22,15 @@
         "other": 0
       },
       "display_bounds_ns": {
-        "end_ns": 22342739728,
-        "start_ns": 4953430650
+        "end_ns": 15743233140,
+        "start_ns": 3762255568
       },
       "exports": {
-        "compress-warmed-loop.pdf": "9fa6b87383e14a35b06218321d14eeab9d9fa623f65a6f89222b5cf94701a369",
-        "compress-warmed-loop.png": "0a6c48a4c88f9aa05b1fe1617bd14bf4de7f44d2264f51722898fb7329d97cd5",
-        "compress-warmed-loop.svg": "65165a370f82dc4c200dace716d3619baa00aa355e6779e0566dfeeec1c86cc8"
+        "compress-warmed-loop.pdf": "9d3635eccb51b801b7aa8780e318c6a80687d87102b28a909b89dc4bf914cfdf",
+        "compress-warmed-loop.png": "b2953a77dd0dfaee515fe9671b8366edae395b8b46c601c45568b2838c48d7be",
+        "compress-warmed-loop.svg": "8122179d5112df06b5ddccf81f76be357db952b8d45f9a921b4bed8e399a10d3"
       },
-      "kernel_union_ns": 3196482365,
+      "kernel_union_ns": 150968320,
       "operation": "compress",
       "view": "measured_loop"
     },
@@ -42,15 +42,15 @@
         "other": 0
       },
       "display_bounds_ns": {
-        "end_ns": 22884389666,
-        "start_ns": 1037497
+        "end_ns": 16241822780,
+        "start_ns": 1014011
       },
       "exports": {
-        "compress-whole-process.pdf": "1e678a7a5527f5a96ae4580b9b94c61be1abda197d67d7adb60057dc26373803",
-        "compress-whole-process.png": "4707141b794b1db7215283723d700f4735fe2ac74f71e4e5d945e7e5ed1576c5",
-        "compress-whole-process.svg": "ab2516dda2e77916cfb55a5289cb932727d76b0d39999048ac5817c2f0c3baa1"
+        "compress-whole-process.pdf": "6d6ec8b87f0cbe1829647905a7d5ed2bec8b9339295617efa4c8a01f0ebdd88a",
+        "compress-whole-process.png": "078cf22d13683c69eb3655b91c1c8a5d617a290ec7dc6a78ef8b68e3b849a9a4",
+        "compress-whole-process.svg": "ebfd12fcd0a3b8385952623018ddf74e3e4e03498eec2f9fec8cc1507918b0ee"
       },
-      "kernel_union_ns": 3534552403,
+      "kernel_union_ns": 166094571,
       "operation": "compress",
       "view": "whole_process"
     },
@@ -62,15 +62,15 @@
         "other": 0
       },
       "display_bounds_ns": {
-        "end_ns": 12226417587,
-        "start_ns": 8284940407
+        "end_ns": 9781134076,
+        "start_ns": 6748807628
       },
       "exports": {
-        "decompress-warmed-loop.pdf": "674c12e0c0f7ca92b2f26f2b588c093b7730ea9038d68efef676d47673052cad",
-        "decompress-warmed-loop.png": "92b6fa641c026e469dbe0faf2df5ec17e6f451b4f228c016bc3d87aaf6fb95e1",
-        "decompress-warmed-loop.svg": "c0a187687f9834c7da5310fb4649d4667943c64bfda9e3e94b6633d360e4ef4c"
+        "decompress-warmed-loop.pdf": "0ffa072d616120a936635f4e64b2f29ef485ee2d1d42412a2c83e45882edf219",
+        "decompress-warmed-loop.png": "97f86a317953976f7bfd065bf5075f19ff9173455c709724414648f052f08d8a",
+        "decompress-warmed-loop.svg": "2d09bc1cec04f65375c6beeb0f157ef7120ff3919a27f1114be5eb587b0c2d29"
       },
-      "kernel_union_ns": 808998154,
+      "kernel_union_ns": 308539667,
       "operation": "decompress",
       "view": "measured_loop"
     },
@@ -82,15 +82,15 @@
         "other": 0
       },
       "display_bounds_ns": {
-        "end_ns": 12726183140,
-        "start_ns": 1031450
+        "end_ns": 10252940717,
+        "start_ns": 998566
       },
       "exports": {
-        "decompress-whole-process.pdf": "3b8a32b87e77b859e99492b3f8d6ab157470d3d8cecfafafd58cdd78d1d8fd55",
-        "decompress-whole-process.png": "21dbd02fc8a20637940c9b3828b923ab8a015e813ecd028fd611fca7b106ecb9",
-        "decompress-whole-process.svg": "fdb6100be46724e43db991a043b50af71f103974416bf352f876c77506e10d18"
+        "decompress-whole-process.pdf": "e4da58c8d1a8a0c1e01a61aa09c2952373eeb1d4acb735868d3261ee1688e22a",
+        "decompress-whole-process.png": "a8dfe3af21891f5b0c0ccaead896e312146882e9d62928c45c81d4fab3646c99",
+        "decompress-whole-process.svg": "0bd6e51fc3ad665f18446ebd9698a1cc620176bb914c2e67a232c917884c030d"
       },
-      "kernel_union_ns": 889930297,
+      "kernel_union_ns": 339482027,
       "operation": "decompress",
       "view": "whole_process"
     }
@@ -108,34 +108,34 @@
   "measurement_sources": {
     "compress": {
       "harness_sha256": "64aef6db9083c6f55e3c35f0b1c2747fb5428c66fffe38f91b076c300fa67631",
-      "revision": "d323fee215658d2c03731c2e282b395860a27ac8",
+      "revision": "cc1b52dc05b303ce4565231f9b6514dea51dc274",
       "sha256": {
         "__init__.py": "2bfa5323a1484465632fa328018c2aac4c4ca565e53032646c0d7031eff850b1",
         "_codec.py": "0a0a5484f90a55cf53530b3dc837a12b2a293d5bb88c0b9426758d17409af5d2",
-        "_decode_kernels.py": "24d4cf545663daa385d3cb08184f8261f8803b002e1ce9edff95254cc6e37ad7",
-        "_encode_kernels.py": "514bd9aba9978010f4a1659209ac0a6b9b0e72a043d6605805c4c698f6d87964",
+        "_decode_kernels.py": "53bdd16c59ca7ba1b57d6a5284b8444cb325c79219dd1d5f9afc9cb206804991",
+        "_encode_kernels.py": "3573ceff770cd84b706c2dedf136d7ab88955d20bb9114f5aaaea8e12f3a2897",
         "_errors.py": "2d2efd6cc4ad849873a6a1b6c020c6d5e60459c0cb92860165615a53452a3b75",
         "_ffi.py": "287f9fd239048713ca3c3e119ecc1568e2efa04613a83e5fbd8b0abc5f02eaee",
         "_postprocess.py": "c1ac2370317f08360c857a225bc3be6e96d93d97bc75fe49f9b434954cda8632",
         "jax.py": "5281a522fb4e103d49acb07ab5a57aa1c433524c380bce4cee0eed59b4bb7e79",
-        "native/batch_decode.cuh": "6f4e692a543cdb8411cbe84c48a9eec92da2fd20f764ef33b3252dc2a207ce73",
+        "native/batch_decode.cuh": "e77123f0595689894b7ec3db818d972e49ec56d962e289e0d5be9727fdaaf124",
         "native/batch_encode.cuh": "9f162b5e1674d980fdae982cdcca8f6fd4e810df305d8defea69ec6168664289",
         "native/codec_ffi.cu": "4939538453f36ef4f89405b43ce613cec4d89781ea2bea72f3be340cfd9879e0"
       }
     },
     "decompress": {
       "harness_sha256": "64aef6db9083c6f55e3c35f0b1c2747fb5428c66fffe38f91b076c300fa67631",
-      "revision": "d323fee215658d2c03731c2e282b395860a27ac8",
+      "revision": "cc1b52dc05b303ce4565231f9b6514dea51dc274",
       "sha256": {
         "__init__.py": "2bfa5323a1484465632fa328018c2aac4c4ca565e53032646c0d7031eff850b1",
         "_codec.py": "0a0a5484f90a55cf53530b3dc837a12b2a293d5bb88c0b9426758d17409af5d2",
-        "_decode_kernels.py": "24d4cf545663daa385d3cb08184f8261f8803b002e1ce9edff95254cc6e37ad7",
-        "_encode_kernels.py": "514bd9aba9978010f4a1659209ac0a6b9b0e72a043d6605805c4c698f6d87964",
+        "_decode_kernels.py": "53bdd16c59ca7ba1b57d6a5284b8444cb325c79219dd1d5f9afc9cb206804991",
+        "_encode_kernels.py": "3573ceff770cd84b706c2dedf136d7ab88955d20bb9114f5aaaea8e12f3a2897",
         "_errors.py": "2d2efd6cc4ad849873a6a1b6c020c6d5e60459c0cb92860165615a53452a3b75",
         "_ffi.py": "287f9fd239048713ca3c3e119ecc1568e2efa04613a83e5fbd8b0abc5f02eaee",
         "_postprocess.py": "c1ac2370317f08360c857a225bc3be6e96d93d97bc75fe49f9b434954cda8632",
         "jax.py": "5281a522fb4e103d49acb07ab5a57aa1c433524c380bce4cee0eed59b4bb7e79",
-        "native/batch_decode.cuh": "6f4e692a543cdb8411cbe84c48a9eec92da2fd20f764ef33b3252dc2a207ce73",
+        "native/batch_decode.cuh": "e77123f0595689894b7ec3db818d972e49ec56d962e289e0d5be9727fdaaf124",
         "native/batch_encode.cuh": "9f162b5e1674d980fdae982cdcca8f6fd4e810df305d8defea69ec6168664289",
         "native/codec_ffi.cu": "4939538453f36ef4f89405b43ce613cec4d89781ea2bea72f3be340cfd9879e0"
       }
@@ -251,12 +251,12 @@
   "publication": {
     "compress": {
       "kind": "portable_measurement",
-      "private_evidence_sha256": "a9df3e7f9264131c87568f344b6a8cf3c2e7644f8456a1d2530d34b84b5b83e1",
+      "private_evidence_sha256": "1eeae482fda598a3a30e4a7a22c0fc7a51a0e4307365357e82a07ab6378c7e2b",
       "schema_version": 1
     },
     "decompress": {
       "kind": "portable_measurement",
-      "private_evidence_sha256": "2c880913766d79778e4249a3d5f9ff21d453ac1f99bb67a9b7917fcacc6ba9e3",
+      "private_evidence_sha256": "0608972e7607ca1cb715728b8a958463df22dd14498e85775b3f45fc45a4be57",
       "schema_version": 1
     }
   },
@@ -278,18 +278,18 @@
       },
       "extractor_sha256": "62aa8c46cd72c1c967686a64cf29486e96de60a016c7af9c3e4abc6633ad88f9",
       "native_build": {
-        "build_sha256": "a1f169c838f67397cdb7a6052f1b98f0bea1558dd32b6df7c661689ef237d68d",
-        "cache_key": "f23e64aefe987fab7f182221c3db7ca4f512676ec9874e2ee1de3e72e8691d4e",
+        "build_sha256": "23a23c68893180806a6b1ec48a57ce05cb7943c508067a968f1ec049e9833d08",
+        "cache_key": "3237ffaea1e2713e448aac6b8ed63b3f63575871f2cd004c66b744b9fe07f857",
         "ffi_targets": [
-          "cuda_zlib_compress_sm_86",
-          "cuda_zlib_decompress_sm_86",
-          "cuda_zlib_compress_batch_sm_86",
-          "cuda_zlib_decompress_batch_sm_86"
+          "cuda_zlib_compress_sm_89",
+          "cuda_zlib_decompress_sm_89",
+          "cuda_zlib_compress_batch_sm_89",
+          "cuda_zlib_decompress_batch_sm_89"
         ],
         "identity": {
-          "architecture": "sm_86",
-          "compiler": "/usr/local/cuda-12.6/bin/nvcc",
-          "compiler_version": "nvcc: NVIDIA (R) Cuda compiler driver\nCopyright (c) 2005-2024 NVIDIA Corporation\nBuilt on Tue_Oct_29_23:50:19_PDT_2024\nCuda compilation tools, release 12.6, V12.6.85\nBuild cuda_12.6.r12.6/compiler.35059454_0\n",
+          "architecture": "sm_89",
+          "compiler": "/usr/local/cuda-12.1/bin/nvcc",
+          "compiler_version": "nvcc: NVIDIA (R) Cuda compiler driver\nCopyright (c) 2005-2023 NVIDIA Corporation\nBuilt on Mon_Apr__3_17:16:06_PDT_2023\nCuda compilation tools, release 12.1, V12.1.105\nBuild cuda_12.1.r12.1/compiler.32688072_0\n",
           "flags": [
             "-O3",
             "-lineinfo",
@@ -309,15 +309,15 @@
           },
           "jaxlib": "0.11.2",
           "sources": {
-            "batch_decode.cuh": "6f4e692a543cdb8411cbe84c48a9eec92da2fd20f764ef33b3252dc2a207ce73",
+            "batch_decode.cuh": "e77123f0595689894b7ec3db818d972e49ec56d962e289e0d5be9727fdaaf124",
             "batch_encode.cuh": "9f162b5e1674d980fdae982cdcca8f6fd4e810df305d8defea69ec6168664289",
             "codec_ffi.cu": "4939538453f36ef4f89405b43ce613cec4d89781ea2bea72f3be340cfd9879e0",
-            "decoder.cuh": "cd0e51889b383975abe6f9de5037b42cf09c9ef5b0f5e887d7fa3520c197b9ce",
-            "encoder.cuh": "2699cb43da7ee967a0d4eb593c895c338c373e7cfb78e113b51c63a59399afe0",
+            "decoder.cuh": "989cc7666447d6bc5bc1c4219d480ea6476243db16e151ed832adf0d38824d5b",
+            "encoder.cuh": "ee7289cddfd176b8580d06c85b75319a128331fe0ec7f1521129ec3ee42d04bb",
             "postprocess.cuh": "ca5125639b5691ce3edcc37c4f0c00f88d8470c5073235e5802c375203e7ae81"
           }
         },
-        "library_sha256": "83420785b15e2fb659e87008bb994fa4572fec4c510f4ba406ebd32db582c405"
+        "library_sha256": "0282f14ea13ca04e501e316a8b1967ecb690fcbb11e28a3bc06768dcb73e5b31"
       }
     },
     "decompress": {
@@ -332,18 +332,18 @@
       },
       "extractor_sha256": "62aa8c46cd72c1c967686a64cf29486e96de60a016c7af9c3e4abc6633ad88f9",
       "native_build": {
-        "build_sha256": "a1f169c838f67397cdb7a6052f1b98f0bea1558dd32b6df7c661689ef237d68d",
-        "cache_key": "f23e64aefe987fab7f182221c3db7ca4f512676ec9874e2ee1de3e72e8691d4e",
+        "build_sha256": "23a23c68893180806a6b1ec48a57ce05cb7943c508067a968f1ec049e9833d08",
+        "cache_key": "3237ffaea1e2713e448aac6b8ed63b3f63575871f2cd004c66b744b9fe07f857",
         "ffi_targets": [
-          "cuda_zlib_compress_sm_86",
-          "cuda_zlib_decompress_sm_86",
-          "cuda_zlib_compress_batch_sm_86",
-          "cuda_zlib_decompress_batch_sm_86"
+          "cuda_zlib_compress_sm_89",
+          "cuda_zlib_decompress_sm_89",
+          "cuda_zlib_compress_batch_sm_89",
+          "cuda_zlib_decompress_batch_sm_89"
         ],
         "identity": {
-          "architecture": "sm_86",
-          "compiler": "/usr/local/cuda-12.6/bin/nvcc",
-          "compiler_version": "nvcc: NVIDIA (R) Cuda compiler driver\nCopyright (c) 2005-2024 NVIDIA Corporation\nBuilt on Tue_Oct_29_23:50:19_PDT_2024\nCuda compilation tools, release 12.6, V12.6.85\nBuild cuda_12.6.r12.6/compiler.35059454_0\n",
+          "architecture": "sm_89",
+          "compiler": "/usr/local/cuda-12.1/bin/nvcc",
+          "compiler_version": "nvcc: NVIDIA (R) Cuda compiler driver\nCopyright (c) 2005-2023 NVIDIA Corporation\nBuilt on Mon_Apr__3_17:16:06_PDT_2023\nCuda compilation tools, release 12.1, V12.1.105\nBuild cuda_12.1.r12.1/compiler.32688072_0\n",
           "flags": [
             "-O3",
             "-lineinfo",
@@ -363,39 +363,39 @@
           },
           "jaxlib": "0.11.2",
           "sources": {
-            "batch_decode.cuh": "6f4e692a543cdb8411cbe84c48a9eec92da2fd20f764ef33b3252dc2a207ce73",
+            "batch_decode.cuh": "e77123f0595689894b7ec3db818d972e49ec56d962e289e0d5be9727fdaaf124",
             "batch_encode.cuh": "9f162b5e1674d980fdae982cdcca8f6fd4e810df305d8defea69ec6168664289",
             "codec_ffi.cu": "4939538453f36ef4f89405b43ce613cec4d89781ea2bea72f3be340cfd9879e0",
-            "decoder.cuh": "cd0e51889b383975abe6f9de5037b42cf09c9ef5b0f5e887d7fa3520c197b9ce",
-            "encoder.cuh": "2699cb43da7ee967a0d4eb593c895c338c373e7cfb78e113b51c63a59399afe0",
+            "decoder.cuh": "989cc7666447d6bc5bc1c4219d480ea6476243db16e151ed832adf0d38824d5b",
+            "encoder.cuh": "ee7289cddfd176b8580d06c85b75319a128331fe0ec7f1521129ec3ee42d04bb",
             "postprocess.cuh": "ca5125639b5691ce3edcc37c4f0c00f88d8470c5073235e5802c375203e7ae81"
           }
         },
-        "library_sha256": "83420785b15e2fb659e87008bb994fa4572fec4c510f4ba406ebd32db582c405"
+        "library_sha256": "0282f14ea13ca04e501e316a8b1967ecb690fcbb11e28a3bc06768dcb73e5b31"
       }
     }
   },
   "resource_sample_intervals": {
     "compress": {
-      "maximum_ms": 59.668795,
-      "median_ms": 53.697702,
-      "minimum_ms": 53.046623
+      "maximum_ms": 56.696016,
+      "median_ms": 42.627277,
+      "minimum_ms": 41.333152
     },
     "decompress": {
-      "maximum_ms": 65.386355,
-      "median_ms": 53.875887,
-      "minimum_ms": 53.352164
+      "maximum_ms": 62.773056,
+      "median_ms": 41.737172,
+      "minimum_ms": 41.285269
     }
   },
   "schema": 1,
   "source_reports": {
     "compress": {
-      "path": "benchmarks/results/workflow/rtx3090-compress-float32.json",
-      "sha256": "95f4267705b3b485da92c2e704f29752c6cc8ead0e49244e6109fcf940100fac"
+      "path": "benchmarks/results/workflow/rtx4090-compress-float32.json",
+      "sha256": "afd7d56b2db83eb8165500e12d1f2dbc20930fc767f8332299e694d3ff01b96b"
     },
     "decompress": {
-      "path": "benchmarks/results/workflow/rtx3090-decompress-float32.json",
-      "sha256": "c2d698d9e67927d08e7c163ddfc50c5cd7c020d5d921a05362eb24d9fb81863c"
+      "path": "benchmarks/results/workflow/rtx4090-decompress-float32.json",
+      "sha256": "2ca5a349641d420bad27da8112b9d83b2a4adf395f4e8f4e7591ab78d21235ad"
     }
   },
   "stage_styles": {
@@ -496,26 +496,26 @@
   },
   "time_origins": {
     "compress": {
-      "half_bracket_ns": 54784.0,
-      "label": "cuda_zlib:workflow-origin:59fd0013c1114cce90a153fb30db39d5",
+      "half_bracket_ns": 44338.5,
+      "label": "cuda_zlib:workflow-origin:692783b3f08b4599bc626f2814a03848",
       "method": "NVTX instant to bracketed monotonic midpoint",
-      "monotonic_after_ns": 3112181542815023,
-      "monotonic_before_ns": 3112181542705455,
-      "monotonic_ns": 3112181542760239,
-      "nsight_ns": 381350557,
+      "monotonic_after_ns": 4632519279271620,
+      "monotonic_before_ns": 4632519279182943,
+      "monotonic_ns": 4632519279227281,
+      "nsight_ns": 407141914,
       "rounding": "integer midpoint rounded down; uncertainty rounded up",
-      "uncertainty_ns": 54784
+      "uncertainty_ns": 44339
     },
     "decompress": {
-      "half_bracket_ns": 58907.0,
-      "label": "cuda_zlib:workflow-origin:175218da181e4b649532fee201fc3a44",
+      "half_bracket_ns": 45676.0,
+      "label": "cuda_zlib:workflow-origin:32938cadda204feabc8dc75bcc346318",
       "method": "NVTX instant to bracketed monotonic midpoint",
-      "monotonic_after_ns": 3112325600117319,
-      "monotonic_before_ns": 3112325599999505,
-      "monotonic_ns": 3112325600058412,
-      "nsight_ns": 378281070,
+      "monotonic_after_ns": 4632625772683382,
+      "monotonic_before_ns": 4632625772592030,
+      "monotonic_ns": 4632625772637706,
+      "nsight_ns": 416222670,
       "rounding": "integer midpoint rounded down; uncertainty rounded up",
-      "uncertainty_ns": 58907
+      "uncertainty_ns": 45676
     }
   },
   "units": {
@@ -529,20 +529,9 @@
     "compress": [
       {
         "diagnostic_source": 3,
-        "global_pid": 5,
-        "pid": 6,
-        "recorded_timestamp": 145765583,
-        "scope": "collector",
-        "severity": "Warning",
-        "source": "sqlite",
-        "text": "Not all NVTX events might have been collected.",
-        "timestamp_type": 2
-      },
-      {
-        "diagnostic_source": 3,
-        "global_pid": 1,
-        "pid": 2,
-        "recorded_timestamp": 145777045,
+        "global_pid": 3,
+        "pid": 4,
+        "recorded_timestamp": 149010905,
         "scope": "worker",
         "severity": "Warning",
         "source": "sqlite",
@@ -553,18 +542,7 @@
         "diagnostic_source": 3,
         "global_pid": 3,
         "pid": 4,
-        "recorded_timestamp": 145778458,
-        "scope": "worker",
-        "severity": "Warning",
-        "source": "sqlite",
-        "text": "Not all NVTX events might have been collected.",
-        "timestamp_type": 2
-      },
-      {
-        "diagnostic_source": 3,
-        "global_pid": 3,
-        "pid": 4,
-        "recorded_timestamp": 145779069,
+        "recorded_timestamp": 149016496,
         "scope": "worker",
         "severity": "Warning",
         "source": "sqlite",
@@ -573,10 +551,32 @@
       },
       {
         "diagnostic_source": 3,
-        "global_pid": 5,
-        "pid": 6,
-        "recorded_timestamp": 145781674,
+        "global_pid": 1,
+        "pid": 2,
+        "recorded_timestamp": 149017658,
+        "scope": "worker",
+        "severity": "Warning",
+        "source": "sqlite",
+        "text": "Not all NVTX events might have been collected.",
+        "timestamp_type": 2
+      },
+      {
+        "diagnostic_source": 3,
+        "global_pid": 10,
+        "pid": 11,
+        "recorded_timestamp": 149021776,
         "scope": "collector",
+        "severity": "Warning",
+        "source": "sqlite",
+        "text": "Not all NVTX events might have been collected.",
+        "timestamp_type": 2
+      },
+      {
+        "diagnostic_source": 3,
+        "global_pid": 3,
+        "pid": 4,
+        "recorded_timestamp": 149024371,
+        "scope": "worker",
         "severity": "Warning",
         "source": "sqlite",
         "text": "CUDA profiling might have not been started correctly.",
@@ -584,10 +584,10 @@
       },
       {
         "diagnostic_source": 3,
-        "global_pid": 5,
-        "pid": 6,
-        "recorded_timestamp": 145782686,
-        "scope": "collector",
+        "global_pid": 3,
+        "pid": 4,
+        "recorded_timestamp": 149025383,
+        "scope": "worker",
         "severity": "Warning",
         "source": "sqlite",
         "text": "No CUDA events collected. Does the process use CUDA?",
@@ -595,10 +595,10 @@
       },
       {
         "diagnostic_source": 3,
-        "global_pid": 3,
-        "pid": 4,
-        "recorded_timestamp": 145784419,
-        "scope": "worker",
+        "global_pid": 10,
+        "pid": 11,
+        "recorded_timestamp": 149026755,
+        "scope": "collector",
         "severity": "Warning",
         "source": "sqlite",
         "text": "CUDA profiling might have not been started correctly.",
@@ -606,10 +606,10 @@
       },
       {
         "diagnostic_source": 3,
-        "global_pid": 3,
-        "pid": 4,
-        "recorded_timestamp": 145785010,
-        "scope": "worker",
+        "global_pid": 10,
+        "pid": 11,
+        "recorded_timestamp": 149027256,
+        "scope": "collector",
         "severity": "Warning",
         "source": "sqlite",
         "text": "No CUDA events collected. Does the process use CUDA?",
@@ -619,20 +619,9 @@
     "decompress": [
       {
         "diagnostic_source": 3,
-        "global_pid": 4,
-        "pid": 5,
-        "recorded_timestamp": 140725083,
-        "scope": "collector",
-        "severity": "Warning",
-        "source": "sqlite",
-        "text": "Not all NVTX events might have been collected.",
-        "timestamp_type": 2
-      },
-      {
-        "diagnostic_source": 3,
-        "global_pid": 1,
-        "pid": 2,
-        "recorded_timestamp": 140735533,
+        "global_pid": 3,
+        "pid": 4,
+        "recorded_timestamp": 147030434,
         "scope": "worker",
         "severity": "Warning",
         "source": "sqlite",
@@ -641,21 +630,10 @@
       },
       {
         "diagnostic_source": 3,
-        "global_pid": 6,
-        "pid": null,
-        "recorded_timestamp": 140737126,
-        "scope": "other",
-        "severity": "Warning",
-        "source": "sqlite",
-        "text": "Not all NVTX events might have been collected.",
-        "timestamp_type": 2
-      },
-      {
-        "diagnostic_source": 3,
-        "global_pid": 6,
-        "pid": null,
-        "recorded_timestamp": 140737727,
-        "scope": "other",
+        "global_pid": 3,
+        "pid": 4,
+        "recorded_timestamp": 147036535,
+        "scope": "worker",
         "severity": "Warning",
         "source": "sqlite",
         "text": "No NVTX events collected. Does the process use NVTX?",
@@ -663,10 +641,32 @@
       },
       {
         "diagnostic_source": 3,
-        "global_pid": 4,
-        "pid": 5,
-        "recorded_timestamp": 140740212,
+        "global_pid": 1,
+        "pid": 2,
+        "recorded_timestamp": 147037697,
+        "scope": "worker",
+        "severity": "Warning",
+        "source": "sqlite",
+        "text": "Not all NVTX events might have been collected.",
+        "timestamp_type": 2
+      },
+      {
+        "diagnostic_source": 3,
+        "global_pid": 7,
+        "pid": 8,
+        "recorded_timestamp": 147042036,
         "scope": "collector",
+        "severity": "Warning",
+        "source": "sqlite",
+        "text": "Not all NVTX events might have been collected.",
+        "timestamp_type": 2
+      },
+      {
+        "diagnostic_source": 3,
+        "global_pid": 3,
+        "pid": 4,
+        "recorded_timestamp": 147044600,
+        "scope": "worker",
         "severity": "Warning",
         "source": "sqlite",
         "text": "CUDA profiling might have not been started correctly.",
@@ -674,10 +674,10 @@
       },
       {
         "diagnostic_source": 3,
-        "global_pid": 4,
-        "pid": 5,
-        "recorded_timestamp": 140741284,
-        "scope": "collector",
+        "global_pid": 3,
+        "pid": 4,
+        "recorded_timestamp": 147045462,
+        "scope": "worker",
         "severity": "Warning",
         "source": "sqlite",
         "text": "No CUDA events collected. Does the process use CUDA?",
@@ -685,10 +685,10 @@
       },
       {
         "diagnostic_source": 3,
-        "global_pid": 6,
-        "pid": null,
-        "recorded_timestamp": 140743047,
-        "scope": "other",
+        "global_pid": 7,
+        "pid": 8,
+        "recorded_timestamp": 147046845,
+        "scope": "collector",
         "severity": "Warning",
         "source": "sqlite",
         "text": "CUDA profiling might have not been started correctly.",
@@ -696,10 +696,10 @@
       },
       {
         "diagnostic_source": 3,
-        "global_pid": 6,
-        "pid": null,
-        "recorded_timestamp": 140743709,
-        "scope": "other",
+        "global_pid": 7,
+        "pid": 8,
+        "recorded_timestamp": 147047326,
+        "scope": "collector",
         "severity": "Warning",
         "source": "sqlite",
         "text": "No CUDA events collected. Does the process use CUDA?",
