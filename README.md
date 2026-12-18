@@ -273,14 +273,15 @@ compatible GPU JAX installation, install the base package with
 `python -m pip install .`. See [JAX GPU installation instructions](https://docs.jax.dev/en/latest/installation.html).
 CPU-only framing and optional-backend tests can run without JAX or CUDA.
 
-The native library builds lazily and persists in
+The wheel carries CUDA sources. The first codec call builds the native
+library locally and caches it in
 `$XDG_CACHE_HOME/cuda-zlib` (default `~/.cache/cuda-zlib`). Set
 `CUDA_ZLIB_CACHE_DIR` to choose another directory. Its cache key includes source,
 FFI headers, JAXlib version, CUDA compiler, architecture and compiler options;
 process and thread locks serialize cache construction. `compile_kernels(0)`
 builds/loads the library explicitly. XLA compilation for each input/output shape
 and workflow remains lazy; warm each workflow before measuring steady throughput.
-No prebuilt native wheel or PyPI release is provided for this backend.
+See the [release checklist](RELEASING.md) to build and verify both distributions.
 
 The decoder supports fresh RFC 1950 zlib streams with stored, fixed, and dynamic
 DEFLATE blocks, including cross-block history. It checks CMF/FLG, advertised

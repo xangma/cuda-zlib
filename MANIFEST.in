@@ -1,4 +1,9 @@
-include PROVENANCE.md BENCHMARKS.md
-recursive-include integrations *.py
-recursive-include examples *.py
-recursive-include benchmarks *.py *.json *.png *.svg *.pdf
+include PROVENANCE.md RELEASING.md tools/check_dist.py
+include tests/*.py
+include integrations/pycbc/*.py
+include examples/*.py
+# Tests use the helpers and public manifests. Exclude measurements and plots.
+include benchmarks/*.py
+include benchmarks/figures/publication.json benchmarks/figures/manifest.json
+include benchmarks/figures/resident-checked-manifest.json
+include benchmarks/figures/*/rtx*-manifest.json
