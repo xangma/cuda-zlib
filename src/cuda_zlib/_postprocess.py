@@ -18,7 +18,7 @@ struct DecodeState {
 template<bool Sparse>
 __device__ __forceinline__ int walk_roots(
     unsigned int* first, unsigned int* second, unsigned int size,
-    DecodeState* state, unsigned int hops) {
+    DecodeState* state, unsigned int hops, const unsigned int* groups) {
   using Root = cuda::atomic_ref<unsigned int, cuda::thread_scope_device>;
   using cuda::std::memory_order_relaxed;
   unsigned int* input = state->selector ? second : first;
@@ -27,6 +27,11 @@ __device__ __forceinline__ int walk_roots(
   const unsigned int stride = blockDim.x * gridDim.x;
   int unresolved = 0;
   for (unsigned int i = blockIdx.x * blockDim.x + threadIdx.x; i < size; i += stride) {
+    // When the bitmap is present, only resolve groups containing a
+    // target. Every intermediate offset is itself a target, so skipping
+    // the other groups preserves the progress bound of each pass.
+    if (Sparse && groups && !(groups[i >> 10] & (1u << ((i >> 5) & 31))))
+      continue;
     unsigned int upper = i;
     // Each position has one writer. Sparse walks update only links in
     // place. A relaxed device-wide load can see the old link or a shortcut
@@ -55,18 +60,18 @@ __device__ __forceinline__ int walk_roots(
 
 extern "C" __global__ void refine_roots(
     unsigned int* first, unsigned int* second, unsigned int size,
-    DecodeState* state, unsigned int hops) {
+    DecodeState* state, unsigned int hops, const unsigned int* groups) {
   // Both gates are stable for the whole launch. Never branch on the
   // error reduction before the collective vote.
   if (!state->active) return;
   const int unresolved = state->sparse
-      ? walk_roots<true>(first, second, size, state, hops)
-      : walk_roots<false>(first, second, size, state, hops);
+      ? walk_roots<true>(first, second, size, state, hops, groups)
+      : walk_roots<false>(first, second, size, state, hops, groups);
   int block_pending = __syncthreads_or(unresolved);
   if (threadIdx.x == 0 && block_pending) atomicExch(&state->pending, 1u);
 }
-// Resolved roots hold tagged literals. Gather the returned bytes while making
-// checksum partials, avoiding a separate gather launch and output read.
+// Gather the returned bytes while making checksum partials, avoiding a
+// separate gather launch and output read.
 extern "C" __global__ void write_adler_parts(
     const unsigned int* first, const unsigned int* second,
     unsigned char* output, unsigned int size,
@@ -81,7 +86,11 @@ extern "C" __global__ void write_adler_parts(
   unsigned long long sa = 0, sb = 0;
   for (unsigned int j = 0; j < 16u; ++j, i += 256u) {
     if (i < size) {
-      unsigned int value = (unsigned char)roots[i];
+      unsigned int value = roots[i];
+      // Unmarked leaves need one final lookup. Their targets are now
+      // tagged literals. Ordinary passes resolve every root directly.
+      if (value < i) value = roots[value];
+      value &= 255;
       output[i] = (unsigned char)value;
       sa += value;
       sb += (unsigned long long)(size - i) * value;

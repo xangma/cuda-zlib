@@ -157,16 +157,64 @@ def test_cooperative_stream_oracle(mixed):
     assert 4 * (len(stream) - 6) <= len(raw) < 64 * (len(stream) - 6)
 
 
+def _marked_history(size):
+    output = bytearray(random.Random(907).randbytes(8192))
+    writer = _Writer()
+    writer.aligned(_stored(output, final=False))
+    # The stored prefix and first dynamic block total 128 KiB. Each
+    # subsequent block adds 64 KiB. A short final block puts the mean
+    # just below the cutoff without changing any earlier link.
+    blocks = (size - 1) // 65536
+    for block in range(blocks - 1):
+        source = len(output) - 16384 if block else 0
+        ll, dd = _match_block_header(writer, "dynamic", final=False)
+        # The first 64 seeds straddle bitmap words. Later blocks point
+        # to links, so missing a target would leave an unresolved offset.
+        for i in range(256 if block else 480):
+            seed = source + (i % 6 + 1) * 1024 - 1
+            distance = len(output) - seed if i < 64 else 16384
+            _match(writer, output, 254 if i % 2 else 258, distance, ll, dd)
+        writer.put(*ll[256])
+    # This block has no replay ticket. Keep it in one 2 KiB tile so
+    # segmenting it cannot change the average block size.
+    tile_bits = 2048 * 8
+    tile = writer.bits // tile_bits
+    ll, dd = _match_block_header(writer, "fixed")
+    matches, tail = divmod(size - len(output), 258)
+    for i in range(matches):
+        _match(writer, output, 258, 32768 if i % 4 == 0 else 1, ll, dd)
+    _literals(writer, bytes(tail), ll)
+    output.extend(bytes(tail))
+    writer.put(*ll[256])
+    assert (writer.bits - 1) // tile_bits == tile
+    return _wrap(writer.finish(), output), bytes(output)
+
+
+_MARKED_SIZES = [(8 << 20) + delta for delta in (-1, 0, 65535, 65536)]
+
+
+@pytest.mark.parametrize("size", _MARKED_SIZES)
+def test_marked_history_oracle(size):
+    stream, raw = _marked_history(size)
+    assert len(raw) == size
+    assert 4 * (len(stream) - 6) <= len(raw) < 64 * (len(stream) - 6)
+    assert zlib.decompress(stream) == raw
+    with pytest.raises(zlib.error):
+        zlib.decompress(stream[:-1] + bytes([stream[-1] ^ 1]))
+
+
 @pytest.mark.parametrize("make_stream,parameter", [
     (_sparse_stream, 256), (_sparse_stream, 257),
     (_cooperative_stream, False), (_cooperative_stream, True),
+    *((_marked_history, size) for size in _MARKED_SIZES),
 ])
 def test_checked_replay_sparse_and_mixed(make_stream, parameter, cuda_device, monkeypatch):
     import jax
 
     device = jax.devices("gpu")[cuda_device]
     stream, raw = make_stream(parameter)
-    decode = _limited_checked_decoder(device, len(raw), blocks=4)
+    blocks = 129 if make_stream is _marked_history else 4
+    decode = _limited_checked_decoder(device, len(raw), blocks=blocks)
     restricted = _header(cmf=0x68) + stream[2:]
     corrupt = stream[:-1] + bytes([stream[-1] ^ 1])
     with _no_cpu_codec(monkeypatch):

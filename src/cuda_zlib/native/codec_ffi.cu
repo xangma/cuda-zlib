@@ -441,7 +441,8 @@ __global__ void ChainStatus(const U32* block_count, const U32* chain_status,
 }
 
 __global__ void EmissionStatus(const U32* input, const U32* block_count,
-                               checksum::DecodeState* state) {
+                               checksum::DecodeState* state, const U32* prefix,
+                               U32* windows, U32 target_limit) {
   // Chain failure leaves accepted arrays, roots and emission planes unwritten.
   // status is immutable until the final lane below, so the barrier gate is
   // uniform and cannot erase a framing/discovery/chain error.
@@ -451,7 +452,20 @@ __global__ void EmissionStatus(const U32* input, const U32* block_count,
   U32 error = 0, external = 0;
   for (U32 i = threadIdx.x; i < blocks; i += blockDim.x) {
     error = max(error, input[i]);
-    external |= input[blocks + i];
+    U32 kind = input[blocks + i];
+    // On high-expansion streams replay marks every seed. The remaining
+    // emitters flatten local history, so their links can only target the
+    // 32 KiB before the block. Use the same block count gate as replay
+    // so an unmarked replay block can never be mistaken for this case.
+    if (windows && blocks <= target_limit && kind == 1 && !input[i]) {
+      const U32 end = prefix[i];
+      const U32 start = end > 32768 ? end - 32768 : 0;
+      const U32 words = (end + 1023) >> 10;
+      for (U32 word = start >> 10; word < words; ++word)
+        atomicExch(windows + word, ~0u);
+      kind = decoder::SPARSE_REFERENCES;
+    }
+    external |= kind;
   }
   errors[threadIdx.x] = error;
   pending[threadIdx.x] = external;
@@ -466,7 +480,7 @@ __global__ void EmissionStatus(const U32* input, const U32* block_count,
   if (!threadIdx.x) {
     state->status = errors[0];
     state->active = !errors[0] && pending[0];
-    // Any ordinary reference sets bit zero and requires the dense path.
+    // Any unmarked source of links requires the dense path.
     state->sparse = pending[0] == decoder::SPARSE_REFERENCES;
     state->selector = 0;
     state->pending = 0;
@@ -952,7 +966,8 @@ cudaError_t Decompress(cudaStream_t stream, std::int64_t max_candidates,
   U32* alternate = nullptr;
   if (rounds) CUDA_TRY(workspace.Allocate(&alternate, expected));
   decoder::Replay replay = {alternate, control + kReplayCounterOffset, slots,
-                            unsorted, starts, candidates, control + kDynamicCountOffset};
+                            unsorted, starts, candidates, control + kDynamicCountOffset,
+                            nullptr, 0};
   // Large bodies need enough independent CTAs to balance block parsing.
   const U32 parser_grid = length > (1u << 20) ? 8192u : 512u;
   if (pipeline_stream && !slots) {
@@ -1031,6 +1046,20 @@ cudaError_t Decompress(cudaStream_t stream, std::int64_t max_candidates,
   ChainStatus<<<1, 1, 0, stream>>>(blocks, chain_status, block_capacity, decode_state);
   CUDA_TRY(cudaGetLastError());
 
+  // Radix sort has finished. Its temporary storage can hold one bit
+  // per 32 roots, with no change to the replay capacity or workspace.
+  const U32 group_bytes = sizeof(U32) * ((expected + 1023) / 1024);
+  // On smaller high-expansion streams, marking dense seeds costs more
+  // than walking the cache-resident roots. Sparse replay marks few seeds.
+  const bool mark_dense = pipeline_stream && expected >= (8u << 20);
+  if (rounds && sort_bytes >= group_bytes &&
+      (mark_dense || (slots && expected < 2u * length))) {
+    replay.groups = reinterpret_cast<U32*>(sort_workspace);
+    // Marking dense seeds pays off on large blocks. Limit the total
+    // history windows to half the output and skip short independent chunks.
+    replay.target_limit = mark_dense ? expected / 65536 : 0;
+    CUDA_TRY(cudaMemsetAsync(replay.groups, 0, group_bytes, stream));
+  }
   const U32 emission_grid = std::min<U32>(parser_grid, block_capacity);
   const U32 emission_threads = slots ? 32 : 1;
   // On a replay miss, accepted-chain density selects serial or queued emission.
@@ -1058,13 +1087,14 @@ cudaError_t Decompress(cudaStream_t stream, std::int64_t max_candidates,
       data, length, block_starts, block_ends, prefix, block_sizes,
       expected, roots, emission, framing + 1, blocks, &decode_state->status);
   CUDA_TRY(cudaGetLastError());
-  EmissionStatus<<<1, 256, 0, stream>>>(emission, blocks, decode_state);
+  EmissionStatus<<<1, 256, 0, stream>>>(emission, blocks, decode_state, prefix,
+      replay.groups, replay.target_limit);
   CUDA_TRY(cudaGetLastError());
   const U32 refine_grid = std::max<U32>(
       1, std::min<U32>(16384, (expected + 255) / 256));
   for (U32 round = 0; round < rounds; ++round) {
     checksum::refine_roots<<<refine_grid, 256, 0, stream>>>(
-        roots, alternate, expected, decode_state, RefinementHops(round));
+        roots, alternate, expected, decode_state, RefinementHops(round), replay.groups);
     CUDA_TRY(cudaGetLastError());
     RefinementStatus<<<1, 1, 0, stream>>>(decode_state, round + 1 == rounds);
     CUDA_TRY(cudaGetLastError());

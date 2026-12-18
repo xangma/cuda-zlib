@@ -757,6 +757,8 @@ struct Replay {
     const u64* starts;
     const u32* candidates;
     const u32* dynamic_count;
+    u32* groups;             // One bit per 32 output bytes in the sort scratch.
+    u32 target_limit;        // Maximum block count for marking dense seeds.
 
     // Match the first exact candidate, just as in select_chain. Zero also
     // covers stored blocks, fixed segments, empty blocks and cache misses.
@@ -777,13 +779,23 @@ constexpr u32 SPARSE_REFERENCES = 2u;
 constexpr u32 REPLAY_LANES = 16;
 constexpr u32 DENSE_BYTES_PER_TOKEN = 8;
 
+// A match seed covers at most 258 bytes, touching up to 10 groups
+// in one or two bitmap words.
+__device__ __forceinline__ void mark_seed(u32* groups, u32 begin, u32 length) {
+    const u32 first = begin >> 5, last = (begin + length - 1) >> 5;
+    const u32 bits = (2u << (last - first)) - 1u;
+    atomicOr(groups + (first >> 5), bits << (first & 31));
+    if ((last >> 5) != (first >> 5))
+        atomicOr(groups + (last >> 5), bits >> (32 - (first & 31)));
+}
+
 // Only complete, successfully described dynamic blocks have entries.
 // Replay validates the actual prefix and declared window, both unknown to
 // the speculative parser. A token holds a literal or (distance << 16)|length.
-template <u32 Width>
-__device__ __noinline__ void emit_replay(
+template <u32 Width, bool Mark>
+__device__ __noinline__ void replay_tokens(
     const u32* tokens, u32 count, u32 prefix, u32 size, u32 window,
-    u32* roots, u32* status, u32 blocks) {
+    u32* roots, u32* status, u32 blocks, u32* groups, bool sparse) {
     constexpr u32 mask = 0xffffffffu;
     const u32 lane = threadIdx.x & 31u;
     u32 base = prefix;
@@ -813,7 +825,14 @@ __device__ __noinline__ void emit_replay(
         }
         if (distance) {
             const u32 seed = begin - distance;
-            external |= seed < prefix || seed + min(distance, length) > base;
+            const u32 span = min(distance, length);
+            const bool link = seed < prefix || seed + span > base;
+            external |= link;
+            // A copied root from an earlier group is a literal or a link
+            // whose target was already marked. Only new links need bits.
+            // Each warp sees the same tokens, so the first warp suffices.
+            if (Mark && link && threadIdx.x < 32)
+                mark_seed(groups, seed, span);
         }
         if constexpr (Width > 1) {
             // Give each token adjacent lanes for coalesced writes. Keep
@@ -853,12 +872,26 @@ __device__ __noinline__ void emit_replay(
     external = __any_sync(mask, external);
     if (!threadIdx.x) {
         status[0] = base == prefix + size ? 0 : 12;
-        // Each match produces at least three bytes from one token. If
-        // size - count <= size / 32, matches cover at most 3/64 of the
-        // output. Only these positions can still be references.
-        const bool sparse = size - count <= size / 32;
         status[blocks] = external ? (sparse ? SPARSE_REFERENCES : 1u) : 0u;
     }
+}
+
+// Dispatch once per block to keep the ordinary token loop free of
+// bitmap checks. Each match saves at least two tokens, so size - count
+// below 1/32 of the output bounds the matched fraction at 3/64.
+template <u32 Width>
+__device__ __forceinline__ void emit_replay(
+    const Replay& replay, u64 ticket, u32 prefix, u32 size, u32 window,
+    u32* roots, u32* status, u32 blocks) {
+    const u32* tokens = replay.words + (ticket >> 32);
+    const u32 count = u32(ticket);
+    const bool sparse = blocks <= replay.target_limit || size - count <= size / 32;
+    if (replay.groups && sparse)
+        replay_tokens<Width, true>(tokens, count, prefix, size, window,
+            roots, status, blocks, replay.groups, true);
+    else
+        replay_tokens<Width, false>(tokens, count, prefix, size, window,
+            roots, status, blocks, nullptr, sparse);
 }
 
 // The DEFLATE body and the first code in a block can both be unaligned.
@@ -2101,11 +2134,11 @@ extern "C" __global__ void emit_blocks(
             // A short tail can disable queued emission for the entire
             // chain. Large matches in other blocks can still share copies.
             if (blockDim.x == 32 * REPLAY_LANES && size >= DENSE_BYTES_PER_TOKEN * u32(ticket)) {
-                emit_replay<REPLAY_LANES>(replay.words + (ticket >> 32), u32(ticket),
-                                          prefix, size, window_bytes, roots, block_status + i, count);
+                emit_replay<REPLAY_LANES>(replay, ticket, prefix, size,
+                    window_bytes, roots, block_status + i, count);
             } else if (threadIdx.x < 32) {
-                emit_replay<1>(replay.words + (ticket >> 32), u32(ticket), prefix, size,
-                               window_bytes, roots, block_status + i, count);
+                emit_replay<1>(replay, ticket, prefix, size,
+                    window_bytes, roots, block_status + i, count);
             }
             continue;
         }
@@ -2178,8 +2211,8 @@ extern "C" __global__ void emit_blocks_pipeline(
         }
         const u64 ticket = replay.lookup(block_starts[i]);
         if (ticket) {
-            emit_replay<REPLAY_LANES>(replay.words + (ticket >> 32), u32(ticket),
-                                      prefix, size, window_bytes, roots, block_status + i, count);
+            emit_replay<REPLAY_LANES>(replay, ticket, prefix, size,
+                window_bytes, roots, block_status + i, count);
             continue;
         }
         if (!threadIdx.x) {
