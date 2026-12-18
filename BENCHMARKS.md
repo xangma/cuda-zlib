@@ -16,6 +16,8 @@ measurements exclude transfers and host status checks.
 The [RTX 4090 Nsight profiles](PROFILING.md) show kernel stages, host
 phases and transfers for the same codec sources. The profiles include
 instrumentation and validation. The timings below come from separate runs.
+The [sliding-window experiment](experiments/RTX4090_DESCRIPTION.md) compares
+a subsequent decoder change against this revision on GPU-resident inputs.
 
 These synthetic workloads cover discrete input sizes. Results may vary with
 other activity on the workstation. They do not establish exact crossover

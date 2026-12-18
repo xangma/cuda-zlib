@@ -221,10 +221,11 @@ the shared workstation.
   calls keep inputs, outputs and status on the GPU. They exclude transfers
   and host checks.
 
-The [Nsight profiles](PROFILING.md) show where the time goes in the GPU
-kernels, transfers and host code. The timings above come from separate
-runs without profiling. The [token replay experiments](experiments/RTX4090_REPLAY.md)
-alternate the two builds to isolate the latest decoder changes. Earlier
+In a [follow-up experiment](experiments/RTX4090_DESCRIPTION.md), a sliding
+bit window increased GPU-resident checked decode throughput at **64 MiB**
+by **52%** on counters, **25%** on text and **9%** on float32.
+The host-byte table above and the [Nsight figures](PROFILING.md) measure
+the [original token replay decoder](experiments/RTX4090_REPLAY.md). Earlier
 experiments cover [warp encoding](experiments/RTX4090_OPTIMIZATIONS.md),
 [header filtering](experiments/RTX4090_ROUND2.md), [small and stored streams](experiments/RTX4090_ROUND3.md)
 and [uniform chunks and smaller trees](experiments/RTX4090_ROUND4.md).

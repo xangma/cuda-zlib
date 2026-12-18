@@ -823,6 +823,82 @@ __device__ __noinline__ void emit_replay(
     }
 }
 
+// The DEFLATE body and the first code in a block can both be unaligned.
+__device__ __forceinline__ u32 replay_word(const u8* p) {
+    return u32(p[0]) | (u32(p[1]) << 8) | (u32(p[2]) << 16) | (u32(p[3]) << 24);
+}
+
+// Record complete dynamic tokens while both codes fit their primary tables.
+// Leave the first miss, end marker or short tail for the checked parser.
+__device__ __forceinline__ void record_primary(
+    BitReader& r, const DecodeTables& tables, u32* tokens, u32 capacity,
+    u32& count, u32& produced, u32 limit) {
+    // A dynamic block can have an empty distance tree. Its primary table
+    // is uninitialized. The literal/length table always contains EOB.
+    if (!tables.dd.lookup) return;
+    const u8* input = r.data + (r.pos >> 3);
+    u64 remaining = (r.bits >> 3) - (r.pos >> 3);
+    u32 used = u32(r.pos & 7);
+    // Each token consumes at least one bit and produces at most 258 bytes.
+    // Reserve the worst case for 32 starting positions before each group.
+    if (remaining < 16 || capacity - count < 32 || limit - produced < 32 * 258)
+        return;
+    u32 lo = replay_word(input);
+    u32 hi = replay_word(input + 4);
+    u32 next = replay_word(input + 8);
+    do {
+        const u32 ahead = replay_word(input + 12);
+        const u64 window = lo | (u64(hi) << 32);
+        while (used < 32) {
+            const u32 bits = __funnelshift_r(lo, hi, used);
+            const u32 entry = tables.ll.primary[bits & 511u];
+            const u32 symbol = entry & 511u;
+            if (!entry || symbol == 256) break;
+            u32 n = entry >> 9;
+            u32 token = symbol, length = 1;
+            if (symbol > 256) {
+                // A validated dynamic tree ends at symbol 285 or earlier.
+                const u32 i = symbol - 257;
+                if (i < 8) {
+                    length = i + 3;
+                } else if (i == 28) {
+                    length = 258;
+                } else {
+                    const u32 extra = (i >> 2) - 1;
+                    length = 3 + ((4 + (i & 3)) << extra)
+                               + ((bits >> n) & ((1u << extra) - 1));
+                    n += extra;
+                }
+                const u32 d = tables.dd.primary[(bits >> n) & 63u];
+                const u32 j = d & 511u;
+                if (!d || j > 29) break;
+                n += d >> 9;
+                u32 distance = j + 1;
+                if (j >= 4) {
+                    // A hit can span 33 bits (9 + 5 + 6 + 13). Read the
+                    // distance extras from the full window even at bit 31.
+                    const u32 extra = (j >> 1) - 1;
+                    distance = 1 + ((2 + (j & 1)) << extra)
+                                 + (u32(window >> (used + n)) & ((1u << extra) - 1));
+                    n += extra;
+                }
+                token = (distance << 16) | length;
+            }
+            tokens[count++] = token;
+            produced += length;
+            used += n;
+        }
+        if (used < 32) break;
+        lo = hi;
+        hi = next;
+        next = ahead;
+        input += 4;
+        remaining -= 4;
+        used -= 32;
+    } while (remaining >= 16 && capacity - count >= 32 && limit - produced >= 32 * 258);
+    r.seek(u64(input - r.data) * 8 + used);
+}
+
 // Metadata token counts use external; emission retains its history flag.
 template <bool Emit, bool Count = false, int Caller = 0, bool Record = false>
 __device__ __noinline__ BlockInfo parse_block(const u8* data, u32 bytes,
@@ -876,6 +952,12 @@ __device__ __noinline__ BlockInfo parse_block(const u8* data, u32 bytes,
                     r.error = 13;
                     break;
                 }
+            }
+            if constexpr (Record) {
+                // Replay checks the declared window and available history.
+                if (type == 2 && window_bytes == 32768 && result.external < capacity)
+                    record_primary(r, tables, tokens, capacity,
+                                   result.external, produced, limit);
             }
             int symbol = ll.decode_cached(r, ll_maximum, ll_lookup);
             if (r.error) break;

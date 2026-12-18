@@ -326,9 +326,13 @@ For a **1.10×** throughput gain at fixed size, total time must fall by
 | Decompression, token description | 45.7% | 19.9% |
 | Decompression, discovery | 16.9% | 53.7% |
 
-For decoding, measure literal and match recording costs separately and
-track the number of references that require refinement. For compression,
-the [encoder measurements](experiments/RTX4090_REPLAY.md#compression)
+The [follow-up decoder experiment](experiments/RTX4090_DESCRIPTION.md)
+reduced description time by **60% on counters**, **51% on text** and
+**18% on float32** in separate 64 MiB traces. Reference refinement then
+took the largest share on text. The figures here retain the measured
+`d1ceefd` baseline.
+
+For compression, the [encoder measurements](experiments/RTX4090_REPLAY.md#compression)
 point to match finding and token collection, followed by output packing
 on float32.
 

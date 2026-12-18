@@ -2,13 +2,15 @@
 # SPDX-License-Identifier: MIT
 """Dynamic token replay, history checks and bounded scratch fallbacks."""
 
+import random
 import zlib
 
 import numpy as np
 import pytest
 
 from test_decode import (
-    _assert_bytes, _header, _limited_checked_decoder, _stored, _wrap, cuda_device,
+    _assert_bytes, _codes, _dynamic_header, _header, _limited_checked_decoder,
+    _stored, _wrap, cuda_device,
 )
 from test_regressions import (
     _Writer, _literals, _match, _match_block_header, _no_cpu_codec,
@@ -88,6 +90,60 @@ def test_checked_replay_limits_and_recovery(counts, dense, cuda_device, monkeypa
                   missing(resident(short)), decode(resident(corrupt)),
                   decode(resident(stream))]
         for (result, status), expected in zip(jax.block_until_ready(queued), [0, 6, 6, 21, 0]):
+            np.testing.assert_array_equal(np.asarray(status), [expected, 0])
+            if not expected:
+                _assert_bytes(result, raw, device)
+
+
+def _straddling_stream():
+    # Distinct history bytes expose a lost high bit in the distance.
+    output = bytearray(random.Random(731).randbytes(32768))
+    writer = _Writer()
+    writer.aligned(_stored(output, final=False))
+    # Full trees with 9/6-bit primary hits and 10/7-bit fallback codes.
+    lengths = [8] * 227 + [9] * 27 + [10] * 2 + [9] * 30
+    distances = [4] * 5 + [5] * 20 + [6] + [7] * 2 + [6] * 2
+    code_lengths = [3 if i in (0, 4, 5, 6, 7, 8, 9, 10) else 0 for i in range(19)]
+    writer.fields(_dynamic_header(286, 30, code_lengths))
+    codes = _codes(code_lengths)
+    writer.fields(codes[n] for n in lengths + distances)
+    ll, dd = _codes(lengths), _codes(distances)
+
+    # Place a 9 + 5 + 6 + 13 bit match at bit 31 of a sliding window.
+    start = writer.bits & ~7
+    while (writer.bits - start) % 32 != 31:
+        writer.put(*ll[252])
+        output.append(252)
+    before = writer.bits
+    _match(writer, output, 257, 32768, ll, dd)
+    assert writer.bits - before == 33
+    for _ in range(128):
+        _match(writer, output, 257, 24577, ll, dd)
+        _match(writer, output, 9, 16384, ll, dd)  # Seven-bit distance.
+        writer.put(*ll[255])  # Ten-bit literal.
+        output.append(255)
+    writer.put(*ll[256])
+    return _wrap(writer.finish(), output), bytes(output)
+
+
+def test_straddling_stream_oracle():
+    stream, raw = _straddling_stream()
+    assert zlib.decompress(stream) == raw
+    with pytest.raises(zlib.error):
+        zlib.decompress(stream[:-5] + stream[-4:])
+
+
+def test_checked_replay_straddling_match(cuda_device, monkeypatch):
+    import jax
+
+    device = jax.devices("gpu")[cuda_device]
+    stream, raw = _straddling_stream()
+    decode = _limited_checked_decoder(device, len(raw), blocks=2)
+    truncated = stream[:-5] + stream[-4:]
+    restricted = _header(cmf=0x68) + stream[2:]
+    with _no_cpu_codec(monkeypatch):
+        for data, expected in [(stream, 0), (truncated, 1), (restricted, 6), (stream, 0)]:
+            result, status = decode(jax.device_put(np.frombuffer(data, np.uint8), device))
             np.testing.assert_array_equal(np.asarray(status), [expected, 0])
             if not expected:
                 _assert_bytes(result, raw, device)
