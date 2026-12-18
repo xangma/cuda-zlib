@@ -45,6 +45,8 @@ constexpr U32 kMaxBlocks = 262144;
 constexpr U32 kFixedTileBytes = 2048;
 // Internal queued-path gate; authenticated fast success owns the final result.
 constexpr U32 kFastDecodeComplete = 0xffffffffu;
+// Internal request for a fused decode. Never returned to the caller.
+constexpr U32 kUseSmallDecoder = 0xfffffffeu;
 
 // Deflate statuses 1..13 come directly from the existing decoder kernels.
 // Compress metadata is [encoded extent, status]; decode is [status, 0].
@@ -302,7 +304,7 @@ constexpr U32 kDiscoveryStatusOffset = 11;
 constexpr U32 kDiscoveryWords = 12;
 
 __global__ void DecompressionFraming(const U8* input, U32 size, U32* framing,
-                                    const U32* fast_metadata = nullptr) {
+                                    const U32* fast_metadata, bool parallel_small) {
   if (blockIdx.x || threadIdx.x) return;
   U32 error = 0, window = 0, wanted = 0;
   if (size < 8) error = kTruncatedZlib;
@@ -318,6 +320,9 @@ __global__ void DecompressionFraming(const U8* input, U32 size, U32* framing,
                (U32(input[size - 2]) << 8) | U32(input[size - 1]);
     }
   }
+  // Only try parallel small decoding for a nonfinal dynamic first
+  // block. Single-block streams have no inter-block parallelism.
+  if (!error && parallel_small && (input[2] & 7u) != 4u) error = kUseSmallDecoder;
   const bool fast_complete = !error && fast_metadata && !fast_metadata[0];
   // Skip both split discovery and exact-chain parsing after fast success.
   // The final verifier checks fast_metadata before any queued-path status.
@@ -678,28 +683,33 @@ cudaError_t Decompress(cudaStream_t stream, std::int64_t max_candidates,
       max_candidates > kMaxCandidates || max_blocks < 1 || max_blocks > kMaxBlocks)
     return fail(kInvalidBounds);
   if (full_size < 8) return fail(kTruncatedZlib);
-  if (expected <= 65536 && full_size <= 131072 &&
-      max_candidates == kMaxCandidates && max_blocks == kMaxBlocks) {
+  const bool default_limits = max_candidates == kMaxCandidates && max_blocks == kMaxBlocks;
+  const bool small = default_limits && expected <= 65536 && full_size <= 131072;
+  // Larger compressed bodies often contain several independent blocks.
+  // Keep the fused path for short, highly compressed and stored streams.
+  const bool parallel_small = small && expected >= 24576 &&
+                              full_size >= 16384 && full_size < expected;
+  auto decode_small = [&](bool retry) -> cudaError_t {
     U32 shared_limit = 0;
     CUDA_TRY(SmallSharedLimit(workspace, &shared_limit));
     if (expected <= shared_limit) {
       SmallSharedDecodeSpecialized<<<1, 32, expected, stream>>>(
           input.typed_data(), U32(full_size), output->typed_data(), expected,
-          U32(max_blocks), result);
+          U32(max_blocks), result, retry);
     } else {
       SmallDecode<<<1, 32, 0, stream>>>(
           input.typed_data(), U32(full_size), output->typed_data(), expected,
-          U32(max_blocks), result);
+          U32(max_blocks), result, false, retry);
     }
     return cudaGetLastError();
-  }
+  };
+  if (small && !parallel_small) return decode_small(false);
   if (expected) CUDA_TRY(cudaMemsetAsync(output->typed_data(), 0, expected, stream));
 
   // Default limits permit specialized routes; explicit bounds retain the
   // ordinary candidate/block accounting. Stored extents are only a necessary
   // condition: the device probe must authenticate the complete chain.
   U32* fast_metadata = nullptr;
-  const bool default_limits = max_candidates == kMaxCandidates && max_blocks == kMaxBlocks;
   const bool stored_route = default_limits && full_size >= U64(expected) + 11 &&
       (full_size - expected - 6) % 5 == 0 &&
       (full_size - expected - 6) / 5 <= U64(max_blocks);
@@ -756,9 +766,10 @@ cudaError_t Decompress(cudaStream_t stream, std::int64_t max_candidates,
   // Discovery has at most eight bit starts and one stored-end seed per body
   // byte, including duplicates. The split prefix path has the same bound;
   // its start-zero seed replaces bit zero. The extra slot is conservative.
-  const U32 candidate_capacity = U32(std::min<U64>(U64(max_candidates),
-                                                   U64(length) * 9 + 1));
-  const U32 block_capacity = U32(max_blocks);
+  constexpr U32 small_capacity = 1024;
+  const U32 candidate_capacity = parallel_small ? small_capacity :
+      U32(std::min<U64>(U64(max_candidates), U64(length) * 9 + 1));
+  const U32 block_capacity = parallel_small ? small_capacity : U32(max_blocks);
   U64 *unsorted = nullptr, *starts = nullptr, *ends = nullptr;
   U32 *control = nullptr, *sizes = nullptr, *finals = nullptr, *status = nullptr;
   CUDA_TRY(workspace.Allocate(&unsorted, candidate_capacity));
@@ -771,7 +782,7 @@ cudaError_t Decompress(cudaStream_t stream, std::int64_t max_candidates,
   U32* chain_status = control + kChainStatusOffset;
   U32* discovery_status = control + kDiscoveryStatusOffset;
   DecompressionFraming<<<1, 1, 0, stream>>>(
-      input.typed_data(), U32(full_size), framing, fast_metadata);
+      input.typed_data(), U32(full_size), framing, fast_metadata, parallel_small);
   CUDA_TRY(cudaGetLastError());
   const U32 discovery_grid = std::min<U32>(16384, (length + 127) / 128);
   if (length > (1u << 20)) {
@@ -946,6 +957,13 @@ cudaError_t Decompress(cudaStream_t stream, std::int64_t max_candidates,
   CUDA_TRY(cudaGetLastError());
   VerifyDecompression<<<1, 1, 0, stream>>>(
       decode_state, control + 2, framing + 2, result, fast_metadata);
+  if (parallel_small) {
+    CUDA_TRY(cudaGetLastError());
+    // On a rejected header, overflow or decode error, retry the original
+    // stream with the full block budget and original error precedence.
+    // The retry checks the completed status entirely on the device.
+    return decode_small(true);
+  }
   return cudaGetLastError();
 }
 

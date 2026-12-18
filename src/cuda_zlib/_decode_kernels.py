@@ -307,60 +307,29 @@ __device__ u32 fixed_tables(Huffman<288, 9>& ll, Huffman<32, 6>& dd) {
 }
 
 // Each scan thread loads one bounded bit window for eight possible starts.
-// This changes only the cheap header prefilter; full header validation below
-// still uses the existing canonical-tree validity checks.
-// Exact sums for three packed 3-bit code lengths. Zero contributes nothing.
-// Constant-memory lookup divergence is measured separately from arithmetic.
-__device__ __constant__ u8 KRAFT_TRIPLES[512] = {
-    0,64,32,16,8,4,2,1,64,128,96,80,72,68,66,65,
-    32,96,64,48,40,36,34,33,16,80,48,32,24,20,18,17,
-    8,72,40,24,16,12,10,9,4,68,36,20,12,8,6,5,
-    2,66,34,18,10,6,4,3,1,65,33,17,9,5,3,2,
-    64,128,96,80,72,68,66,65,128,192,160,144,136,132,130,129,
-    96,160,128,112,104,100,98,97,80,144,112,96,88,84,82,81,
-    72,136,104,88,80,76,74,73,68,132,100,84,76,72,70,69,
-    66,130,98,82,74,70,68,67,65,129,97,81,73,69,67,66,
-    32,96,64,48,40,36,34,33,96,160,128,112,104,100,98,97,
-    64,128,96,80,72,68,66,65,48,112,80,64,56,52,50,49,
-    40,104,72,56,48,44,42,41,36,100,68,52,44,40,38,37,
-    34,98,66,50,42,38,36,35,33,97,65,49,41,37,35,34,
-    16,80,48,32,24,20,18,17,80,144,112,96,88,84,82,81,
-    48,112,80,64,56,52,50,49,32,96,64,48,40,36,34,33,
-    24,88,56,40,32,28,26,25,20,84,52,36,28,24,22,21,
-    18,82,50,34,26,22,20,19,17,81,49,33,25,21,19,18,
-    8,72,40,24,16,12,10,9,72,136,104,88,80,76,74,73,
-    40,104,72,56,48,44,42,41,24,88,56,40,32,28,26,25,
-    16,80,48,32,24,20,18,17,12,76,44,28,20,16,14,13,
-    10,74,42,26,18,14,12,11,9,73,41,25,17,13,11,10,
-    4,68,36,20,12,8,6,5,68,132,100,84,76,72,70,69,
-    36,100,68,52,44,40,38,37,20,84,52,36,28,24,22,21,
-    12,76,44,28,20,16,14,13,8,72,40,24,16,12,10,9,
-    6,70,38,22,14,10,8,7,5,69,37,21,13,9,7,6,
-    2,66,34,18,10,6,4,3,66,130,98,82,74,70,68,67,
-    34,98,66,50,42,38,36,35,18,82,50,34,26,22,20,19,
-    10,74,42,26,18,14,12,11,6,70,38,22,14,10,8,7,
-    4,68,36,20,12,8,6,5,3,67,35,19,11,7,5,4,
-    1,65,33,17,9,5,3,2,65,129,97,81,73,69,67,66,
-    33,97,65,49,41,37,35,34,17,81,49,33,25,21,19,18,
-    9,73,41,25,17,13,11,10,5,69,37,21,13,9,7,6,
-    3,67,35,19,11,7,5,4,2,66,34,18,10,6,4,3,
-};
+// Test all eight BTYPE and HLIT fields at once. A dynamic block has
+// bits 0,1 at offsets +1,+2 and HLIT 30/31 has ones at +4 through +7.
+__device__ __forceinline__ u32 dynamic_offsets(u32 word) {
+    u32 dynamic = ~(word >> 1) & (word >> 2);
+    u32 pairs = (word >> 4) & (word >> 5);
+    return dynamic & ~(pairs & (pairs >> 2)) & 255u;
+}
 
-__device__ __forceinline__ bool dynamic_prefix_window(
+__device__ __forceinline__ bool valid_code_lengths(
     u64 low, u32 high, u32 bit, u64 available_bits) {
-    if (available_bits < bit + 17) return false;
-    if (((low >> (bit + 1)) & 3u) != 2u) return false;
-    if (((low >> (bit + 3)) & 31u) > 29u) return false;
     u32 nc = u32((low >> (bit + 13)) & 15u) + 4;
     if (bit + 17 + 3 * nc > available_bits) return false;
     // At most 19 three-bit lengths fit in one word after the header.
     u64 lengths = (low >> (bit + 17)) | (u64(high) << (47 - bit));
+    // Mask away bits from the payload before checking triples. A length
+    // of zero contributes zero after masking the shifted high bit.
+    lengths &= (u64(1) << (3 * nc)) - 1;
     u32 kraft = 0;
     for (u32 i = 0; i < nc; i += 3) {
-        u32 packed = u32(lengths) & 511u;
-        u32 remaining = nc - i;
-        if (remaining < 3) packed &= (1u << (3 * remaining)) - 1u;
-        kraft += KRAFT_TRIPLES[packed];
+        u32 packed = u32(lengths);
+        kraft += ((128u >> (packed & 7u)) & 127u)
+               + ((128u >> ((packed >> 3) & 7u)) & 127u)
+               + ((128u >> ((packed >> 6) & 7u)) & 127u);
         lengths >>= 9;
         if (kraft > 128) return false;
     }
@@ -1128,10 +1097,13 @@ extern "C" __global__ void discover(const u8* data, u32 input_bytes,
                 }
             }
         }
-        for (u32 bit = 0; bit < 8; ++bit) {
+        u32 offsets = dynamic_offsets(u32(low));
+        if (!byte) offsets |= 1u;  // Always seed the first block.
+        for (; offsets; offsets &= offsets - 1u) {
+            u32 bit = __ffs(offsets) - 1;
             u64 start = byte * 8 + bit;
             bool valid = start == 0 ||
-                (dynamic_prefix_window(low, high, bit, available_bytes * 8) &&
+                (valid_code_lengths(low, high, bit, available_bytes * 8) &&
                  dynamic_valid(data, input_bytes, start));
             if (valid) {
                 u32 slot = atomicAdd(count, 1u);
@@ -1189,9 +1161,12 @@ extern "C" __global__ void scan_prefixes(const u8* data, u32 input_bytes,
             }
         }
         u32 mask = 0;
-        for (u32 bit = 0; bit < 8; ++bit)
-            if ((byte || bit) && dynamic_prefix_window(low, high, bit, available_bytes * 8))
-                mask |= 1u << bit;
+        u32 offsets = dynamic_offsets(u32(low));
+        if (!byte) offsets &= ~1u;
+        for (; offsets; offsets &= offsets - 1u) {
+            u32 bit = __ffs(offsets) - 1;
+            if (valid_code_lengths(low, high, bit, available_bytes * 8)) mask |= 1u << bit;
+        }
         if (!byte) {
             u32 slot = atomicAdd(count, 1u);
             if (slot < max_candidates) starts[slot] = 0;

@@ -386,6 +386,57 @@ __device__ __forceinline__ enc_u32 enc_warp_sum(enc_u32 value) {
 #endif
 }
 
+#if __CUDA_ARCH__ >= 800
+// Count the depths in parallel, then allocate consecutive codes to equal
+// lengths in symbol order. The tree's internal weights are free scratch.
+__device__ bool enc_literal_codes(const enc_u16* parent, enc_u32* weight,
+                                  enc_u8* lengths, enc_u16* codes) {
+  const enc_u32 lane = threadIdx.x;
+  enc_u32* count = weight + 286;
+  enc_u32* first = count + 16;
+  if (lane < 16u) count[lane] = 0;
+  __syncwarp();
+  bool overlong = false;
+  for (enc_u32 i = lane; i < 286u; i += 32u) {
+    if (!weight[i]) continue;
+    enc_u32 node = i, depth = 0;
+    while (parent[node] != 65535u) {
+      node = parent[node];
+      if (++depth > 15u) { overlong = true; break; }
+    }
+    if (depth <= 15u) {
+      lengths[i] = (enc_u8)depth;
+      atomicAdd(count + depth, 1u);
+    }
+  }
+  __syncwarp();
+  if (__any_sync(0xffffffffu, overlong)) return false;
+  if (!lane) {
+    enc_u32 code = 0;
+    for (enc_u32 bits = 1; bits <= 15u; ++bits) {
+      code = (code + count[bits-1u]) << 1;
+      first[bits] = code;
+    }
+  }
+  __syncwarp();
+  for (enc_u32 base = 0; base < 286u; base += 32u) {
+    enc_u32 i = base + lane;
+    enc_u32 bits = i < 286u ? lengths[i] : 0;
+    enc_u32 peers = __match_any_sync(0xffffffffu, bits);
+    enc_u32 rank = __popc(peers & ((1u << lane) - 1u));
+    enc_u32 code = 0;
+    if (bits && !rank) {
+      code = first[bits];
+      first[bits] += __popc(peers);
+    }
+    code = __shfl_sync(0xffffffffu, code, __ffs(peers) - 1);
+    if (bits) codes[i] = (enc_u16)(__brev(code + rank) >> (32u - bits));
+    __syncwarp();
+  }
+  return true;
+}
+#endif
+
 // Build the 286-symbol literal/length tree together on the first warp.
 // Nine slots per lane cover the alphabet. Each merge replaces the smaller
 // child in place and retires the other slot, so storage stays bounded.
@@ -434,13 +485,9 @@ __device__ bool enc_literal_tree(const enc_u32* freq, enc_u8* lengths,
         for (enc_u32 j = 0; j < 9u; ++j)
           keys[j] = keys[j] == a ? merged : keys[j] == b ? empty : keys[j];
       }
+      if (!lane) parent[next - 1u] = 65535u;
       __syncwarp();
-      if (!lane) {
-        parent[next - 1u] = 65535u;
-        success = enc_assign_codes(286, 15, lengths, codes, parent, weight);
-      }
-      __syncwarp();
-      if (__all_sync(0xffffffffu, success)) return true;
+      if (enc_literal_codes(parent, weight, lengths, codes)) return true;
     }
     return false;
   }

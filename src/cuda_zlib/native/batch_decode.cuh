@@ -331,7 +331,15 @@ __global__ void BatchDecode(const U8* input, U8* output,
 
 __global__ void SmallDecode(const U8* input, U32 input_size, U8* output,
                             U32 output_size, U32 max_blocks, U32* metadata,
-                            bool parallel_finish = false) {
+                            bool parallel_finish = false, bool retry = false) {
+  if (retry && !metadata[0]) return;
+  // The medium fast path already queues the full parallel decoder on failure.
+  // Defer nonfinal dynamic streams directly to it so its error ordering wins.
+  if (parallel_finish && input_size >= 16384 && output_size <= 4u * input_size &&
+      (input[2] & 7u) == 4u) {
+    if (!threadIdx.x) { metadata[0] = 1; metadata[1] = 0; }
+    return;
+  }
   __shared__ decoder::DecodeTables tables;
   DecodeOneFile(input, input_size, output, output_size, max_blocks, metadata,
                 tables, parallel_finish);
@@ -628,7 +636,8 @@ __device__ __noinline__ void DecodeOneFileShared(
 
 __global__ void SmallSharedDecodeSpecialized(
     const U8* input, U32 input_size, U8* output, U32 output_size,
-    U32 max_blocks, U32* metadata) {
+    U32 max_blocks, U32* metadata, bool retry) {
+  if (retry && !metadata[0]) return;
   __shared__ decoder::DecodeTables tables;
   extern __shared__ U8 shared_output[];
   const SharedDecodeOutput scratch{

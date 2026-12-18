@@ -10,9 +10,53 @@ import numpy as np
 import pytest
 
 import cuda_zlib as codec
-from test_decode import _assert_bytes, _compressed, cuda_device
-from test_decode import _wrap
+from test_decode import (
+    _assert_bytes, _bits, _compressed, _dynamic_literal_fields, _medium_compound_stream,
+    _stored, _wrap, cuda_device,
+)
 from test_regressions import _no_cpu_codec
+
+
+@pytest.mark.parametrize("dynamic", [False, True], ids=["blocks", "candidates"])
+def test_small_parallel_retry_preserves_limits_and_checksum(cuda_device, monkeypatch, dynamic):
+    # Overflow the speculative workspace before the final compressed block.
+    # Eight identical dynamic headers together end at a byte boundary.
+    fields = _dynamic_literal_fields(b"", final=False, single_eob=True)
+    aligned = _bits(fields * 8)
+    if dynamic:
+        prefix = aligned * 129
+        literals = b""
+    else:
+        literals = random.Random(412).randbytes(12288)
+        prefix = aligned + _stored(b"", final=False) * 1025 + _stored(literals, final=False)
+    raw = literals + b"A" * (65536 - len(literals))
+    payload = _wrap(prefix + _compressed(raw[len(literals):], wbits=-15), raw)
+    assert 16384 <= len(payload) < len(raw)
+    assert payload[2] & 7 == 4
+    assert zlib.decompress(payload) == raw
+    damaged = payload[:-1] + bytes([payload[-1] ^ 1])
+    with _no_cpu_codec(monkeypatch):
+        for stream, status in ((payload, 0), (damaged, 21), (payload, 0)):
+            data, metadata = codec.decompress_zlib_checked(stream, len(raw), cuda_device)
+            np.testing.assert_array_equal(np.asarray(metadata), [status, 0])
+            if not status:
+                _assert_bytes(data, raw, cuda_device)
+
+
+def test_medium_dynamic_prefix_preserves_error_precedence(cuda_device, monkeypatch):
+    # Empty dynamic blocks leave no history for the first match. Above 64 KiB
+    # the ordinary parser reports the reserved symbol before checking history.
+    aligned = _bits(_dynamic_literal_fields(b"", final=False, single_eob=True) * 8)
+    prefix = aligned * (18000 // len(aligned) + 1)
+    with _no_cpu_codec(monkeypatch):
+        for malformed in (True, False):
+            stream, raw = _medium_compound_stream(history_error=malformed, reserved=malformed)
+            payload = stream[:2] + prefix + stream[2:]
+            assert 16384 <= len(payload) <= 29133 and len(raw) <= 4 * len(payload)
+            data, metadata = codec.decompress_zlib_checked(payload, len(raw), cuda_device)
+            np.testing.assert_array_equal(np.asarray(metadata), [4 if malformed else 0, 0])
+            if not malformed:
+                _assert_bytes(data, raw, cuda_device)
 
 
 @pytest.mark.parametrize("size", [65535, 65536, 65537])

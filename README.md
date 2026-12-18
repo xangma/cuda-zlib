@@ -164,9 +164,11 @@ failed file.
 Batching supports at most 262144 files, with combined input and output bounds
 of 256 MiB. Compression also bounds the combined chunk count and padded
 capacity. Batch decoding assigns a CUDA warp to each file and is intended for
-many small streams; use the single-stream API for large files. Small single
-streams use fused finishing and decoding paths, with cooperative byte copies
-and checksum reductions. DEFLATE bit parsing still follows stream order.
+many small streams. Use the single-stream API for large files. Small single
+streams usually use a fused decoder with cooperative byte copies and checksum
+reductions. At the default limits, selected streams starting with a nonfinal
+dynamic block can decode multiple blocks in parallel. If that attempt fails,
+the fused decoder retries on the GPU with the original block limit.
 
 ## Performance
 
@@ -212,6 +214,8 @@ These captures include profiler overhead. The table above uses separate
 uninstrumented runs. [Follow-up experiments](experiments/RTX4090_OPTIMIZATIONS.md)
 measure pinned compression output, dynamic header validation and warp-based
 Huffman encoding independently against the profiled codec.
+[Round two](experiments/RTX4090_ROUND2.md) measures parallel code assignment,
+dynamic header filtering and small-stream decoder selection.
 
 Eligible dense serial blocks parse tokens and emit reference roots concurrently
 on XLA's stream, using a shared FIFO with two 32-token slots. A conservative
@@ -283,8 +287,9 @@ dictionaries. Long fixed regions use fresh GPU token-boundary summaries when
 the actual stream requires them.
 
 Compression caches match tokens in a workspace of four bytes per input byte
-(256 MiB for a 64 MiB input). Decoding above 64 KiB reserves eight bytes per
-declared output byte for reference buffers under the default limits, plus up to 128 MiB of fixed
+(256 MiB for a 64 MiB input). Parallel decoding, including eligible streams
+at or below 64 KiB, reserves eight bytes per declared output byte for
+reference buffers under the default limits, plus up to 128 MiB of fixed
 tile summaries and bounded candidate/block metadata. Scratch is allocated before
 the GPU determines the stream's status, including for eligible medium fast parses
 and malformed input. The 256 MiB output limit can require 2 GiB of reference
