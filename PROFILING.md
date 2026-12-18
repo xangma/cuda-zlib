@@ -131,10 +131,12 @@ NumPy view; `memoryview(result)` shares its storage. Calling `.tobytes()` adds t
 allocation and copy shown above. The codec implementation is identical across
 these diagnostic modes.
 
-For a complete public-API comparison with fresh host inputs and matching CPU
-output types, see [consumer output formats](BENCHMARKS.md#consumer-output-formats-on-rtx-3090).
-The 64 MiB float32 measurements are 51.9 ms for CUDA output as a host array,
-52.0 ms for a memoryview and 112.5 ms for Python bytes, with validation outside timing.
+For a complete public-API comparisonFor a public-API comparison with fresh host inputs and matching CPU output
+types, see the [RTX 4090 consumer benchmarks](BENCHMARKS.md#consumer-output-formats-on-rtx-4090).
+The [earlier RTX 3090 measurements](benchmarks/results/host-outputs/rtx3090-float32.json)
+used the same revision as these profiles. For 64 MiB of float32 data, CUDA
+took 51.9 ms for a host array, 52.0 ms for a memoryview and 112.5 ms for
+Python bytes, with validation outside timing.
 The [file example](examples/decompress_file.py) writes the shared memoryview
 without constructing a full-size Python bytes output. These consumer timings
 have a separate scope from the resident-input diagnostic above.
@@ -384,7 +386,7 @@ To render the committed reports without CUDA:
 ```sh
 python benchmarks/plot_workflow.py \
   --compress benchmarks/results/workflow/rtx3090-compress-float32.json \
-  --decompress benchmarks/results/workflow/rtx3090-decompress-float32.json
+  --decompress benchmarks/results/workflow/rtx3090-decompress-float32.json --prefix rtx3090
 python benchmarks/verify_figures.py
 ```
 

@@ -113,3 +113,14 @@ def test_public_export_anonymizes_nested_process_records_and_preserves_ownership
     assert "queries" not in exported and "hostname" not in exported
     assert exported["note"] == "<private-path> on <capture-host>"
     verifier.portable_publication(exported, exported["publication"])
+
+
+@pytest.mark.parametrize("group", ["benchmarks", "profiles"])
+def test_active_manifests_pin_each_group_independently(monkeypatch, group):
+    read_json = verifier.read_json
+    path = verifier.FIGURES / "publication.json"
+    selection = read_json(path)
+    selection[group]["source_revision"] = "0" * 40
+    monkeypatch.setattr(verifier, "read_json", lambda p: selection if p == path else read_json(p))
+    with pytest.raises(ValueError, match=f"{group} revision mismatch"):
+        list(verifier.active_manifests())

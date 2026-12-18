@@ -1,6 +1,12 @@
 {
-  "gpu_slug": "rtx3090",
+  "benchmarks": {
+    "gpu_slug": "rtx4090",
+    "source_revision": "28e7189e7ba8e7ebb5452a82d1c888aac24d971f"
+  },
   "kind": "active_publication",
-  "schema_version": 1,
-  "source_revision": "d323fee215658d2c03731c2e282b395860a27ac8"
+  "profiles": {
+    "gpu_slug": "rtx3090",
+    "source_revision": "d323fee215658d2c03731c2e282b395860a27ac8"
+  },
+  "schema_version": 2
 }

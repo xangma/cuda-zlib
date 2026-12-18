@@ -23,12 +23,12 @@ FIGURES = ROOT / "benchmarks/figures"
 EXTENSIONS = {".png", ".svg", ".pdf"}
 MANIFESTS = (
     ("manifest.json", "general", "benchmarks/plot_results.py", 15),
-    ("small-batch/rtx4090-manifest.json", "batch", "benchmarks/plot_small_batch.py", 18),
+    ("small-batch/{gpu}-manifest.json", "batch", "benchmarks/plot_small_batch.py", 18),
     ("resident-checked-manifest.json", "resident", "benchmarks/plot_resident.py", 3),
-    ("nsight/rtx4090-manifest.json", "nsight", "benchmarks/plot_nsight.py", 6),
-    ("timeline/rtx4090-manifest.json", "timeline", "benchmarks/plot_timeline.py", 6),
-    ("workflow/rtx4090-manifest.json", "workflow", "benchmarks/plot_workflow.py", 12),
-    ("host-outputs/rtx4090-manifest.json", "host_outputs", "benchmarks/plot_host_outputs.py", 3),
+    ("nsight/{gpu}-manifest.json", "nsight", "benchmarks/plot_nsight.py", 6),
+    ("timeline/{gpu}-manifest.json", "timeline", "benchmarks/plot_timeline.py", 6),
+    ("workflow/{gpu}-manifest.json", "workflow", "benchmarks/plot_workflow.py", 12),
+    ("host-outputs/{gpu}-manifest.json", "host_outputs", "benchmarks/plot_host_outputs.py", 3),
 )
 
 
@@ -717,33 +717,38 @@ def verify_manifest(name, kind, plotter, count):
     return verify_exports(path, exports, count)
 
 
+def active_manifests():
+    """Pin benchmark timings separately from instrumented profiles."""
+    selection = read_json(FIGURES / "publication.json")
+    require(set(selection) == {"schema_version", "kind", "benchmarks", "profiles"}
+            and selection["schema_version"] == 2 and selection["kind"] == "active_publication",
+            "invalid active publication selection")
+    for group in ("benchmarks", "profiles"):
+        snapshot = selection[group]
+        require(set(snapshot) == {"gpu_slug", "source_revision"}
+                and snapshot["gpu_slug"] in {"rtx3090", "rtx4090"}
+                and re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", snapshot["source_revision"]),
+                f"invalid {group} publication snapshot")
+
+    for template, kind, plotter, count in MANIFESTS:
+        group = "profiles" if kind in {"nsight", "timeline", "workflow"} else "benchmarks"
+        snapshot = selection[group]
+        name = template.format(gpu=snapshot["gpu_slug"])
+        manifest = read_json(FIGURES / name)
+        if kind == "batch":
+            revisions = {manifest["source_revision"]}
+        elif kind == "workflow":
+            revisions = {value["revision"] for value in manifest["measurement_sources"].values()}
+        else:
+            revisions = {manifest["measurement_source"]["revision"]}
+        require(revisions == {snapshot["source_revision"]}, f"{name}: {group} revision mismatch")
+        yield name, kind, plotter, count
+
+
 def main():
     try:
-        # Exactly one active hardware snapshot. Old figures belong outside FIGURES.
-        selection_path = FIGURES / "publication.json"
-        selection = read_json(selection_path) if selection_path.is_file() else None
-        gpu_slug = "rtx4090"
-        if selection is not None:
-            require(set(selection) == {"schema_version", "kind", "gpu_slug", "source_revision"}
-                    and selection["schema_version"] == 1 and selection["kind"] == "active_publication",
-                    "invalid active publication selection")
-            gpu_slug = selection["gpu_slug"]
-            require(gpu_slug in {"rtx3090", "rtx4090"}, "unsupported active publication hardware")
-            require(re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", selection["source_revision"]),
-                    "invalid active publication revision")
-        specifications = tuple((name.replace("rtx4090", gpu_slug), kind, plotter, count)
-                               for name, kind, plotter, count in MANIFESTS)
         expected = set()
-        for specification in specifications:
-            if selection is not None:
-                manifest = read_json(FIGURES / specification[0])
-                if specification[1] == "batch":
-                    revisions = {manifest["source_revision"]}
-                elif specification[1] == "workflow":
-                    revisions = {value["revision"] for value in manifest["measurement_sources"].values()}
-                else:
-                    revisions = {manifest["measurement_source"]["revision"]}
-                require(revisions == {selection["source_revision"]}, "active publication revision mismatch")
+        for specification in active_manifests():
             exports = verify_manifest(*specification)
             require(not expected & exports, "exports occur in more than one manifest")
             expected.update(exports)

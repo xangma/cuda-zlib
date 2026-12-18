@@ -51,7 +51,7 @@ The [file example](examples/decompress_file.py) validates the stream before
 creating the output, refuses to overwrite an existing file, and writes the
 memoryview directly. It still reads the compressed file into memory and
 performs normal file I/O. This is a bounded, whole-stream decoder.
-See [output-format benchmarks](BENCHMARKS.md#consumer-output-formats-on-rtx-3090)
+See [output-format benchmarks](BENCHMARKS.md#consumer-output-formats-on-rtx-4090)
 for matching CPU/CUDA array, memoryview and bytes timings.
 
 For compiled workflows, use the fixed-shape interfaces:
@@ -165,40 +165,45 @@ and checksum reductions. DEFLATE bit parsing still follows stream order.
 
 ## Performance
 
-On an RTX 3090 with an AMD Threadripper PRO 3995WX, warm host-byte timings
-were measured at [`d323fee`](https://github.com/xangma/cuda-zlib/tree/d323fee215658d2c03731c2e282b395860a27ac8).
-For **64 MiB** inputs, warm host-byte compression measured **4.65–12.85×** CPU
-zlib level-1 throughput. Decompression of identical stdlib level-6 streams
-measured **1.34–4.88×** CPU throughput. Both comparisons include GPU uploads,
-downloads, allocations, codec status checks and conversion to Python `bytes`.
-At **64 KiB**, CPU compression and decompression were faster for every workload.
-At **1 MiB**, host-byte compression measured **0.90–4.48×** CPU level-1
-throughput. CUDA was faster for four workloads; CPU was faster for generated
-text (**0.90×**). Decompression was faster on CUDA for zeros
-(**1.32×**) and Gaussian float32 (**1.14×**). CPU won the other three
-workloads.
-Compression sizes differ across codecs; CUDA has no zlib-equivalent level.
+On **64 MiB** inputs, CUDA delivered **16.62–25.50×** the compression
+throughput of single-threaded CPU zlib level 1 and **1.32–5.58×** the
+CPU throughput for decompression. Both decoders read identical zlib level-6
+streams. The benchmarks ran on a shared RTX 4090 and AMD Threadripper PRO
+3995WX workstation on 2026-12-18 at [`28e7189`](https://github.com/xangma/cuda-zlib/tree/28e7189e7ba8e7ebb5452a82d1c888aac24d971f).
 
-These synthetic workloads were measured on a shared workstation. Device
-snapshots do not establish isolation, and the results do not identify an exact
-crossover.
+| Input size | Compression vs CPU level 1 | Decompression vs CPU |
+| --- | ---: | ---: |
+| 64 KiB | 0.08–1.27× | 0.03–0.23× |
+| 1 MiB | 1.66–16.61× | 0.17–2.56× |
+| 64 MiB | 16.62–25.50× | 1.32–5.58× |
 
-**CPU host-byte workflows were faster for every measured single-file small-input
-case** (256 B, 4 KiB and 64 KiB) than the matching CUDA host-byte workflows.
-With **128 independent 64 KiB files**, host-byte compression measured
-**2.33–12.66×** CPU level-1 throughput. Host-byte decompression measured
-**12.65×** CPU for zeros, **2.50×** for text and **1.04×** for
-random bytes. The random-byte result is close to parity.
-See [small-file results and batch-count plots](BENCHMARKS.md#independent-small-files-on-rtx-3090).
+Ranges cover five synthetic workloads. Each ratio divides median CPU time by
+median CUDA time, so values above 1× favor CUDA. Both paths start and end with
+Python `bytes`. CUDA timings include transfers, allocations, status checks and
+output conversion after warmup. CUDA has no zlib-equivalent compression level.
+Compare [encoded sizes](BENCHMARKS.md#64-mib-encoded-size) alongside speed.
 
-For compiled consumers, [resident checked decode measurements](BENCHMARKS.md#resident-checked-decoding-on-rtx-3090)
-report completed JIT latency without uploads or host status transfers. That
-dataset has a separate timing scope and does not report CPU speedup.
+![64 MiB host-byte compression and decompression speedups on RTX 4090](benchmarks/figures/cpu-speedup.png)
 
-[Nsight profiles](PROFILING.md) show compression and decompression kernel stages
-and synchronized application, transfer, CPU and memory timelines, with raw
-captures and source identities. These instrumented diagnostics have a separate scope from the
-benchmark timings.
+At **64 KiB**, CPU zlib decoded all five inputs faster. CUDA compressed
+float32 and random bytes faster. At **1 MiB**, CUDA led compression for all
+five inputs and decompression for zeros and float32. Results depend on the
+workload, input size and output format.
+
+- **[Small files](BENCHMARKS.md#independent-small-files-on-rtx-4090)** — Packing 128 independent
+  64 KiB files gave **2.84–31.22×** CPU compression throughput. Decompression
+  reached **12.17×** CPU throughput for zeros, **2.24×** for text and **1.02×**
+  for random bytes.
+- **[Host output](BENCHMARKS.md#consumer-output-formats-on-rtx-4090)** — Decoding 64 MiB of
+  float32 data took **26.4 ms** for a pinned NumPy array, **26.3 ms** for a
+  memoryview and **78.0 ms** for Python `bytes` on CUDA.
+- **[Resident decoding](BENCHMARKS.md#resident-checked-decoding-on-rtx-4090)** — The checked
+  JIT measurements keep inputs, outputs and status on the GPU. They exclude
+  transfers and host checks.
+
+The [Nsight profiles](PROFILING.md) show kernel stages and transfer timelines
+from the earlier RTX 3090 run at `d323fee`. Hardware and runtime differences
+limit direct comparisons between runs.
 
 Eligible dense serial blocks parse tokens and emit reference roots concurrently
 on XLA's stream, using a shared FIFO with two 32-token slots. A conservative
@@ -206,8 +211,6 @@ whole-stream cost gate keeps literal-heavy, short and mixed serial workloads on
 the standard emitter. High-expansion streams add
 `4 * (candidate_capacity + block_capacity + 1)` bytes of token-count scratch;
 see [workspace accounting](BENCHMARKS.md#recorded-cuda-results).
-
-![64 MiB host-byte GPU speedup over same-host CPU](benchmarks/figures/cpu-speedup.png)
 
 [BENCHMARKS.md](BENCHMARKS.md) records the measured source, per-workload ratios,
 compressed sizes, startup costs, memory accounting and reproduction commands.
