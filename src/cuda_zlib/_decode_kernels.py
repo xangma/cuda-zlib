@@ -315,24 +315,34 @@ __device__ __forceinline__ u32 dynamic_offsets(u32 word) {
     return dynamic & ~(pairs & (pairs >> 2)) & 255u;
 }
 
+__device__ __forceinline__ u32 length_count(u64 mask) {
+#ifdef __CUDA_ARCH__
+    return __popcll(mask);
+#else
+    return __builtin_popcountll(mask);
+#endif
+}
+
 __device__ __forceinline__ bool valid_code_lengths(
     u64 low, u32 high, u32 bit, u64 available_bits) {
     u32 nc = u32((low >> (bit + 13)) & 15u) + 4;
     if (bit + 17 + 3 * nc > available_bits) return false;
     // At most 19 three-bit lengths fit in one word after the header.
     u64 lengths = (low >> (bit + 17)) | (u64(high) << (47 - bit));
-    // Mask away bits from the payload before checking triples. A length
-    // of zero contributes zero after masking the shifted high bit.
+    // Count each nonzero length across all 19 triples in parallel. A
+    // length L occupies 128 >> L slots in the complete code-length tree.
     lengths &= (u64(1) << (3 * nc)) - 1;
-    u32 kraft = 0;
-    for (u32 i = 0; i < nc; i += 3) {
-        u32 packed = u32(lengths);
-        kraft += ((128u >> (packed & 7u)) & 127u)
-               + ((128u >> ((packed >> 3) & 7u)) & 127u)
-               + ((128u >> ((packed >> 6) & 7u)) & 127u);
-        lengths >>= 9;
-        if (kraft > 128) return false;
-    }
+    constexpr u64 triples = 0x49249249249249ull;
+    const u64 a = lengths & triples;
+    const u64 b = (lengths >> 1) & triples;
+    const u64 c = (lengths >> 2) & triples;
+    const u32 kraft = 64 * length_count( a & ~b & ~c)
+                    + 32 * length_count(~a &  b & ~c)
+                    + 16 * length_count( a &  b & ~c)
+                    +  8 * length_count(~a & ~b &  c)
+                    +  4 * length_count( a & ~b &  c)
+                    +  2 * length_count(~a &  b &  c)
+                    +      length_count( a &  b &  c);
     return kraft == 128;
 }
 

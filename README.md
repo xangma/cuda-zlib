@@ -218,6 +218,9 @@ Huffman encoding independently against the profiled codec.
 dynamic header filtering and small-stream decoder selection.
 [Round three](experiments/RTX4090_ROUND3.md) measures short-match encoding,
 small-stream decoding and parallel validation of stored blocks.
+[Round four](experiments/RTX4090_ROUND4.md) measures parallel construction
+of the smaller Huffman trees, uniform chunks and dynamic header filtering
+in both library load orders.
 
 Eligible dense serial blocks parse tokens and emit reference roots concurrently
 on XLA's stream, using a shared FIFO with two 32-token slots. A conservative

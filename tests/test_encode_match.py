@@ -69,6 +69,26 @@ def test_greedy_short_match_tiles(cuda_device, chunk_bytes, size, expected):
     check_scalar_and_batch(raw, expected, cuda_device, chunk_bytes)
 
 
+@pytest.mark.parametrize("size,chunk_bytes,expected", [
+    (255, 32768, "92b4f717b9907b0815b725df313950679e9ebcefe183fec00de306ec0afd6ab1"),
+    (256, 32768, "87f6f6948ffdd59241287ee1cd7c5a61c614d1cd83c731a9efe849d045bb5776"),
+    (259, 32768, "c3df22c2f934a577cd609f43276e0b2a8cdf8837b8233894ff97c11a810b3815"),
+    (260, 32768, "625cf8986fb065f69372e700da255518177251a80409c923b5dda681a4c604f9"),
+    (261, 32768, "7eda806d3df3fbc3188857fc985370c90c8cc9bb1620ff78d3bbc80045ea2da5"),
+    (262, 32768, "85bc2d49cf3118d5cad6b12757be1ec1cf127be7bdf1ec3dbf9a01068a78255c"),
+    (65535, 65535, "0a64da3f167a253473ad4fae7d01352b85b1fe2e093004d1c05b6994d30d53a3"),
+    (65539, 32768, "104d2db0625385676b53c9eb12334b4340b6c75f5dee3b664a0f8e7c46a260ad"),
+])
+def test_uniform_chunks(cuda_device, size, chunk_bytes, expected):
+    # Frozen at 4eb43e0. Exercise zero to three trailing bytes after a
+    # full match, plus a nearly uniform input with an interior mismatch.
+    raw = b"\xbe" * size
+    inputs = (raw, bytes(size), raw[:133] + b"!" + raw[134:])
+    streams = codec.compress_zlib_batch_host(inputs, cuda_device, chunk_bytes=chunk_bytes)
+    assert hashlib.sha256(b"".join(streams)).hexdigest() == expected
+    assert tuple(map(zlib.decompress, streams)) == inputs
+
+
 # Digests below come from the scalar literal scan and bit writer at b8e5e46.
 def test_same_tile_hash_predecessors(cuda_device):
     # "abc" and "zmH" both hash to slot 2017. A different triple must

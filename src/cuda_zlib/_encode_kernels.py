@@ -254,6 +254,39 @@ __device__ enc_u32 enc_match_token(
          ((match - enc_lb[li]) << 10) | ((distance - enc_db[di]) << 15);
 }
 
+// All threads take the same branch. A sample can only reject a chunk.
+__device__ bool enc_uniform(const enc_u8* data, enc_u32 n) {
+  // Sample across a word boundary to reject runs of distinct 32-bit values
+  // even when their high bytes are all equal.
+  if (n < 256u || data[0] != data[4] || data[0] != data[n-1u]) return false;
+  enc_u32 different = 0;
+  for (enc_u32 i = threadIdx.x; i < n; i += blockDim.x)
+    different |= data[i] ^ data[0];
+  return !__syncthreads_or(different);
+}
+
+// After the first literal the nearest predecessor is always one byte
+// back. Emit the same greedy matches and frequencies without a dictionary.
+__device__ enc_u32 enc_collect_uniform(
+    enc_u8 byte, enc_u32 n, enc_u32* freq, enc_u32& extra_bits, enc_u32* tokens) {
+  const enc_u32 full = (n - 1u) / 258u;
+  const enc_u32 tail = (n - 1u) % 258u;
+  for (enc_u32 i = threadIdx.x; i < full; i += 32u)
+    tokens[1u+i] = 0x80000000u | 28u;  // Length 258, distance one.
+  if (!threadIdx.x) {
+    tokens[0] = byte;
+    freq[byte] = freq[256] = 1u;
+    freq[285] = freq[286] = full;
+    if (tail >= 3u) {
+      tokens[1u+full] = enc_match_token(tail, 1u, freq, freq+286, extra_bits);
+    } else {
+      freq[byte] += tail;
+      for (enc_u32 i = 0; i < tail; ++i) tokens[1u+full+i] = byte;
+    }
+  }
+  return 1u + full + (tail >= 3u ? 1u : tail);
+}
+
 // The first warp discovers candidate starts in parallel. Consume them in
 // order, discarding starts covered by a longer match. A literal consumes one
 // byte and a match at least three, so n token slots suffice.
@@ -436,22 +469,23 @@ __device__ __forceinline__ enc_u32 enc_warp_sum(enc_u32 value) {
 #if __CUDA_ARCH__ >= 800
 // Count the depths in parallel, then allocate consecutive codes to equal
 // lengths in symbol order. The tree's internal weights are free scratch.
-__device__ bool enc_literal_codes(const enc_u16* parent, enc_u32* weight,
+template <enc_u32 Alphabet, enc_u32 Limit>
+__device__ bool enc_warp_codes(const enc_u16* parent, enc_u32* weight,
                                   enc_u8* lengths, enc_u16* codes) {
   const enc_u32 lane = threadIdx.x;
-  enc_u32* count = weight + 286;
+  enc_u32* count = weight + Alphabet;
   enc_u32* first = count + 16;
   if (lane < 16u) count[lane] = 0;
   __syncwarp();
   bool overlong = false;
-  for (enc_u32 i = lane; i < 286u; i += 32u) {
+  for (enc_u32 i = lane; i < Alphabet; i += 32u) {
     if (!weight[i]) continue;
     enc_u32 node = i, depth = 0;
     while (parent[node] != 65535u) {
       node = parent[node];
-      if (++depth > 15u) { overlong = true; break; }
+      if (++depth > Limit) { overlong = true; break; }
     }
-    if (depth <= 15u) {
+    if (depth <= Limit) {
       lengths[i] = (enc_u8)depth;
       atomicAdd(count + depth, 1u);
     }
@@ -460,15 +494,15 @@ __device__ bool enc_literal_codes(const enc_u16* parent, enc_u32* weight,
   if (__any_sync(0xffffffffu, overlong)) return false;
   if (!lane) {
     enc_u32 code = 0;
-    for (enc_u32 bits = 1; bits <= 15u; ++bits) {
+    for (enc_u32 bits = 1; bits <= Limit; ++bits) {
       code = (code + count[bits-1u]) << 1;
       first[bits] = code;
     }
   }
   __syncwarp();
-  for (enc_u32 base = 0; base < 286u; base += 32u) {
+  for (enc_u32 base = 0; base < Alphabet; base += 32u) {
     enc_u32 i = base + lane;
-    enc_u32 bits = i < 286u ? lengths[i] : 0;
+    enc_u32 bits = i < Alphabet ? lengths[i] : 0;
     enc_u32 peers = __match_any_sync(0xffffffffu, bits);
     enc_u32 rank = __popc(peers & ((1u << lane) - 1u));
     enc_u32 code = 0;
@@ -484,43 +518,44 @@ __device__ bool enc_literal_codes(const enc_u16* parent, enc_u32* weight,
 }
 #endif
 
-// Build the 286-symbol literal/length tree together on the first warp.
-// Nine slots per lane cover the alphabet. Each merge replaces the smaller
-// child in place and retires the other slot, so storage stays bounded.
-__device__ bool enc_literal_tree(const enc_u32* freq, enc_u8* lengths,
+// The first warp holds nine slots per lane for literal/length symbols
+// and one for either smaller tree. Each merge reuses one child slot.
+template <enc_u32 Alphabet, enc_u32 Limit>
+__device__ bool enc_warp_tree(const enc_u32* freq, enc_u8* lengths,
                                 enc_u16* codes, enc_u16* parent,
                                 enc_u16* heap, enc_u32* weight) {
   const enc_u32 lane = threadIdx.x;
   bool success = true;
 #if __CUDA_ARCH__ >= 800
   enc_u32 active = 0;
-  for (enc_u32 i = lane; i < 286u; i += 32u) active += freq[i] != 0;
+  for (enc_u32 i = lane; i < Alphabet; i += 32u) active += freq[i] != 0;
   active = enc_warp_sum(active);
   if (active >= 2u) {
     constexpr enc_u32 empty = 0xffffffffu;
     for (enc_u32 shift = 0; shift <= 16u; ++shift) {
       // Node IDs fit in ten bits (max 570). The upper bits hold the
       // weight (max 65536), preserving the heap's (weight, ID) ordering.
-      enc_u32 keys[9];
+      constexpr enc_u32 slots = (Alphabet + 31u) / 32u;
+      enc_u32 keys[slots];
       #pragma unroll
-      for (enc_u32 j = 0; j < 9u; ++j) {
+      for (enc_u32 j = 0; j < slots; ++j) {
         enc_u32 i = 32u * j + lane;
         keys[j] = empty;
-        if (i < 286u) {
+        if (i < Alphabet) {
           lengths[i] = 0; codes[i] = 0;
           enc_u32 w = (freq[i] + (1u << shift) - 1u) >> shift;
           weight[i] = w;
           if (w) keys[j] = (w << 10) | i;
         }
       }
-      enc_u32 next = 286u;
+      enc_u32 next = Alphabet;
       for (enc_u32 remaining = active; remaining > 1u; --remaining, ++next) {
         enc_u32 a = empty, b = empty;
         #pragma unroll
-        for (enc_u32 j = 0; j < 9u; ++j) a = min(a, keys[j]);
+        for (enc_u32 j = 0; j < slots; ++j) a = min(a, keys[j]);
         a = __reduce_min_sync(0xffffffffu, a);
         #pragma unroll
-        for (enc_u32 j = 0; j < 9u; ++j)
+        for (enc_u32 j = 0; j < slots; ++j)
           b = min(b, keys[j] == a ? empty : keys[j]);
         b = __reduce_min_sync(0xffffffffu, b);
         if (!lane) {
@@ -529,18 +564,18 @@ __device__ bool enc_literal_tree(const enc_u32* freq, enc_u8* lengths,
         }
         enc_u32 merged = ((a & ~1023u) + (b & ~1023u)) | next;
         #pragma unroll
-        for (enc_u32 j = 0; j < 9u; ++j)
+        for (enc_u32 j = 0; j < slots; ++j)
           keys[j] = keys[j] == a ? merged : keys[j] == b ? empty : keys[j];
       }
       if (!lane) parent[next - 1u] = 65535u;
       __syncwarp();
-      if (enc_literal_codes(parent, weight, lengths, codes)) return true;
+      if (enc_warp_codes<Alphabet, Limit>(parent, weight, lengths, codes)) return true;
     }
     return false;
   }
 #endif
   // The original builder handles a missing second leaf and pre-Ampere GPUs.
-  if (!lane) success = enc_tree(freq, 286, 15, lengths, codes, parent, heap, weight);
+  if (!lane) success = enc_tree(freq, Alphabet, Limit, lengths, codes, parent, heap, weight);
   return __all_sync(0xffffffffu, success);
 }
 
@@ -563,7 +598,9 @@ __device__ __forceinline__ void encode_chunk(
   const enc_u8* data = input + start;
   enc_u8* slot = scratch + (enc_u64)chunk * slot_bytes;
   bool final = chunk + 1u == chunks;
-  for (enc_u32 i = threadIdx.x; i < 8192u; i += blockDim.x) last[i] = 0;
+  const bool uniform = enc_uniform(data, n);
+  if (!uniform)
+    for (enc_u32 i = threadIdx.x; i < 8192u; i += blockDim.x) last[i] = 0;
   for (enc_u32 i = threadIdx.x; i < 335u; i += blockDim.x) {
     freq[i] = 0; lengths[i] = 0; codes[i] = 0;
   }
@@ -574,7 +611,9 @@ __device__ __forceinline__ void encode_chunk(
     extra_bits = 0; mode = 0; status[chunk] = 0;
   }
   if (threadIdx.x < 32u) {
-    token_count = enc_collect(data, n, last, freq, freq+286, extra_bits, tokens+start);
+    token_count = uniform
+        ? enc_collect_uniform(data[0], n, freq, extra_bits, tokens+start)
+        : enc_collect(data, n, last, freq, freq+286, extra_bits, tokens+start);
     const enc_u32 lane = threadIdx.x;
     __syncwarp();  // Include the end-of-block frequency from lane zero.
 
@@ -595,25 +634,32 @@ __device__ __forceinline__ void encode_chunk(
     // Compare complete extents to preserve alignment and ties. Dynamic
     // coding needs at least 29 header bits and one bit per symbol.
     if (enc_extent(29u + extra_bits + token_count + 1u + distances, final) < extent) {
-      bool trees = enc_literal_tree(freq, lengths, codes, parent, heap, weight);
+      bool trees = enc_warp_tree<286, 15>(freq, lengths, codes, parent, heap, weight);
       __syncwarp();
       enc_u32 cost = 0;
       for (enc_u32 i = lane; i < 286u; i += 32u) cost += freq[i] * lengths[i];
       enc_u32 ll_bits = enc_warp_sum(cost);
       // The actual literal/length cost can rule out the remaining trees.
       bool consider = enc_extent(29u + extra_bits + ll_bits + distances, final) < extent;
-      if (!lane && trees && consider) {
-        trees = enc_tree(freq+286, 30, 15, lengths+286, codes+286, parent, heap, weight);
-        nll = 286; ndist = 30;
-        while (nll > 257u && !lengths[nll-1u]) --nll;
-        while (ndist > 1u && !lengths[286u+ndist-1u]) --ndist;
-        rle_size = enc_rle(nll, ndist, lengths, lengths+286, rle_symbols, rle_extras, freq+316);
-        trees = trees && enc_tree(freq+316, 19, 7, lengths+316, codes+316, parent, heap, weight);
-        ncl = 19;
-        while (ncl > 4u && !lengths[316u+enc_cl_order[ncl-1u]]) --ncl;
+      if (trees && consider) {
+        trees = enc_warp_tree<30, 15>(freq+286, lengths+286, codes+286, parent, heap, weight);
+        __syncwarp();
+        if (!lane) {
+          nll = 286; ndist = 30;
+          while (nll > 257u && !lengths[nll-1u]) --nll;
+          while (ndist > 1u && !lengths[286u+ndist-1u]) --ndist;
+          rle_size = enc_rle(nll, ndist, lengths, lengths+286, rle_symbols, rle_extras, freq+316);
+        }
+        __syncwarp();
+        trees = trees && enc_warp_tree<19, 7>(freq+316, lengths+316, codes+316, parent, heap, weight);
+        __syncwarp();
+        if (!lane) {
+          ncl = 19;
+          while (ncl > 4u && !lengths[316u+enc_cl_order[ncl-1u]]) --ncl;
+        }
       }
       if (!lane && !trees) { mode = 3; status[chunk] = 1; }
-      if (__all_sync(0xffffffffu, trees && consider)) {
+      if (trees && consider) {
         __syncwarp();
         cost = lane < 30u ? freq[286u + lane] * lengths[286u + lane] : 0;
         if (lane < 19u) {

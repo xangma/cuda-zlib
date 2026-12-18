@@ -69,6 +69,22 @@ def test_code_length_sum_ignores_payload_and_rejects_short_tails(helpers):
                 assert not helpers.lengths(*args, end - 1)
 
 
+def test_all_code_lengths_across_word_boundary(helpers):
+    # This complete tree uses each nonzero length. Rotate it through all
+    # 19 positions, then change each field to break completeness.
+    lengths = [1, 2, 3, 4, 5, 6, 7, 7] + [0] * 11
+    for bit in range(8):
+        end = bit + 17 + 3 * len(lengths)
+        for _ in range(len(lengths)):
+            fields = [(0, bit + 13), (15, 4)] + [(n, 3) for n in lengths]
+            window = int.from_bytes(_bits(fields), "little")
+            for i in range(-1, len(lengths)):
+                value = window if i < 0 else window ^ (1 << (bit + 17 + 3 * i))
+                assert helpers.lengths(value & ((1 << 64) - 1), value >> 64,
+                                       bit, end) == (i < 0)
+            lengths = lengths[1:] + lengths[:1]
+
+
 def test_dynamic_validation_matches_tree_builder(helpers):
     validate = helpers.check
     lengths = [0] * 19
