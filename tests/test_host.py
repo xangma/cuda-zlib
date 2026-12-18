@@ -10,7 +10,7 @@ import zlib
 import numpy as np
 import pytest
 
-from cuda_zlib import CodecError, decompress_zlib_host
+from cuda_zlib import CodecError, compress_zlib, compress_zlib_host, decompress_zlib_host
 
 
 @pytest.fixture(scope="module")
@@ -44,6 +44,44 @@ def _input(payload, resident, device):
         import jax
         return jax.device_put(np.frombuffer(payload, dtype=np.uint8), device)
     return payload
+
+
+@pytest.mark.parametrize("resident", [False, True], ids=["bytes", "resident"])
+@pytest.mark.parametrize("size,chunk", [(0, 32768), (513, 256), (1048576, 65535)])
+def test_host_encoding_matches_exact_device_stream(cuda_device, monkeypatch, resident, size, chunk):
+    raw = _raw(size)
+    data = _input(raw, resident, cuda_device)
+    expected = np.asarray(compress_zlib(data, cuda_device, chunk_bytes=chunk))
+    for name in ("compress", "compressobj"):
+        monkeypatch.setattr(zlib, name, lambda *a, **kw: pytest.fail("CPU compression"))
+    result = compress_zlib_host(data, cuda_device, chunk_bytes=chunk)
+    assert isinstance(result, np.ndarray) and result.dtype == np.uint8
+    assert result.flags.c_contiguous and not result.flags.writeable
+    np.testing.assert_array_equal(result, expected)
+    view = memoryview(result)
+    del result
+    gc.collect()
+    assert zlib.decompress(compress_zlib_host(b"another stream", cuda_device)) == b"another stream"
+    assert view.readonly and view == memoryview(expected)
+    assert zlib.decompress(view) == raw
+
+
+def test_host_encoding_rejects_invalid_inputs():
+    with pytest.raises(ValueError, match="chunk_bytes"):
+        compress_zlib_host(b"", chunk_bytes=255)
+    with pytest.raises(TypeError, match="bytes"):
+        compress_zlib_host("text")
+
+
+def test_host_encoding_checks_status_before_download(monkeypatch):
+    from cuda_zlib import _codec
+
+    def failed(*args, **kwargs):
+        return None, np.array([0, 1], dtype=np.uint32)
+
+    monkeypatch.setattr(_codec, "compress_zlib_padded", failed)
+    with pytest.raises(CodecError, match="CUDA compression"):
+        compress_zlib_host(b"test")
 
 
 @pytest.mark.parametrize("payload,expected,error", [

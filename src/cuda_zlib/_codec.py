@@ -368,11 +368,7 @@ def decompress_zlib_batch_host(payloads, expected_sizes, device=0):
     raw = np.frombuffer(packed, np.uint8) if isinstance(packed, bytes) else packed
     output, metadata = _host_batch_decoder(selected, sizes, expected)(raw)
     _check_batch(metadata, "CUDA batch decompression")
-    jax = _jax()
-    sharding = jax.sharding.SingleDeviceSharding(selected, memory_kind="pinned_host")
-    host = np.asarray(jax.device_put(output, sharding).block_until_ready())
-    host.flags.writeable = False
-    return _split_batch(host, expected)
+    return _split_batch(_pinned_array(output, selected), expected)
 
 
 def decompress_zlib_checked(payload, expected_bytes, device=0):
@@ -428,6 +424,16 @@ def decompress_zlib(payload, expected_bytes, device=0):
     return output
 
 
+def compress_zlib_host(data, device=0, *, chunk_bytes=32768) -> np.ndarray:
+    """Encode to an exact-length, read-only, contiguous NumPy uint8 array.
+
+    Checks status and slices the encoded stream on the device before copying
+    it into JAX-owned pinned host memory. A memoryview shares that storage.
+    This synchronous host API cannot be used inside jax.jit.
+    """
+    return _pinned_array(compress_zlib(data, device, chunk_bytes=chunk_bytes))
+
+
 def decompress_zlib_host(payload, expected_bytes, device=0) -> np.ndarray:
     """Decode to a completed, read-only, contiguous NumPy uint8 array.
 
@@ -437,10 +443,14 @@ def decompress_zlib_host(payload, expected_bytes, device=0) -> np.ndarray:
     it without copying; tobytes() allocates and copies into a new bytes object.
     This synchronous host API cannot be used inside jax.jit.
     """
-    output = decompress_zlib(payload, expected_bytes, device)
+    return _pinned_array(decompress_zlib(payload, expected_bytes, device))
+
+
+def _pinned_array(output, device=None):
     jax = _jax()
-    sharding = jax.sharding.SingleDeviceSharding(
-        next(iter(output.devices())), memory_kind="pinned_host")
+    if device is None:
+        device = next(iter(output.devices()))
+    sharding = jax.sharding.SingleDeviceSharding(device, memory_kind="pinned_host")
     host = jax.device_put(output, sharding)
     result = np.asarray(host.block_until_ready())
     # JAX's empty-array conversion may create an owned, writable NumPy array.

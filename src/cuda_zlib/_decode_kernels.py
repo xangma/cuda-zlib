@@ -237,12 +237,10 @@ struct DecodeTables {
     Huffman<19, 7> cl;
 };
 
-__device__ u32 dynamic_tables(BitReader& r, Huffman<288, 9>& ll,
-                              Huffman<32, 6>& dd,
-                              Huffman<19, 7>& cl,
-                              bool make_lookup = true) {
-    u32 nl = r.take(5) + 257;
-    u32 nd = r.take(5) + 1;
+__device__ __forceinline__ u32 dynamic_header(
+    BitReader& r, Huffman<19, 7>& cl, u32& nl, u32& nd, bool make_lookup) {
+    nl = r.take(5) + 257;
+    nd = r.take(5) + 1;
     u32 nc = r.take(4) + 4;
     if (r.error) return r.error;
     if (nl > 286) return 3;
@@ -250,7 +248,33 @@ __device__ u32 dynamic_tables(BitReader& r, Huffman<288, 9>& ll,
     u8 clens[19] = {0};
     for (u32 i = 0; i < nc; ++i) clens[order[i]] = u8(r.take(3));
     if (r.error) return r.error;
-    u32 err = cl.build(clens, 19, 0, 0, 7, make_lookup);
+    return cl.build(clens, 19, 0, 0, 7, make_lookup);
+}
+
+// Lengths form one sequence across the literal/distance boundary. Repeat
+// 16 keeps the previous value, including after a run of zeros.
+__device__ __forceinline__ u32 length_repeat(
+    BitReader& r, int symbol, u32 i, u32 total, u32& value, u32& repeat) {
+    if (symbol == 16) {
+        if (!i) return 5;
+        repeat = r.take(2) + 3;
+    } else if (symbol == 17) {
+        value = 0;
+        repeat = r.take(3) + 3;
+    } else if (symbol == 18) {
+        value = 0;
+        repeat = r.take(7) + 11;
+    } else {
+        return 4;
+    }
+    if (r.error) return r.error;
+    return repeat > total - i ? 5 : 0;
+}
+
+__device__ u32 dynamic_tables(BitReader& r, Huffman<288, 9>& ll,
+                              Huffman<32, 6>& dd, Huffman<19, 7>& cl) {
+    u32 nl, nd;
+    u32 err = dynamic_header(r, cl, nl, nd, true);
     if (err) return err;
     u8 lens[320];
     u32 i = 0;
@@ -261,29 +285,16 @@ __device__ u32 dynamic_tables(BitReader& r, Huffman<288, 9>& ll,
             lens[i++] = u8(symbol);
             continue;
         }
-        u32 repeat, value;
-        if (symbol == 16) {
-            if (!i) return 5;
-            repeat = r.take(2) + 3;
-            value = lens[i - 1];
-        } else if (symbol == 17) {
-            repeat = r.take(3) + 3;
-            value = 0;
-        } else if (symbol == 18) {
-            repeat = r.take(7) + 11;
-            value = 0;
-        } else {
-            return 4;
-        }
-        if (r.error) return r.error;
-        if (repeat > nl + nd - i) return 5;
+        u32 value = i ? lens[i - 1] : 0, repeat;
+        err = length_repeat(r, symbol, i, nl + nd, value, repeat);
+        if (err) return err;
         for (u32 j = 0; j < repeat; ++j) lens[i++] = u8(value);
     }
     if (!lens[256]) return 3;
-    err = ll.build(lens, nl, 0, 1, 15, make_lookup);
+    err = ll.build(lens, nl, 0, 1, 15);
     if (err) return err;
     // A literal-only dynamic block may declare no usable distance codes.
-    return dd.build(lens + nl, nd, 1, 1, 15, make_lookup);
+    return dd.build(lens + nl, nd, 1, 1, 15);
 }
 
 __device__ u32 fixed_tables(Huffman<288, 9>& ll, Huffman<32, 6>& dd) {
@@ -359,10 +370,45 @@ __device__ __forceinline__ bool dynamic_prefix_window(
 __device__ __noinline__ bool dynamic_valid(const u8* data, u32 bytes,
                                          u64 start) {
     BitReader r = {data, u64(bytes) * 8, start + 3, 0};
-    Huffman<288, 9> ll;
-    Huffman<32, 6> dd;
     Huffman<19, 7> cl;
-    return dynamic_tables(r, ll, dd, cl, false) == 0;
+    u32 nl, nd;
+    if (dynamic_header(r, cl, nl, nd, false)) return false;
+
+    // A length L consumes 2^(15-L) slots in a complete tree. Count runs
+    // directly so speculative headers need neither expanded lengths nor
+    // literal/distance symbol tables. Carry any split run into the next tree.
+    constexpr u32 full = 1u << 15;
+    u32 i = 0, value = 0, repeat = 0;
+    for (u32 tree = 0; tree < 2; ++tree) {
+        const u32 end = tree ? nl + nd : nl;
+        u32 slots = 0, used = 0;
+        while (i < end) {
+            if (!repeat) {
+                int symbol = cl.decode(r);
+                if (r.error) return false;
+                if (symbol < 16) {
+                    value = u32(symbol);
+                    repeat = 1;
+                } else if (length_repeat(r, symbol, i, nl + nd, value, repeat)) {
+                    return false;
+                }
+            }
+            u32 n = repeat < end - i ? repeat : end - i;
+            if (value) {
+                slots += n * (full >> value);
+                if (slots > full) return false;
+                used += n;
+            } else if (i <= 256 && i + n > 256) {
+                return false;  // Missing end-of-block symbol.
+            }
+            i += n;
+            repeat -= n;
+        }
+        // Match Huffman::build's single one-bit code and empty distance cases.
+        if (slots != full && !(used == 1 && slots == full / 2) &&
+            !(tree && !used)) return false;
+    }
+    return true;
 }
 
 struct BlockInfo {

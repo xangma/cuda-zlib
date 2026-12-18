@@ -5,14 +5,16 @@
 
 from ._codec import (compress_zlib, decompress_zlib, compile_kernels,
                      compress_zlib_padded, decompress_zlib_checked,
-                     decompress_zlib_host, workspace_pool_stats, trim_workspace_pool)
+                     compress_zlib_host, decompress_zlib_host,
+                     workspace_pool_stats, trim_workspace_pool)
 from ._codec import (compress_zlib_batch_padded, decompress_zlib_batch_checked,
                      compress_zlib_batch, decompress_zlib_batch,
                      compress_zlib_batch_host, decompress_zlib_batch_host)
 from ._errors import BackendUnavailable, CodecError, UnsupportedStream
 
 __all__ = ["compress_zlib", "decompress_zlib", "compile_kernels",
-           "compress_zlib_padded", "decompress_zlib_checked", "decompress_zlib_host",
+           "compress_zlib_padded", "decompress_zlib_checked",
+           "compress_zlib_host", "decompress_zlib_host",
            "workspace_pool_stats", "trim_workspace_pool",
            "compress_zlib_batch_padded", "decompress_zlib_batch_checked",
            "compress_zlib_batch", "decompress_zlib_batch",

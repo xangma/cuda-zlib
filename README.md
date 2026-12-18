@@ -21,25 +21,30 @@ codec status before returning. No CPU codec fallback occurs. Package import
 does not import JAX or initialize CUDA. `cuda_zlib.jax` also provides convenience
 wrappers requiring an explicit JAX device.
 
-For output on the host, use `decompress_zlib_host`:
+Use `compress_zlib_host` and `decompress_zlib_host` for output on the host.
 
 ```python
+import zlib
+
+stream = cuda_zlib.compress_zlib_host(b"hello" * 1000, device=0)
+assert zlib.decompress(memoryview(stream)) == b"hello" * 1000
 host = cuda_zlib.decompress_zlib_host(encoded, 5000, device=0)
 view = memoryview(host)
 assert view.readonly
 assert view == b"hello" * 1000
 ```
 
-It accepts the same inputs and validates the same stream features and limits as
-`decompress_zlib`. It returns a completed, read-only, contiguous NumPy `uint8`
-array. Nonempty outputs use JAX-owned pinned host memory. The array retains its
+Each accepts the same inputs and performs the same checks as its device
+counterpart. Compression transfers only the exact encoded stream, without
+padding. Both return completed, read-only, contiguous NumPy `uint8` arrays.
+Nonempty outputs use JAX-owned pinned host memory. Each array retains its
 storage across subsequent calls. `memoryview(host)` shares that storage without
 another copy; `host.tobytes()` allocates and copies into a Python `bytes` object.
 
 Pass the array or memoryview directly to consumers that accept the buffer
 protocol. For numerical streams, `np.frombuffer(host, dtype=...)` also shares
 storage: use the dtype, byte order and shape recorded with your data. These
-views are read-only; retaining a view keeps the decoded storage alive.
+views are read-only. Retaining a view keeps the underlying storage alive.
 
 To write a decoded file without allocating a Python `bytes` output:
 
@@ -204,7 +209,9 @@ workload, input size and output format.
 The [RTX 4090 Nsight profiles](PROFILING.md) show compression and
 decompression kernel stages, transfers, host validation and output copies.
 These captures include profiler overhead. The table above uses separate
-uninstrumented runs.
+uninstrumented runs. [Follow-up experiments](experiments/RTX4090_OPTIMIZATIONS.md)
+measure pinned compression output, dynamic header validation and warp-based
+Huffman encoding independently against the profiled codec.
 
 Eligible dense serial blocks parse tokens and emit reference roots concurrently
 on XLA's stream, using a shared FIFO with two 32-token slots. A conservative
