@@ -172,17 +172,25 @@ the fused decoder retries on the GPU with the original block limit.
 
 ## Performance
 
-On **64 MiB** inputs, CUDA delivered **16.72–25.78×** the compression
-throughput of single-threaded CPU zlib level 1 and **1.35–6.02×** the CPU
-throughput for decoding identical zlib level-6 streams. We measured both on a
-shared RTX 4090 and AMD Threadripper PRO 3995WX workstation on 2026-12-18 at
-[`0a7dd44`](https://github.com/xangma/cuda-zlib/tree/0a7dd444930f629c39bccc9ea4dd9ec484a5327f).
+The [RTX 4090 benchmarks](BENCHMARKS.md) cover five workloads at
+[`d1ceefd`](https://github.com/xangma/cuda-zlib/tree/d1ceefdd050d68615c34624938d0b94b64a3310a) on 2026-12-18.
+For **64 MiB** outputs with the compressed stream already on the GPU,
+median checked decode time fell from **11.18 to 8.49 ms** for Gaussian
+float32 and from **11.91 to 9.10 ms** for integer counters. The
+[comparison with the previous run](BENCHMARKS.md#change-since-the-previous-rtx-4090-baseline)
+also shows gains on zeros and text. Random bytes changed little.
+
+For **Python bytes in and out**, CUDA delivered **16.71–25.17×** the
+compression throughput of CPU zlib level 1 and **1.31–6.15×**
+the CPU throughput for decoding identical level-6 streams at 64 MiB.
+The CPU reference used single-threaded zlib on the same AMD Threadripper
+PRO 3995WX workstation.
 
 | Input size | Compression vs CPU level 1 | Decompression vs CPU |
 | --- | ---: | ---: |
-| 64 KiB | 0.09–1.56× | 0.03–0.26× |
-| 1 MiB | 1.90–20.77× | 0.17–2.58× |
-| 64 MiB | 16.72–25.78× | 1.35–6.02× |
+| 64 KiB | 0.11–1.50× | 0.04–0.24× |
+| 1 MiB | 2.09–20.55× | 0.22–2.60× |
+| 64 MiB | 16.71–25.17× | 1.31–6.15× |
 
 Ranges cover five synthetic workloads. Each ratio divides median CPU time by
 median CUDA time, so values above 1× favor CUDA. Both paths start and end with
@@ -192,44 +200,34 @@ Compare [encoded sizes](BENCHMARKS.md#64-mib-encoded-size) alongside speed.
 
 ![64 MiB host-byte compression and decompression speedups on RTX 4090](benchmarks/figures/cpu-speedup.png)
 
-At **1 MiB**, CUDA compressed all five inputs faster and decoded zeros and
-Gaussian float32 faster. CPU zlib decoded all five **64 KiB** inputs faster.
-[Short-call timings varied](BENCHMARKS.md#repeatability-at-64-kib) on the shared workstation.
+At **1 MiB**, CUDA was faster for compression on all five workloads.
+For decoding, CUDA led on zeros and float32 and nearly tied CPU zlib
+on counters. CPU zlib decoded all five **64 KiB** inputs faster.
+[Short-call timings](BENCHMARKS.md#repeatability-at-64-kib) varied on
+the shared workstation.
 
 - **[Compression to host bytes](BENCHMARKS.md#pinned-compression-output)** — The table uses
-  the original NumPy download. On 64 MiB of float32 data, calling
-  `compress_zlib_host(...).tobytes()` cut the median from 112.8 to 67.8 ms
-  in a separate paired comparison.
+  the original NumPy download. In a paired comparison on 64 MiB of float32,
+  switching to `compress_zlib_host(...).tobytes()` cut the median from
+  116.3 to 69.6 ms.
 - **[Small files](BENCHMARKS.md#independent-small-files-on-rtx-4090)** — Packing 128 independent
-  64 KiB files gave **2.63–34.49×** CPU compression throughput. Decompression
-  reached **12.22×** CPU throughput for zeros, **2.50×** for text and **1.01×**
+  64 KiB files gave **2.68–33.14×** CPU compression throughput. Decompression
+  reached **12.36×** CPU throughput for zeros, **2.50×** for text and **0.90×**
   for random bytes.
 - **[Host output](BENCHMARKS.md#consumer-output-formats-on-rtx-4090)** — Decoding 64 MiB of
-  float32 data took **22.2 ms** for a pinned NumPy array, **22.3 ms** for a
-  memoryview and **75.0 ms** for Python `bytes` on CUDA.
-- **[Resident decoding](BENCHMARKS.md#resident-checked-decoding-on-rtx-4090)** — The checked
-  JIT measurements keep inputs, outputs and status on the GPU. They exclude
-  transfers and host checks.
+  float32 data took **19.0 ms** for a pinned NumPy array, **19.0 ms** for a
+  memoryview and **71.5 ms** for Python `bytes` on CUDA.
+- **[Resident decoding](BENCHMARKS.md#resident-checked-decoding-on-rtx-4090)** — Checked JIT
+  calls keep inputs, outputs and status on the GPU. They exclude transfers
+  and host checks.
 
-The [RTX 4090 Nsight profiles](PROFILING.md) show compression and
-decompression kernel stages, transfers, host validation and output copies.
-These captures include profiler overhead. The table above uses separate
-uninstrumented runs. [Changes since the previous baseline](BENCHMARKS.md#change-since-the-previous-rtx-4090-baseline)
-cover four optimization rounds. [Round one](experiments/RTX4090_OPTIMIZATIONS.md)
-measures pinned compression output, dynamic header validation and warp-based
-Huffman encoding.
-[Round two](experiments/RTX4090_ROUND2.md) measures parallel code assignment,
-dynamic header filtering and small-stream decoder selection.
-[Round three](experiments/RTX4090_ROUND3.md) measures short-match encoding,
-small-stream decoding and parallel validation of stored blocks.
-[Round four](experiments/RTX4090_ROUND4.md) measures parallel construction
-of the smaller Huffman trees, uniform chunks and dynamic header filtering
-in both library load orders.
-
-The [token replay experiments](experiments/RTX4090_REPLAY.md) follow that
-baseline. On 64 MiB level-6 zlib streams, median checked decode latency fell
-by 24% for counters and float32, 12% for zeros and 11% for text. Random
-bytes were about even.
+The [Nsight profiles](PROFILING.md) show where the time goes in the GPU
+kernels, transfers and host code. The timings above come from separate
+runs without profiling. The [token replay experiments](experiments/RTX4090_REPLAY.md)
+alternate the two builds to isolate the latest decoder changes. Earlier
+experiments cover [warp encoding](experiments/RTX4090_OPTIMIZATIONS.md),
+[header filtering](experiments/RTX4090_ROUND2.md), [small and stored streams](experiments/RTX4090_ROUND3.md)
+and [uniform chunks and smaller trees](experiments/RTX4090_ROUND4.md).
 
 The parallel decoder can save tokens while describing dynamic blocks and
 replay them in groups of 32 after the GPU selects the exact block chain.
@@ -237,8 +235,8 @@ It borrows the second reference buffer until refinement begins. Blocks
 that do not fit retain the original emitters. Eligible dense blocks can
 still overlap parsing and writing using a shared FIFO with two 32-token
 slots. High-expansion streams add
-`4 * (candidate_capacity + block_capacity + 1)` bytes of token-count scratch;
-see [workspace accounting](BENCHMARKS.md#recorded-cuda-results).
+`4 * (candidate_capacity + block_capacity + 1)` bytes of token-count scratch.
+See [workspace accounting](BENCHMARKS.md#recorded-cuda-results).
 
 [BENCHMARKS.md](BENCHMARKS.md) records the measured source, per-workload ratios,
 compressed sizes, startup costs, memory accounting and reproduction commands.

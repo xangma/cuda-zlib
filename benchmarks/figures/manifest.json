@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
   "source": "benchmarks/results/rtx4090-20261218.json",
-  "source_sha256": "90472f3da06b3c32f63554bf9c32c78ae1700bab9f98d72950ccd387f5d07be7",
+  "source_sha256": "8c6f4584f89303ebc9d9b9eb80a5dcfcf3376e2c6f58d9a63da9a112f9648726",
   "publication": {
     "kind": "portable_measurement",
-    "private_evidence_sha256": "9ea5587748c87473037dbc80392bbd596cc75e2fd25e14ed2e0850c68cfa0eba",
+    "private_evidence_sha256": "5d2ddc76f18f75dbf37990f4a2e86c837b33f7180b119933abc7d86d458c4cd0",
     "schema_version": 1
   },
   "script_sha256": "aa7e34864b3396b6ea3fcd77a1dbdee35bec99c7cb3d0bb37e12d22abf22ebb8",
@@ -14,12 +14,12 @@
     "backend": "Agg"
   },
   "measurement_source": {
-    "revision": "0a7dd444930f629c39bccc9ea4dd9ec484a5327f",
+    "revision": "d1ceefdd050d68615c34624938d0b94b64a3310a",
     "harness_sha256": "a542c79b14b3380a81fea08e33db9d3f566599c0349f5c1ca1add8d558022f7e",
     "sha256": {
       "__init__.py": "fea564d9148b94a2cd4287510e0fddee28ad0410406955ad7cd9a1890c04be5b",
       "_codec.py": "4f7f02d923cdbca3b0bbdf869e728de08dacf7df04ddaa6ded6386dcdba6588a",
-      "_decode_kernels.py": "988bac34bffe23ed24b02c217fd4c26f8a9d6ea4a8dffa950891b3a89e8ba73c",
+      "_decode_kernels.py": "c535d1522ffbfdf0b56b06e44a88f9d11ae8281673e992fc26fbcd87e813d207",
       "_encode_kernels.py": "47dbe3723e68a9862794a70dc1fed5a9c205365e8c70cb1bef9c08f89f6531f7",
       "_errors.py": "2d2efd6cc4ad849873a6a1b6c020c6d5e60459c0cb92860165615a53452a3b75",
       "_ffi.py": "287f9fd239048713ca3c3e119ecc1568e2efa04613a83e5fbd8b0abc5f02eaee",
@@ -27,7 +27,7 @@
       "jax.py": "5281a522fb4e103d49acb07ab5a57aa1c433524c380bce4cee0eed59b4bb7e79",
       "native/batch_decode.cuh": "94a0db9ba27351ab7ee898b6c2771ca9b475996f2b5532cfe9c31daf7d32c5b3",
       "native/batch_encode.cuh": "9f162b5e1674d980fdae982cdcca8f6fd4e810df305d8defea69ec6168664289",
-      "native/codec_ffi.cu": "5df9537215b6cfb70f50fe4a757db76737ff385bfc3d17ed38fa20c8c00a575f"
+      "native/codec_ffi.cu": "9423b747222d7dcee215e544836bb31b3b3e7d7ce23028b09f12ebf1df7c9b1e"
     }
   },
   "environment": {
@@ -35,7 +35,7 @@
     "codec_sha256": {
       "__init__.py": "fea564d9148b94a2cd4287510e0fddee28ad0410406955ad7cd9a1890c04be5b",
       "_codec.py": "4f7f02d923cdbca3b0bbdf869e728de08dacf7df04ddaa6ded6386dcdba6588a",
-      "_decode_kernels.py": "988bac34bffe23ed24b02c217fd4c26f8a9d6ea4a8dffa950891b3a89e8ba73c",
+      "_decode_kernels.py": "c535d1522ffbfdf0b56b06e44a88f9d11ae8281673e992fc26fbcd87e813d207",
       "_encode_kernels.py": "47dbe3723e68a9862794a70dc1fed5a9c205365e8c70cb1bef9c08f89f6531f7",
       "_errors.py": "2d2efd6cc4ad849873a6a1b6c020c6d5e60459c0cb92860165615a53452a3b75",
       "_ffi.py": "287f9fd239048713ca3c3e119ecc1568e2efa04613a83e5fbd8b0abc5f02eaee",
@@ -43,24 +43,24 @@
       "jax.py": "5281a522fb4e103d49acb07ab5a57aa1c433524c380bce4cee0eed59b4bb7e79",
       "native/batch_decode.cuh": "94a0db9ba27351ab7ee898b6c2771ca9b475996f2b5532cfe9c31daf7d32c5b3",
       "native/batch_encode.cuh": "9f162b5e1674d980fdae982cdcca8f6fd4e810df305d8defea69ec6168664289",
-      "native/codec_ffi.cu": "5df9537215b6cfb70f50fe4a757db76737ff385bfc3d17ed38fa20c8c00a575f"
+      "native/codec_ffi.cu": "9423b747222d7dcee215e544836bb31b3b3e7d7ce23028b09f12ebf1df7c9b1e"
     },
     "cpu": "AMD Ryzen Threadripper PRO 3995WX 64-Cores",
     "cuda_platform": "cuda 12090",
     "cuda_zlib": "0.1.0a1",
     "gpu": "NVIDIA GeForce RTX 4090",
     "gpu_snapshot_after": [
-      "NVIDIA GeForce RTX 4090, 610.57.04, 23656, 24564, 20, 56"
+      "NVIDIA GeForce RTX 4090, 610.57.04, 23504, 24564, 7, 58"
     ],
     "gpu_snapshot_before": [
-      "NVIDIA GeForce RTX 4090, 610.57.04, 22558, 24564, 1, 50"
+      "NVIDIA GeForce RTX 4090, 610.57.04, 22536, 24564, 0, 49"
     ],
     "jax": "0.11.2",
     "jaxlib": "0.11.2",
     "machine": "x86_64",
     "native_build": {
-      "build_sha256": "e0a45973c5689a325f50b013549531de7d36797e9e06f8ab05711ac2cb61b12a",
-      "cache_key": "88072dabeb31f0128c843240ac43f0a19d7aa16bae343d65db9a3a2ce15224ce",
+      "build_sha256": "5db19296a783f81ad7e2325477c79ba9b0d84fb500975bd24f095d7e609c003d",
+      "cache_key": "ebea9bba86554d5bc95fc4d7fa7758f3053aa3f518d17b6f81a8736f2407d991",
       "ffi_targets": [
         "cuda_zlib_compress_sm_89",
         "cuda_zlib_decompress_sm_89",
@@ -92,13 +92,13 @@
         "sources": {
           "batch_decode.cuh": "94a0db9ba27351ab7ee898b6c2771ca9b475996f2b5532cfe9c31daf7d32c5b3",
           "batch_encode.cuh": "9f162b5e1674d980fdae982cdcca8f6fd4e810df305d8defea69ec6168664289",
-          "codec_ffi.cu": "5df9537215b6cfb70f50fe4a757db76737ff385bfc3d17ed38fa20c8c00a575f",
-          "decoder.cuh": "b66c29c4f23cdb34faf12ec1c4e8cdbfc258a1d02cf2a0ba966c615867095acf",
+          "codec_ffi.cu": "9423b747222d7dcee215e544836bb31b3b3e7d7ce23028b09f12ebf1df7c9b1e",
+          "decoder.cuh": "f6f4327ee0931f8c81d674609f05f294fdb197985d585f8efb810a9c6dc690a9",
           "encoder.cuh": "9a69872dfd46bd0b8abc66508a8aa5010c84f3cfc7d1be00f5ae16b435238af7",
           "postprocess.cuh": "ca5125639b5691ce3edcc37c4f0c00f88d8470c5073235e5802c375203e7ae81"
         }
       },
-      "library_sha256": "8bcbad05585decdf89f0582f8d24791f5ef573722da3d17a99d6cea23a33a5e7"
+      "library_sha256": "94b2d5f1e672242d7ec5218285f4d540db126b6cf8913cb65c4ef870a24b8d42"
     },
     "native_builds": [
       {
@@ -126,8 +126,8 @@
         "sources": {
           "batch_decode.cuh": "94a0db9ba27351ab7ee898b6c2771ca9b475996f2b5532cfe9c31daf7d32c5b3",
           "batch_encode.cuh": "9f162b5e1674d980fdae982cdcca8f6fd4e810df305d8defea69ec6168664289",
-          "codec_ffi.cu": "5df9537215b6cfb70f50fe4a757db76737ff385bfc3d17ed38fa20c8c00a575f",
-          "decoder.cuh": "b66c29c4f23cdb34faf12ec1c4e8cdbfc258a1d02cf2a0ba966c615867095acf",
+          "codec_ffi.cu": "9423b747222d7dcee215e544836bb31b3b3e7d7ce23028b09f12ebf1df7c9b1e",
+          "decoder.cuh": "f6f4327ee0931f8c81d674609f05f294fdb197985d585f8efb810a9c6dc690a9",
           "encoder.cuh": "9a69872dfd46bd0b8abc66508a8aa5010c84f3cfc7d1be00f5ae16b435238af7",
           "postprocess.cuh": "ca5125639b5691ce3edcc37c4f0c00f88d8470c5073235e5802c375203e7ae81"
         }
@@ -169,7 +169,7 @@
       "random"
     ]
   },
-  "source_created_utc": "2026-12-18T12:23:34.407974+00:00",
+  "source_created_utc": "2026-12-18T13:59:38.097788+00:00",
   "validated_cases": 15,
   "validated_timing_keys": [
     "cpu_compress_level1",
@@ -207,9 +207,9 @@
   "figures": {
     "compression-throughput": {
       "exports_sha256": {
-        "compression-throughput.png": "c797c5895cde743fdf6bff04a8646b1da2aafb968541416de0b7f4457d0c1e3d",
-        "compression-throughput.svg": "c3151a93b1acdb5fe87ca37a6da378dd4ec3dada59b2150c9e10e8c1325c0d62",
-        "compression-throughput.pdf": "7ed6c1e8a7525a10df3479f207558302c9b8a173bc6c7da845b4322e4f1acd16"
+        "compression-throughput.png": "a54b47f1e4df51595797de50630b3b04a0ecca86aa9f6a0337bd9df4b81ffbe6",
+        "compression-throughput.svg": "ef6121564277de87e1d4af1c3a2c24fd256eb522cfd16c2f32474be3725f5ff4",
+        "compression-throughput.pdf": "9ee11e42014ee802dca2c98da0ffcfa9bdc36d87502a77728ddf8b6fee9199bc"
       },
       "workloads": [
         "zeros",
@@ -281,9 +281,9 @@
     },
     "decompression-throughput": {
       "exports_sha256": {
-        "decompression-throughput.png": "3209312e65219b619299542554973d1d1bb91028972851106e267ec2edbf4129",
-        "decompression-throughput.svg": "0994a9fae4d67de47ddc2e032c4c6704f77adca457f90c17afcc7602e73fc1fb",
-        "decompression-throughput.pdf": "815c6fa0b2eae02eb662e512573a6d40444cb6b9c6ac8592a9c373b83a0eb25f"
+        "decompression-throughput.png": "68d5e89d75c3c6237b9da2015cf451f1291fdb46329aa83eab73acfcb9261ac2",
+        "decompression-throughput.svg": "1d26c3821bc63b2a447cb5167f18f56c789efcdd2447240bae4017473c2da8de",
+        "decompression-throughput.pdf": "e7b1d0993b0864abd9e522a590b444922eb301f4e68a04bae1d4f5ffdc339b9d"
       },
       "workloads": [
         "zeros",
@@ -321,9 +321,9 @@
     },
     "decode-stream-layout": {
       "exports_sha256": {
-        "decode-stream-layout.png": "fdc1f6273db5ba7b5797348dab599e88873255678d4aeb9e60538c5928eba3c4",
-        "decode-stream-layout.svg": "227d370f07c57a6a00182940bbccd37fd21c3b8b6ad472b9e5253532d2fc19eb",
-        "decode-stream-layout.pdf": "df931fc8c1969024a2ac99ead3faadcfa0a469204a8c66d6988fd9aa9e10ef42"
+        "decode-stream-layout.png": "747d89fc3548cf526bcd66208e127debba48d7d716a0d881700286648582e0b4",
+        "decode-stream-layout.svg": "fc45f56a5ec8ec1167d631fc4130024289dfd262233c64f30c8eb06435b63121",
+        "decode-stream-layout.pdf": "a51314e92c7dfbbad7bc44cbbf3bc1f4d48ba0be596e0ee05572e15b1add42bc"
       },
       "workloads": [
         "zeros",
@@ -359,9 +359,9 @@
     },
     "cpu-speedup": {
       "exports_sha256": {
-        "cpu-speedup.png": "8bfbf965ea1533d433e2b55f4a7fc6a0a265eb4928eb2a8f59b46d0917d7d5ca",
-        "cpu-speedup.svg": "8f395840f599de7c429dbb287db69c7459f70e15f4b4c631102f43a6cffcf96c",
-        "cpu-speedup.pdf": "5a43f1461befc322e2285ffcd6d58e5dc8ba3ed9f0780e12d0adfbd5aecff65b"
+        "cpu-speedup.png": "1fa3715dcba200948e52ae2547a761694c0a33676cd2cd51c4738d3950e578a7",
+        "cpu-speedup.svg": "f204bc7ebd7328e5654334d768affe966fd2481fe156d7e5d91ec0eda6931fda",
+        "cpu-speedup.pdf": "8f2044eb57d92864cc5c9cd1fc2036653ac30c2edca10986eecc5e73f47db6db"
       },
       "workloads": [
         "zeros",

@@ -1,17 +1,17 @@
 {
   "exports": {
-    "compress-warmed-loop.pdf": "ee6f1362bc2663eef4442fd74a917686f4548eb22b6336f38fab977f0bf7c6dd",
-    "compress-warmed-loop.png": "dcbda4b0426a51b4af9ec29f232beb0061cdb13a457343b80e1969304840999d",
-    "compress-warmed-loop.svg": "2a38affb53ed6035db8605a112a3726614f5e0a1a30244141b425aeafee3f296",
-    "compress-whole-process.pdf": "e44322d4093a58dc0511ec9f8190a29717ce6b40b06652982f39faefd061436e",
-    "compress-whole-process.png": "bd2dd59ea92d91b4e0f152535c1dacf783393631356a2607ed356460e34a3773",
-    "compress-whole-process.svg": "6d1be02a218710c8c8842e55c6fb071db5106ab9a4b775b8a1bdf25824d9ebb5",
-    "decompress-warmed-loop.pdf": "8e5d24e139279b75b440d217bd798fd9841d6cf1112ffd2c80dd92ca5f677b37",
-    "decompress-warmed-loop.png": "ba24f1037770c70ef4d077322f984bfe7018377dab5b81bffb49d06dca3a3206",
-    "decompress-warmed-loop.svg": "06d6f36b703edf605305bfa569a7715edaf660ae94813638919cf689c1158dce",
-    "decompress-whole-process.pdf": "82971351cff40ae15dc7877135c11836c13698da9c1b728517e979ed7400dec3",
-    "decompress-whole-process.png": "728d82eb433a6a3c1ed5b28aa161250187aa51837dc22528536b9e2accb5d802",
-    "decompress-whole-process.svg": "d2012cf83344926480c229e155fa1852fc6fbaebde418efef65f4acc0b78f488"
+    "compress-warmed-loop.pdf": "2c5ad800888171876f9e078246b98d96b7365242649d6a674c3c5c984df45b39",
+    "compress-warmed-loop.png": "47d65d5aa5bdbe6f494e727f2549609eba6e2abbad0aaeb19816f2d520845fa2",
+    "compress-warmed-loop.svg": "b1726a6a8a9952c58936893c3d6f87a025cf4aa03a35c9c42d88209bfc5eb293",
+    "compress-whole-process.pdf": "03d6a4b394b3890124b5746578cd4778cd6179c0138812661ceb0e784c729500",
+    "compress-whole-process.png": "1e2222ebc68b1d0e91928e92e34a9d439efee197a3ea0f42c8a04e684a6aa1de",
+    "compress-whole-process.svg": "0457b1da49401b5822948d7dd495528caf2da756ec2b113a2a5226ede0b49363",
+    "decompress-warmed-loop.pdf": "1e48c70a93e521c35bd30f17fe8b425a4f1600fb77dd4bd3fbd7d25b4377be69",
+    "decompress-warmed-loop.png": "e10ff5a3ff88d3e74f0ab0dd7c5d8ad721abfc5483292bf6a99e5a32993a0bc1",
+    "decompress-warmed-loop.svg": "1f60bb42b77feb29593ba5614cd3537a7c95155cf4c4cd928228948aed224065",
+    "decompress-whole-process.pdf": "6feff9ed63d999f2ce4b1c47a55690b45785f74194ac0c015309807e270017e6",
+    "decompress-whole-process.png": "736ee9a95afe953d2215e529e708955a9a09e9b494f39d601d81f1afba1e8801",
+    "decompress-whole-process.svg": "9e06cc9fee33e2b31e73ee717df9ebcf31c795bd18c450d608dd2b35c18615d4"
   },
   "figures": {
     "compress-warmed-loop": {
@@ -22,15 +22,15 @@
         "other": 0
       },
       "display_bounds_ns": {
-        "end_ns": 15764686870,
-        "start_ns": 3800427986
+        "end_ns": 15865910404,
+        "start_ns": 3816795889
       },
       "exports": {
-        "compress-warmed-loop.pdf": "ee6f1362bc2663eef4442fd74a917686f4548eb22b6336f38fab977f0bf7c6dd",
-        "compress-warmed-loop.png": "dcbda4b0426a51b4af9ec29f232beb0061cdb13a457343b80e1969304840999d",
-        "compress-warmed-loop.svg": "2a38affb53ed6035db8605a112a3726614f5e0a1a30244141b425aeafee3f296"
+        "compress-warmed-loop.pdf": "2c5ad800888171876f9e078246b98d96b7365242649d6a674c3c5c984df45b39",
+        "compress-warmed-loop.png": "47d65d5aa5bdbe6f494e727f2549609eba6e2abbad0aaeb19816f2d520845fa2",
+        "compress-warmed-loop.svg": "b1726a6a8a9952c58936893c3d6f87a025cf4aa03a35c9c42d88209bfc5eb293"
       },
-      "kernel_union_ns": 117644063,
+      "kernel_union_ns": 117715891,
       "operation": "compress",
       "view": "measured_loop"
     },
@@ -42,15 +42,15 @@
         "other": 0
       },
       "display_bounds_ns": {
-        "end_ns": 16273610166,
-        "start_ns": 1087016
+        "end_ns": 16383401728,
+        "start_ns": 1175765
       },
       "exports": {
-        "compress-whole-process.pdf": "e44322d4093a58dc0511ec9f8190a29717ce6b40b06652982f39faefd061436e",
-        "compress-whole-process.png": "bd2dd59ea92d91b4e0f152535c1dacf783393631356a2607ed356460e34a3773",
-        "compress-whole-process.svg": "6d1be02a218710c8c8842e55c6fb071db5106ab9a4b775b8a1bdf25824d9ebb5"
+        "compress-whole-process.pdf": "03d6a4b394b3890124b5746578cd4778cd6179c0138812661ceb0e784c729500",
+        "compress-whole-process.png": "1e2222ebc68b1d0e91928e92e34a9d439efee197a3ea0f42c8a04e684a6aa1de",
+        "compress-whole-process.svg": "0457b1da49401b5822948d7dd495528caf2da756ec2b113a2a5226ede0b49363"
       },
-      "kernel_union_ns": 129408873,
+      "kernel_union_ns": 129481757,
       "operation": "compress",
       "view": "whole_process"
     },
@@ -62,15 +62,15 @@
         "other": 0
       },
       "display_bounds_ns": {
-        "end_ns": 9710962850,
-        "start_ns": 6750786017
+        "end_ns": 9614489166,
+        "start_ns": 6716669317
       },
       "exports": {
-        "decompress-warmed-loop.pdf": "8e5d24e139279b75b440d217bd798fd9841d6cf1112ffd2c80dd92ca5f677b37",
-        "decompress-warmed-loop.png": "ba24f1037770c70ef4d077322f984bfe7018377dab5b81bffb49d06dca3a3206",
-        "decompress-warmed-loop.svg": "06d6f36b703edf605305bfa569a7715edaf660ae94813638919cf689c1158dce"
+        "decompress-warmed-loop.pdf": "1e48c70a93e521c35bd30f17fe8b425a4f1600fb77dd4bd3fbd7d25b4377be69",
+        "decompress-warmed-loop.png": "e10ff5a3ff88d3e74f0ab0dd7c5d8ad721abfc5483292bf6a99e5a32993a0bc1",
+        "decompress-warmed-loop.svg": "1f60bb42b77feb29593ba5614cd3537a7c95155cf4c4cd928228948aed224065"
       },
-      "kernel_union_ns": 226793621,
+      "kernel_union_ns": 181609518,
       "operation": "decompress",
       "view": "measured_loop"
     },
@@ -82,15 +82,15 @@
         "other": 0
       },
       "display_bounds_ns": {
-        "end_ns": 10207405030,
-        "start_ns": 1172107
+        "end_ns": 10117857438,
+        "start_ns": 1155817
       },
       "exports": {
-        "decompress-whole-process.pdf": "82971351cff40ae15dc7877135c11836c13698da9c1b728517e979ed7400dec3",
-        "decompress-whole-process.png": "728d82eb433a6a3c1ed5b28aa161250187aa51837dc22528536b9e2accb5d802",
-        "decompress-whole-process.svg": "d2012cf83344926480c229e155fa1852fc6fbaebde418efef65f4acc0b78f488"
+        "decompress-whole-process.pdf": "6feff9ed63d999f2ce4b1c47a55690b45785f74194ac0c015309807e270017e6",
+        "decompress-whole-process.png": "736ee9a95afe953d2215e529e708955a9a09e9b494f39d601d81f1afba1e8801",
+        "decompress-whole-process.svg": "9e06cc9fee33e2b31e73ee717df9ebcf31c795bd18c450d608dd2b35c18615d4"
       },
-      "kernel_union_ns": 249529328,
+      "kernel_union_ns": 198640772,
       "operation": "decompress",
       "view": "whole_process"
     }
@@ -108,11 +108,11 @@
   "measurement_sources": {
     "compress": {
       "harness_sha256": "64aef6db9083c6f55e3c35f0b1c2747fb5428c66fffe38f91b076c300fa67631",
-      "revision": "0a7dd444930f629c39bccc9ea4dd9ec484a5327f",
+      "revision": "d1ceefdd050d68615c34624938d0b94b64a3310a",
       "sha256": {
         "__init__.py": "fea564d9148b94a2cd4287510e0fddee28ad0410406955ad7cd9a1890c04be5b",
         "_codec.py": "4f7f02d923cdbca3b0bbdf869e728de08dacf7df04ddaa6ded6386dcdba6588a",
-        "_decode_kernels.py": "988bac34bffe23ed24b02c217fd4c26f8a9d6ea4a8dffa950891b3a89e8ba73c",
+        "_decode_kernels.py": "c535d1522ffbfdf0b56b06e44a88f9d11ae8281673e992fc26fbcd87e813d207",
         "_encode_kernels.py": "47dbe3723e68a9862794a70dc1fed5a9c205365e8c70cb1bef9c08f89f6531f7",
         "_errors.py": "2d2efd6cc4ad849873a6a1b6c020c6d5e60459c0cb92860165615a53452a3b75",
         "_ffi.py": "287f9fd239048713ca3c3e119ecc1568e2efa04613a83e5fbd8b0abc5f02eaee",
@@ -120,16 +120,16 @@
         "jax.py": "5281a522fb4e103d49acb07ab5a57aa1c433524c380bce4cee0eed59b4bb7e79",
         "native/batch_decode.cuh": "94a0db9ba27351ab7ee898b6c2771ca9b475996f2b5532cfe9c31daf7d32c5b3",
         "native/batch_encode.cuh": "9f162b5e1674d980fdae982cdcca8f6fd4e810df305d8defea69ec6168664289",
-        "native/codec_ffi.cu": "5df9537215b6cfb70f50fe4a757db76737ff385bfc3d17ed38fa20c8c00a575f"
+        "native/codec_ffi.cu": "9423b747222d7dcee215e544836bb31b3b3e7d7ce23028b09f12ebf1df7c9b1e"
       }
     },
     "decompress": {
       "harness_sha256": "64aef6db9083c6f55e3c35f0b1c2747fb5428c66fffe38f91b076c300fa67631",
-      "revision": "0a7dd444930f629c39bccc9ea4dd9ec484a5327f",
+      "revision": "d1ceefdd050d68615c34624938d0b94b64a3310a",
       "sha256": {
         "__init__.py": "fea564d9148b94a2cd4287510e0fddee28ad0410406955ad7cd9a1890c04be5b",
         "_codec.py": "4f7f02d923cdbca3b0bbdf869e728de08dacf7df04ddaa6ded6386dcdba6588a",
-        "_decode_kernels.py": "988bac34bffe23ed24b02c217fd4c26f8a9d6ea4a8dffa950891b3a89e8ba73c",
+        "_decode_kernels.py": "c535d1522ffbfdf0b56b06e44a88f9d11ae8281673e992fc26fbcd87e813d207",
         "_encode_kernels.py": "47dbe3723e68a9862794a70dc1fed5a9c205365e8c70cb1bef9c08f89f6531f7",
         "_errors.py": "2d2efd6cc4ad849873a6a1b6c020c6d5e60459c0cb92860165615a53452a3b75",
         "_ffi.py": "287f9fd239048713ca3c3e119ecc1568e2efa04613a83e5fbd8b0abc5f02eaee",
@@ -137,7 +137,7 @@
         "jax.py": "5281a522fb4e103d49acb07ab5a57aa1c433524c380bce4cee0eed59b4bb7e79",
         "native/batch_decode.cuh": "94a0db9ba27351ab7ee898b6c2771ca9b475996f2b5532cfe9c31daf7d32c5b3",
         "native/batch_encode.cuh": "9f162b5e1674d980fdae982cdcca8f6fd4e810df305d8defea69ec6168664289",
-        "native/codec_ffi.cu": "5df9537215b6cfb70f50fe4a757db76737ff385bfc3d17ed38fa20c8c00a575f"
+        "native/codec_ffi.cu": "9423b747222d7dcee215e544836bb31b3b3e7d7ce23028b09f12ebf1df7c9b1e"
       }
     }
   },
@@ -251,12 +251,12 @@
   "publication": {
     "compress": {
       "kind": "portable_measurement",
-      "private_evidence_sha256": "d4bc047453f0d4842b156e0fe58ced25fe87fa24afd64a327f62567c880d50f8",
+      "private_evidence_sha256": "8cbb464b199525f1a6e6534c5cd43b1f26916aa28d4ab9fcff1e942fd1f60eec",
       "schema_version": 1
     },
     "decompress": {
       "kind": "portable_measurement",
-      "private_evidence_sha256": "6030042731c683a7c48077f2292c764a24398ba569d3b5af160a8fab6cb9c044",
+      "private_evidence_sha256": "d1bce8847f85ed41cbfa55e39d98ba545a0682c63538a538ce3a1d0b1cd133b0",
       "schema_version": 1
     }
   },
@@ -278,8 +278,8 @@
       },
       "extractor_sha256": "62aa8c46cd72c1c967686a64cf29486e96de60a016c7af9c3e4abc6633ad88f9",
       "native_build": {
-        "build_sha256": "e0a45973c5689a325f50b013549531de7d36797e9e06f8ab05711ac2cb61b12a",
-        "cache_key": "88072dabeb31f0128c843240ac43f0a19d7aa16bae343d65db9a3a2ce15224ce",
+        "build_sha256": "5db19296a783f81ad7e2325477c79ba9b0d84fb500975bd24f095d7e609c003d",
+        "cache_key": "ebea9bba86554d5bc95fc4d7fa7758f3053aa3f518d17b6f81a8736f2407d991",
         "ffi_targets": [
           "cuda_zlib_compress_sm_89",
           "cuda_zlib_decompress_sm_89",
@@ -311,13 +311,13 @@
           "sources": {
             "batch_decode.cuh": "94a0db9ba27351ab7ee898b6c2771ca9b475996f2b5532cfe9c31daf7d32c5b3",
             "batch_encode.cuh": "9f162b5e1674d980fdae982cdcca8f6fd4e810df305d8defea69ec6168664289",
-            "codec_ffi.cu": "5df9537215b6cfb70f50fe4a757db76737ff385bfc3d17ed38fa20c8c00a575f",
-            "decoder.cuh": "b66c29c4f23cdb34faf12ec1c4e8cdbfc258a1d02cf2a0ba966c615867095acf",
+            "codec_ffi.cu": "9423b747222d7dcee215e544836bb31b3b3e7d7ce23028b09f12ebf1df7c9b1e",
+            "decoder.cuh": "f6f4327ee0931f8c81d674609f05f294fdb197985d585f8efb810a9c6dc690a9",
             "encoder.cuh": "9a69872dfd46bd0b8abc66508a8aa5010c84f3cfc7d1be00f5ae16b435238af7",
             "postprocess.cuh": "ca5125639b5691ce3edcc37c4f0c00f88d8470c5073235e5802c375203e7ae81"
           }
         },
-        "library_sha256": "8bcbad05585decdf89f0582f8d24791f5ef573722da3d17a99d6cea23a33a5e7"
+        "library_sha256": "94b2d5f1e672242d7ec5218285f4d540db126b6cf8913cb65c4ef870a24b8d42"
       }
     },
     "decompress": {
@@ -332,8 +332,8 @@
       },
       "extractor_sha256": "62aa8c46cd72c1c967686a64cf29486e96de60a016c7af9c3e4abc6633ad88f9",
       "native_build": {
-        "build_sha256": "e0a45973c5689a325f50b013549531de7d36797e9e06f8ab05711ac2cb61b12a",
-        "cache_key": "88072dabeb31f0128c843240ac43f0a19d7aa16bae343d65db9a3a2ce15224ce",
+        "build_sha256": "5db19296a783f81ad7e2325477c79ba9b0d84fb500975bd24f095d7e609c003d",
+        "cache_key": "ebea9bba86554d5bc95fc4d7fa7758f3053aa3f518d17b6f81a8736f2407d991",
         "ffi_targets": [
           "cuda_zlib_compress_sm_89",
           "cuda_zlib_decompress_sm_89",
@@ -365,37 +365,37 @@
           "sources": {
             "batch_decode.cuh": "94a0db9ba27351ab7ee898b6c2771ca9b475996f2b5532cfe9c31daf7d32c5b3",
             "batch_encode.cuh": "9f162b5e1674d980fdae982cdcca8f6fd4e810df305d8defea69ec6168664289",
-            "codec_ffi.cu": "5df9537215b6cfb70f50fe4a757db76737ff385bfc3d17ed38fa20c8c00a575f",
-            "decoder.cuh": "b66c29c4f23cdb34faf12ec1c4e8cdbfc258a1d02cf2a0ba966c615867095acf",
+            "codec_ffi.cu": "9423b747222d7dcee215e544836bb31b3b3e7d7ce23028b09f12ebf1df7c9b1e",
+            "decoder.cuh": "f6f4327ee0931f8c81d674609f05f294fdb197985d585f8efb810a9c6dc690a9",
             "encoder.cuh": "9a69872dfd46bd0b8abc66508a8aa5010c84f3cfc7d1be00f5ae16b435238af7",
             "postprocess.cuh": "ca5125639b5691ce3edcc37c4f0c00f88d8470c5073235e5802c375203e7ae81"
           }
         },
-        "library_sha256": "8bcbad05585decdf89f0582f8d24791f5ef573722da3d17a99d6cea23a33a5e7"
+        "library_sha256": "94b2d5f1e672242d7ec5218285f4d540db126b6cf8913cb65c4ef870a24b8d42"
       }
     }
   },
   "resource_sample_intervals": {
     "compress": {
-      "maximum_ms": 70.829836,
-      "median_ms": 46.6319515,
-      "minimum_ms": 45.638613
+      "maximum_ms": 45.136454,
+      "median_ms": 42.676531999999995,
+      "minimum_ms": 41.872322
     },
     "decompress": {
-      "maximum_ms": 65.28277,
-      "median_ms": 45.4259335,
-      "minimum_ms": 44.564422
+      "maximum_ms": 48.880663,
+      "median_ms": 42.8553895,
+      "minimum_ms": 42.265348
     }
   },
   "schema": 1,
   "source_reports": {
     "compress": {
       "path": "benchmarks/results/workflow/rtx4090-compress-float32.json",
-      "sha256": "d888d6771f1f70be03ec1a87ad99dbc3736f49f77536d1540ddcc524314ad211"
+      "sha256": "a80d81918f674a9be5b06b106056eb311c5bdd76339dec94d633cdebce7a2d29"
     },
     "decompress": {
       "path": "benchmarks/results/workflow/rtx4090-decompress-float32.json",
-      "sha256": "5f67137d0b593fc6d5a133409aa195b8b15ca09e66ca5a29eee58d26f0ec6e00"
+      "sha256": "de428608632bddfc7451ff9924cc2c158baf7d377ed96430a6a444a3616d2518"
     }
   },
   "stage_styles": {
@@ -496,26 +496,26 @@
   },
   "time_origins": {
     "compress": {
-      "half_bracket_ns": 47069.0,
-      "label": "cuda_zlib:workflow-origin:13593656702a4fbf85e2e56ecf495317",
+      "half_bracket_ns": 46072.0,
+      "label": "cuda_zlib:workflow-origin:55c3303c4d664d0091d7ad8b8f539281",
       "method": "NVTX instant to bracketed monotonic midpoint",
-      "monotonic_after_ns": 4641789405824651,
-      "monotonic_before_ns": 4641789405730513,
-      "monotonic_ns": 4641789405777582,
-      "nsight_ns": 414131095,
+      "monotonic_after_ns": 4647566764732419,
+      "monotonic_before_ns": 4647566764640275,
+      "monotonic_ns": 4647566764686347,
+      "nsight_ns": 407285840,
       "rounding": "integer midpoint rounded down; uncertainty rounded up",
-      "uncertainty_ns": 47069
+      "uncertainty_ns": 46072
     },
     "decompress": {
-      "half_bracket_ns": 46257.0,
-      "label": "cuda_zlib:workflow-origin:a80f2a08444e4757920a5d95bbc11f87",
+      "half_bracket_ns": 47615.0,
+      "label": "cuda_zlib:workflow-origin:a0df61d4644d47ed906049a9698bdac3",
       "method": "NVTX instant to bracketed monotonic midpoint",
-      "monotonic_after_ns": 4641895093720472,
-      "monotonic_before_ns": 4641895093627958,
-      "monotonic_ns": 4641895093674215,
-      "nsight_ns": 413951766,
+      "monotonic_after_ns": 4647672271264755,
+      "monotonic_before_ns": 4647672271169525,
+      "monotonic_ns": 4647672271217140,
+      "nsight_ns": 408669283,
       "rounding": "integer midpoint rounded down; uncertainty rounded up",
-      "uncertainty_ns": 46257
+      "uncertainty_ns": 47615
     }
   },
   "units": {
@@ -531,7 +531,7 @@
         "diagnostic_source": 3,
         "global_pid": 1,
         "pid": 2,
-        "recorded_timestamp": 151245531,
+        "recorded_timestamp": 142981276,
         "scope": "worker",
         "severity": "Warning",
         "source": "sqlite",
@@ -542,7 +542,7 @@
         "diagnostic_source": 3,
         "global_pid": 3,
         "pid": 4,
-        "recorded_timestamp": 151256712,
+        "recorded_timestamp": 142990022,
         "scope": "worker",
         "severity": "Warning",
         "source": "sqlite",
@@ -553,7 +553,7 @@
         "diagnostic_source": 3,
         "global_pid": 3,
         "pid": 4,
-        "recorded_timestamp": 151257313,
+        "recorded_timestamp": 142990614,
         "scope": "worker",
         "severity": "Warning",
         "source": "sqlite",
@@ -562,9 +562,9 @@
       },
       {
         "diagnostic_source": 3,
-        "global_pid": 7,
-        "pid": 8,
-        "recorded_timestamp": 151258065,
+        "global_pid": 8,
+        "pid": 9,
+        "recorded_timestamp": 142991405,
         "scope": "collector",
         "severity": "Warning",
         "source": "sqlite",
@@ -575,7 +575,7 @@
         "diagnostic_source": 3,
         "global_pid": 3,
         "pid": 4,
-        "recorded_timestamp": 151261531,
+        "recorded_timestamp": 142995022,
         "scope": "worker",
         "severity": "Warning",
         "source": "sqlite",
@@ -586,7 +586,7 @@
         "diagnostic_source": 3,
         "global_pid": 3,
         "pid": 4,
-        "recorded_timestamp": 151262232,
+        "recorded_timestamp": 142995633,
         "scope": "worker",
         "severity": "Warning",
         "source": "sqlite",
@@ -595,9 +595,9 @@
       },
       {
         "diagnostic_source": 3,
-        "global_pid": 7,
-        "pid": 8,
-        "recorded_timestamp": 151262784,
+        "global_pid": 8,
+        "pid": 9,
+        "recorded_timestamp": 142996234,
         "scope": "collector",
         "severity": "Warning",
         "source": "sqlite",
@@ -606,9 +606,9 @@
       },
       {
         "diagnostic_source": 3,
-        "global_pid": 7,
-        "pid": 8,
-        "recorded_timestamp": 151263254,
+        "global_pid": 8,
+        "pid": 9,
+        "recorded_timestamp": 142996745,
         "scope": "collector",
         "severity": "Warning",
         "source": "sqlite",
@@ -619,9 +619,9 @@
     "decompress": [
       {
         "diagnostic_source": 3,
-        "global_pid": 6,
+        "global_pid": 7,
         "pid": null,
-        "recorded_timestamp": 151130057,
+        "recorded_timestamp": 141551597,
         "scope": "other",
         "severity": "Warning",
         "source": "sqlite",
@@ -630,9 +630,9 @@
       },
       {
         "diagnostic_source": 3,
-        "global_pid": 6,
+        "global_pid": 7,
         "pid": null,
-        "recorded_timestamp": 151136149,
+        "recorded_timestamp": 141557648,
         "scope": "other",
         "severity": "Warning",
         "source": "sqlite",
@@ -643,7 +643,7 @@
         "diagnostic_source": 3,
         "global_pid": 1,
         "pid": 2,
-        "recorded_timestamp": 151137241,
+        "recorded_timestamp": 141558800,
         "scope": "worker",
         "severity": "Warning",
         "source": "sqlite",
@@ -652,9 +652,9 @@
       },
       {
         "diagnostic_source": 3,
-        "global_pid": 7,
-        "pid": 8,
-        "recorded_timestamp": 151140867,
+        "global_pid": 8,
+        "pid": 9,
+        "recorded_timestamp": 141563409,
         "scope": "collector",
         "severity": "Warning",
         "source": "sqlite",
@@ -663,9 +663,9 @@
       },
       {
         "diagnostic_source": 3,
-        "global_pid": 6,
+        "global_pid": 7,
         "pid": null,
-        "recorded_timestamp": 151143342,
+        "recorded_timestamp": 141565864,
         "scope": "other",
         "severity": "Warning",
         "source": "sqlite",
@@ -674,9 +674,9 @@
       },
       {
         "diagnostic_source": 3,
-        "global_pid": 6,
+        "global_pid": 7,
         "pid": null,
-        "recorded_timestamp": 151144514,
+        "recorded_timestamp": 141566695,
         "scope": "other",
         "severity": "Warning",
         "source": "sqlite",
@@ -685,9 +685,9 @@
       },
       {
         "diagnostic_source": 3,
-        "global_pid": 7,
-        "pid": 8,
-        "recorded_timestamp": 151146077,
+        "global_pid": 8,
+        "pid": 9,
+        "recorded_timestamp": 141567988,
         "scope": "collector",
         "severity": "Warning",
         "source": "sqlite",
@@ -696,9 +696,9 @@
       },
       {
         "diagnostic_source": 3,
-        "global_pid": 7,
-        "pid": 8,
-        "recorded_timestamp": 151146698,
+        "global_pid": 8,
+        "pid": 9,
+        "recorded_timestamp": 141568479,
         "scope": "collector",
         "severity": "Warning",
         "source": "sqlite",

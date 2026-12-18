@@ -6,11 +6,11 @@ generated text. The first implementation made large text streams slower.
 Resolving references to earlier groups of tokens during replay fixed that
 regression.
 
-These 2026-12-18 experiments compare the [published baseline](https://github.com/xangma/cuda-zlib/tree/a6013a042bb357cfe793a533c10b790ff497d705)
-with the [decoder](../src/cuda_zlib/_decode_kernels.py) and its
-[launch configuration](../src/cuda_zlib/native/codec_ffi.cu). The encoder
-was unchanged. The [original benchmark tables](../BENCHMARKS.md) and
-[profile figures](../PROFILING.md) still describe the baseline.
+These 2026-12-18 experiments compare the [previous baseline](https://github.com/xangma/cuda-zlib/tree/a6013a042bb357cfe793a533c10b790ff497d705)
+with the [decoder and launch configuration in `d1ceefd`](https://github.com/xangma/cuda-zlib/tree/d1ceefdd050d68615c34624938d0b94b64a3310a/src/cuda_zlib).
+The encoder was unchanged. The [benchmarks](../BENCHMARKS.md) and
+[Nsight profiles](../PROFILING.md) measure the updated decoder in
+separate runs. The paired trials below isolate the effect of each change.
 
 ## Completed calls
 

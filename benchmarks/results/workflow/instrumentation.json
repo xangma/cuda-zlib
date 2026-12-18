@@ -4,739 +4,739 @@
   "methodology": "Sequential plain, process-tree telemetry, CUDA/NVTX, CUDA/NVTX/OSRT and repeated plain controls per operation. Each run has two warmups followed by 20 checked 64 MiB float32 workflows on a shared RTX 4090. The loop includes validation. Each phase has its own timing scope.",
   "publication": {
     "kind": "portable_measurement",
-    "private_evidence_sha256": "7c6dc295cda2b106dfdd8befbad076233c0b24772a0527f9e8cc3ec24f42b6d2",
+    "private_evidence_sha256": "f2faa34b731aca60cdef99cb7abfebe89b0bb5c393a29437062b378e5b54262e",
     "schema_version": 1
   },
   "runs": [
     {
-      "capture_started_utc": "2026-12-18T12:31:21.018476+00:00",
+      "capture_started_utc": "2026-12-18T14:07:38.262037+00:00",
       "harness_sha256": "64aef6db9083c6f55e3c35f0b1c2747fb5428c66fffe38f91b076c300fa67631",
       "host_statistics": {
-        "measured_loop_ms": 11995.265719,
+        "measured_loop_ms": 12050.916118,
         "phases": {
           "codec": {
             "count": 20,
-            "maximum_ms": 14.464828,
-            "median_ms": 13.101009999999999,
-            "minimum_ms": 12.951058,
-            "sum_ms": 263.796743
+            "maximum_ms": 13.643096,
+            "median_ms": 13.141044,
+            "minimum_ms": 12.681201,
+            "sum_ms": 262.821509
           },
           "download_check": {
             "count": 20,
-            "maximum_ms": 564.733439,
-            "median_ms": 562.4139895000001,
-            "minimum_ms": 560.784873,
-            "sum_ms": 11247.530236999999
+            "maximum_ms": 569.445601,
+            "median_ms": 563.4096159999999,
+            "minimum_ms": 561.749562,
+            "sum_ms": 11276.131119
           },
           "host_bytes": {
             "count": 20,
-            "maximum_ms": 49.135086,
-            "median_ms": 48.314579499999994,
-            "minimum_ms": 47.707249,
-            "sum_ms": 966.721758
+            "maximum_ms": 50.320641,
+            "median_ms": 48.436077499999996,
+            "minimum_ms": 48.172195,
+            "sum_ms": 970.875044
           },
           "metadata_download": {
             "count": 20,
-            "maximum_ms": 1.304285,
-            "median_ms": 0.38202400000000003,
-            "minimum_ms": 0.310845,
-            "sum_ms": 8.398089
+            "maximum_ms": 1.348946,
+            "median_ms": 0.368761,
+            "minimum_ms": 0.334001,
+            "sum_ms": 8.446345
           },
           "output_download": {
             "count": 20,
-            "maximum_ms": 53.035067,
-            "median_ms": 52.252750000000006,
-            "minimum_ms": 51.750351,
-            "sum_ms": 1045.735648
+            "maximum_ms": 54.586815,
+            "median_ms": 52.789907,
+            "minimum_ms": 52.231358,
+            "sum_ms": 1056.784983
           },
           "status_check": {
             "count": 20,
-            "maximum_ms": 0.033894,
-            "median_ms": 0.031033,
-            "minimum_ms": 0.027221,
-            "sum_ms": 0.613133
+            "maximum_ms": 0.032983,
+            "median_ms": 0.0293555,
+            "minimum_ms": 0.027872,
+            "sum_ms": 0.593392
           },
           "upload": {
             "count": 20,
-            "maximum_ms": 9.125076,
-            "median_ms": 8.755255,
-            "minimum_ms": 8.035165,
-            "sum_ms": 171.767845
+            "maximum_ms": 10.066054,
+            "median_ms": 9.332413500000001,
+            "minimum_ms": 8.598463,
+            "sum_ms": 184.587754
           },
           "validate": {
             "count": 20,
-            "maximum_ms": 462.220304,
-            "median_ms": 460.83056999999997,
-            "minimum_ms": 459.68436,
-            "sum_ms": 9220.406264
+            "maximum_ms": 464.731531,
+            "median_ms": 461.4454925,
+            "minimum_ms": 459.890972,
+            "sum_ms": 9233.945451
           }
         }
       },
       "operation": "compress",
       "runner_sha256": "9d860bc8e688b4b598e999eb219900e8a766556a20acbed4b2b15083fc797d3b",
-      "source_revision": "0a7dd444930f629c39bccc9ea4dd9ec484a5327f",
+      "source_revision": "d1ceefdd050d68615c34624938d0b94b64a3310a",
       "telemetry": "none",
-      "telemetry_sha256": "67e5e30c2295ba9dd488d020a3babf66a37516a97c4580c07773c79d81b91c21",
+      "telemetry_sha256": "b95b7a1b33f978a296d3a78acd518d89085e8e5bbce0ad9ad58716cf18948c34",
       "trace": null,
       "variant": "plain"
     },
     {
-      "capture_started_utc": "2026-12-18T12:31:36.610596+00:00",
+      "capture_started_utc": "2026-12-18T14:07:54.005265+00:00",
       "harness_sha256": "64aef6db9083c6f55e3c35f0b1c2747fb5428c66fffe38f91b076c300fa67631",
       "host_statistics": {
-        "measured_loop_ms": 12041.717048,
+        "measured_loop_ms": 12043.646309,
         "phases": {
           "codec": {
             "count": 20,
-            "maximum_ms": 13.504803,
-            "median_ms": 13.121551499999999,
-            "minimum_ms": 12.862513,
-            "sum_ms": 262.639439
+            "maximum_ms": 13.495288,
+            "median_ms": 12.955674,
+            "minimum_ms": 12.723551,
+            "sum_ms": 260.350658
           },
           "download_check": {
             "count": 20,
-            "maximum_ms": 566.895449,
-            "median_ms": 564.2298450000001,
-            "minimum_ms": 563.200899,
-            "sum_ms": 11288.433929
+            "maximum_ms": 570.585734,
+            "median_ms": 563.3782524999999,
+            "minimum_ms": 561.932127,
+            "sum_ms": 11273.997458
           },
           "host_bytes": {
             "count": 20,
-            "maximum_ms": 49.258025,
-            "median_ms": 48.6335615,
-            "minimum_ms": 48.227757,
-            "sum_ms": 973.00753
+            "maximum_ms": 50.033408,
+            "median_ms": 48.4150635,
+            "minimum_ms": 48.213442,
+            "sum_ms": 970.024378
           },
           "metadata_download": {
             "count": 20,
-            "maximum_ms": 1.426595,
-            "median_ms": 0.3562505,
-            "minimum_ms": 0.308851,
-            "sum_ms": 8.279375
+            "maximum_ms": 1.289314,
+            "median_ms": 0.34635950000000004,
+            "minimum_ms": 0.290779,
+            "sum_ms": 7.822952
           },
           "output_download": {
             "count": 20,
-            "maximum_ms": 52.686709,
-            "median_ms": 52.199118999999996,
-            "minimum_ms": 51.992956,
-            "sum_ms": 1045.50635
+            "maximum_ms": 55.333064,
+            "median_ms": 52.785239000000004,
+            "minimum_ms": 52.267847,
+            "sum_ms": 1057.89593
           },
           "status_check": {
             "count": 20,
-            "maximum_ms": 0.043271,
-            "median_ms": 0.029144999999999997,
-            "minimum_ms": 0.027902,
-            "sum_ms": 0.611991
+            "maximum_ms": 0.037712,
+            "median_ms": 0.029826,
+            "minimum_ms": 0.028735,
+            "sum_ms": 0.609472
           },
           "upload": {
             "count": 20,
-            "maximum_ms": 9.096143,
-            "median_ms": 8.83402,
-            "minimum_ms": 8.195417,
-            "sum_ms": 173.77801300000002
+            "maximum_ms": 9.676508,
+            "median_ms": 9.4491795,
+            "minimum_ms": 8.611067,
+            "sum_ms": 183.518548
           },
           "validate": {
             "count": 20,
-            "maximum_ms": 464.246782,
-            "median_ms": 462.83500100000003,
-            "minimum_ms": 461.87172,
-            "sum_ms": 9255.476341
+            "maximum_ms": 464.579174,
+            "median_ms": 461.635952,
+            "minimum_ms": 460.438347,
+            "sum_ms": 9232.148744
           }
         }
       },
       "operation": "compress",
       "runner_sha256": "9d860bc8e688b4b598e999eb219900e8a766556a20acbed4b2b15083fc797d3b",
-      "source_revision": "0a7dd444930f629c39bccc9ea4dd9ec484a5327f",
+      "source_revision": "d1ceefdd050d68615c34624938d0b94b64a3310a",
       "telemetry": "process-tree",
-      "telemetry_sha256": "6b0e16d77269bdcae7833e97d6d72af9db00237fa2a94cd1ccad62cd4c835f86",
+      "telemetry_sha256": "223f52f4a59e668f18278c515ac7fd9e0ad17fd28c828178205ba64d0d9a414b",
       "trace": null,
       "variant": "telemetry"
     },
     {
-      "capture_receipt_sha256": "8c94610e57ab825c20defa998cd4ef9e062bb909d197476d53172f2145fdd7ad",
-      "capture_started_utc": "2026-12-18T12:31:52.562287+00:00",
+      "capture_receipt_sha256": "4a78cd4caf19cd773cb780d85a4dcf55ee19e3176ea93f62590eb0465e7b8de3",
+      "capture_started_utc": "2026-12-18T14:08:09.862579+00:00",
       "harness_sha256": "64aef6db9083c6f55e3c35f0b1c2747fb5428c66fffe38f91b076c300fa67631",
       "host_statistics": {
-        "measured_loop_ms": 11884.258884,
+        "measured_loop_ms": 11969.114515,
         "phases": {
           "codec": {
             "count": 20,
-            "maximum_ms": 14.300142,
-            "median_ms": 13.734637,
-            "minimum_ms": 12.971951,
-            "sum_ms": 273.259419
+            "maximum_ms": 13.83545,
+            "median_ms": 13.011565000000001,
+            "minimum_ms": 12.802521,
+            "sum_ms": 260.657501
           },
           "download_check": {
             "count": 20,
-            "maximum_ms": 560.269922,
-            "median_ms": 557.7586974999999,
-            "minimum_ms": 555.300978,
-            "sum_ms": 11152.815578
+            "maximum_ms": 563.269242,
+            "median_ms": 561.2088525,
+            "minimum_ms": 559.755178,
+            "sum_ms": 11225.648487999999
           },
           "host_bytes": {
             "count": 20,
-            "maximum_ms": 48.477995,
-            "median_ms": 47.452807,
-            "minimum_ms": 46.830894,
-            "sum_ms": 948.764982
+            "maximum_ms": 48.623607,
+            "median_ms": 48.230329,
+            "minimum_ms": 47.598061,
+            "sum_ms": 964.080527
           },
           "metadata_download": {
             "count": 20,
-            "maximum_ms": 0.500873,
-            "median_ms": 0.3762835,
-            "minimum_ms": 0.344198,
-            "sum_ms": 7.949358
+            "maximum_ms": 0.505013,
+            "median_ms": 0.45004500000000003,
+            "minimum_ms": 0.39689,
+            "sum_ms": 8.915082
           },
           "output_download": {
             "count": 20,
-            "maximum_ms": 51.88479,
-            "median_ms": 51.1081435,
-            "minimum_ms": 50.910343,
-            "sum_ms": 1024.055814
+            "maximum_ms": 52.464969,
+            "median_ms": 51.843917000000005,
+            "minimum_ms": 51.339705,
+            "sum_ms": 1036.781371
           },
           "status_check": {
             "count": 20,
-            "maximum_ms": 0.042911,
-            "median_ms": 0.033789,
-            "minimum_ms": 0.03182,
-            "sum_ms": 0.683801
+            "maximum_ms": 0.03729,
+            "median_ms": 0.033673499999999995,
+            "minimum_ms": 0.032532,
+            "sum_ms": 0.67787
           },
           "upload": {
             "count": 20,
-            "maximum_ms": 8.538514,
-            "median_ms": 8.252571,
-            "minimum_ms": 7.65399,
-            "sum_ms": 161.964799
+            "maximum_ms": 9.008737,
+            "median_ms": 8.5117345,
+            "minimum_ms": 7.966951,
+            "sum_ms": 168.600062
           },
           "validate": {
             "count": 20,
-            "maximum_ms": 460.555769,
-            "median_ms": 458.2279215,
-            "minimum_ms": 456.266617,
-            "sum_ms": 9165.526679
+            "maximum_ms": 461.705458,
+            "median_ms": 460.623205,
+            "minimum_ms": 458.826453,
+            "sum_ms": 9209.242301
           }
         }
       },
-      "normalized_sha256": "d4bc047453f0d4842b156e0fe58ced25fe87fa24afd64a327f62567c880d50f8",
+      "normalized_sha256": "8cbb464b199525f1a6e6534c5cd43b1f26916aa28d4ab9fcff1e942fd1f60eec",
       "operation": "compress",
       "runner_sha256": "9d860bc8e688b4b598e999eb219900e8a766556a20acbed4b2b15083fc797d3b",
-      "source_revision": "0a7dd444930f629c39bccc9ea4dd9ec484a5327f",
+      "source_revision": "d1ceefdd050d68615c34624938d0b94b64a3310a",
       "telemetry": "process-tree",
-      "telemetry_sha256": "3f22c5a897a532c420a1529fcca5eebd22443601caec9b749e129181bf98bd24",
+      "telemetry_sha256": "1f3e76c2d1369a65b3fe0d60af83b9ee4d4ce794fd1c262e098ab83ad0feb478",
       "trace": "cuda,nvtx",
       "variant": "cuda-nvtx"
     },
     {
-      "capture_receipt_sha256": "8a89ccf5d49de55d3079610922f72528cfe9a0628f2bf4c7f5d3d188becae6db",
-      "capture_started_utc": "2026-12-18T12:32:13.602924+00:00",
+      "capture_receipt_sha256": "553cd6f90a0ff2ef9c273a9e1cec21684572ef8191d47fc6e41abd30ab520504",
+      "capture_started_utc": "2026-12-18T14:08:30.901390+00:00",
       "harness_sha256": "64aef6db9083c6f55e3c35f0b1c2747fb5428c66fffe38f91b076c300fa67631",
       "host_statistics": {
-        "measured_loop_ms": 11996.989715,
+        "measured_loop_ms": 11962.802985,
         "phases": {
           "codec": {
             "count": 20,
-            "maximum_ms": 13.385903,
-            "median_ms": 13.23297,
-            "minimum_ms": 12.902783,
-            "sum_ms": 263.873631
+            "maximum_ms": 13.957801,
+            "median_ms": 13.316776,
+            "minimum_ms": 12.824411,
+            "sum_ms": 265.338095
           },
           "download_check": {
             "count": 20,
-            "maximum_ms": 570.24073,
-            "median_ms": 562.0705694999999,
-            "minimum_ms": 557.727032,
-            "sum_ms": 11258.818264
+            "maximum_ms": 563.228856,
+            "median_ms": 560.448617,
+            "minimum_ms": 559.282215,
+            "sum_ms": 11213.24603
           },
           "host_bytes": {
             "count": 20,
-            "maximum_ms": 48.506367,
-            "median_ms": 47.4577405,
-            "minimum_ms": 46.92581,
-            "sum_ms": 952.17432
+            "maximum_ms": 48.424742,
+            "median_ms": 48.000335,
+            "minimum_ms": 47.598191,
+            "sum_ms": 960.560872
           },
           "metadata_download": {
             "count": 20,
-            "maximum_ms": 0.507376,
-            "median_ms": 0.442558,
-            "minimum_ms": 0.358215,
-            "sum_ms": 8.617223
+            "maximum_ms": 0.51375,
+            "median_ms": 0.4704585,
+            "minimum_ms": 0.36019,
+            "sum_ms": 9.264533
           },
           "output_download": {
             "count": 20,
-            "maximum_ms": 54.502268,
-            "median_ms": 53.222388499999994,
-            "minimum_ms": 51.607154,
-            "sum_ms": 1065.246477
+            "maximum_ms": 52.526205,
+            "median_ms": 51.9880435,
+            "minimum_ms": 51.589466,
+            "sum_ms": 1039.629649
           },
           "status_check": {
             "count": 20,
-            "maximum_ms": 0.04757,
-            "median_ms": 0.038307,
-            "minimum_ms": 0.033202,
-            "sum_ms": 0.754569
+            "maximum_ms": 0.045616,
+            "median_ms": 0.036198499999999995,
+            "minimum_ms": 0.034385,
+            "sum_ms": 0.749757
           },
           "upload": {
             "count": 20,
-            "maximum_ms": 9.917904,
-            "median_ms": 8.817457000000001,
-            "minimum_ms": 7.636929,
-            "sum_ms": 176.904599
+            "maximum_ms": 9.636313,
+            "median_ms": 8.60193,
+            "minimum_ms": 7.999402,
+            "sum_ms": 170.76575
           },
           "validate": {
             "count": 20,
-            "maximum_ms": 467.240969,
-            "median_ms": 460.2875415,
-            "minimum_ms": 456.712064,
-            "sum_ms": 9225.653359
+            "maximum_ms": 462.364774,
+            "median_ms": 459.68850599999996,
+            "minimum_ms": 458.598303,
+            "sum_ms": 9196.816481
           }
         }
       },
-      "normalized_sha256": "7a72180dd21f02e3d0fadf42e08f843ce6710d53147fc1a9336150504c41905a",
+      "normalized_sha256": "a2b45c72888daeef6363593380463542d5ea6a680a6e370657f464889bfcb3ee",
       "operation": "compress",
       "runner_sha256": "9d860bc8e688b4b598e999eb219900e8a766556a20acbed4b2b15083fc797d3b",
-      "source_revision": "0a7dd444930f629c39bccc9ea4dd9ec484a5327f",
+      "source_revision": "d1ceefdd050d68615c34624938d0b94b64a3310a",
       "telemetry": "process-tree",
-      "telemetry_sha256": "267cf76a94fd9c9f1b2f0e80e47953d51a6d31b94fef9a65a50cdd2a8f0547d7",
+      "telemetry_sha256": "84e290393cb5790cea60b8e32b80366590c83a323d297b307651a9f0071212ce",
       "trace": "cuda,nvtx,osrt",
       "variant": "cuda-nvtx-osrt"
     },
     {
-      "capture_started_utc": "2026-12-18T12:33:03.384751+00:00",
+      "capture_started_utc": "2026-12-18T14:09:20.920904+00:00",
       "harness_sha256": "64aef6db9083c6f55e3c35f0b1c2747fb5428c66fffe38f91b076c300fa67631",
       "host_statistics": {
-        "measured_loop_ms": 12049.345785,
+        "measured_loop_ms": 12061.632562,
         "phases": {
           "codec": {
             "count": 20,
-            "maximum_ms": 13.469665,
-            "median_ms": 13.193119,
-            "minimum_ms": 12.887609,
-            "sum_ms": 263.18341
+            "maximum_ms": 13.691448,
+            "median_ms": 13.124473,
+            "minimum_ms": 12.686952,
+            "sum_ms": 262.222987
           },
           "download_check": {
             "count": 20,
-            "maximum_ms": 578.191911,
-            "median_ms": 563.4143785000001,
-            "minimum_ms": 561.404565,
-            "sum_ms": 11288.995486
+            "maximum_ms": 580.043661,
+            "median_ms": 563.721612,
+            "minimum_ms": 562.279585,
+            "sum_ms": 11288.521726
           },
           "host_bytes": {
             "count": 20,
-            "maximum_ms": 51.033827,
-            "median_ms": 48.161776,
-            "minimum_ms": 47.803854,
-            "sum_ms": 967.326532
+            "maximum_ms": 50.676964,
+            "median_ms": 48.432145500000004,
+            "minimum_ms": 48.241907,
+            "sum_ms": 970.974296
           },
           "metadata_download": {
             "count": 20,
-            "maximum_ms": 1.335946,
-            "median_ms": 0.32817799999999997,
-            "minimum_ms": 0.313611,
-            "sum_ms": 7.645768
+            "maximum_ms": 1.425101,
+            "median_ms": 0.36359149999999996,
+            "minimum_ms": 0.324453,
+            "sum_ms": 8.419154
           },
           "output_download": {
             "count": 20,
-            "maximum_ms": 55.442749,
-            "median_ms": 53.793287,
-            "minimum_ms": 53.295617,
-            "sum_ms": 1076.1873209999999
+            "maximum_ms": 58.992182,
+            "median_ms": 52.9401415,
+            "minimum_ms": 52.407049,
+            "sum_ms": 1063.976424
           },
           "status_check": {
             "count": 20,
-            "maximum_ms": 0.038222,
-            "median_ms": 0.030257,
-            "minimum_ms": 0.028954,
-            "sum_ms": 0.622242
+            "maximum_ms": 0.040557,
+            "median_ms": 0.029722,
+            "minimum_ms": 0.028484,
+            "sum_ms": 0.616307
           },
           "upload": {
             "count": 20,
-            "maximum_ms": 10.12654,
-            "median_ms": 9.213220499999998,
-            "minimum_ms": 8.637255,
-            "sum_ms": 183.333669
+            "maximum_ms": 10.487039,
+            "median_ms": 9.427723499999999,
+            "minimum_ms": 8.564459,
+            "sum_ms": 184.900498
           },
           "validate": {
             "count": 20,
-            "maximum_ms": 474.507535,
-            "median_ms": 461.004516,
-            "minimum_ms": 458.988118,
-            "sum_ms": 9231.636394
+            "maximum_ms": 469.620593,
+            "median_ms": 461.5154905,
+            "minimum_ms": 460.593741,
+            "sum_ms": 9239.109709
           }
         }
       },
       "operation": "compress",
       "runner_sha256": "9d860bc8e688b4b598e999eb219900e8a766556a20acbed4b2b15083fc797d3b",
-      "source_revision": "0a7dd444930f629c39bccc9ea4dd9ec484a5327f",
+      "source_revision": "d1ceefdd050d68615c34624938d0b94b64a3310a",
       "telemetry": "none",
-      "telemetry_sha256": "24ff89ac52ddf7bec439195c905b610027d1a42b6d346ebbba9cefbb590eee57",
+      "telemetry_sha256": "c9a6a4b1ca67b67d78767f19f12f187cc8445cb1cc20b37645a69a6b34dfb3d1",
       "trace": null,
       "variant": "plain-repeat"
     },
     {
-      "capture_started_utc": "2026-12-18T12:33:19.077384+00:00",
+      "capture_started_utc": "2026-12-18T14:09:36.615593+00:00",
       "harness_sha256": "64aef6db9083c6f55e3c35f0b1c2747fb5428c66fffe38f91b076c300fa67631",
       "host_statistics": {
-        "measured_loop_ms": 2983.824801,
+        "measured_loop_ms": 2882.801216,
         "phases": {
           "codec": {
             "count": 20,
-            "maximum_ms": 18.899763,
-            "median_ms": 18.291358000000002,
-            "minimum_ms": 17.924867,
-            "sum_ms": 366.552391
+            "maximum_ms": 15.883036,
+            "median_ms": 15.3633645,
+            "minimum_ms": 15.226737,
+            "sum_ms": 308.19677
           },
           "download_check": {
             "count": 20,
-            "maximum_ms": 114.062702,
-            "median_ms": 113.553945,
-            "minimum_ms": 113.104678,
-            "sum_ms": 2271.190119
+            "maximum_ms": 114.779935,
+            "median_ms": 111.0619155,
+            "minimum_ms": 110.644297,
+            "sum_ms": 2225.932398
           },
           "host_bytes": {
             "count": 20,
-            "maximum_ms": 53.436496,
-            "median_ms": 53.2545725,
-            "minimum_ms": 52.98138,
-            "sum_ms": 1064.718755
+            "maximum_ms": 54.250149,
+            "median_ms": 52.4650645,
+            "minimum_ms": 52.331377,
+            "sum_ms": 1051.466768
           },
           "metadata_download": {
             "count": 20,
-            "maximum_ms": 1.319975,
-            "median_ms": 0.3978335,
-            "minimum_ms": 0.335172,
-            "sum_ms": 8.88066
+            "maximum_ms": 1.203402,
+            "median_ms": 0.359013,
+            "minimum_ms": 0.326897,
+            "sum_ms": 8.025391
           },
           "output_download": {
             "count": 20,
-            "maximum_ms": 54.438773,
-            "median_ms": 54.3128165,
-            "minimum_ms": 54.018081,
-            "sum_ms": 1085.604032
+            "maximum_ms": 54.646277,
+            "median_ms": 52.714495,
+            "minimum_ms": 52.446485,
+            "sum_ms": 1055.919646
           },
           "status_check": {
             "count": 20,
-            "maximum_ms": 0.028734,
-            "median_ms": 0.028043,
-            "minimum_ms": 0.027431,
-            "sum_ms": 0.561307
+            "maximum_ms": 0.03724,
+            "median_ms": 0.028278499999999998,
+            "minimum_ms": 0.027502,
+            "sum_ms": 0.573695
           },
           "upload": {
             "count": 20,
-            "maximum_ms": 8.788722,
-            "median_ms": 8.671436,
-            "minimum_ms": 8.61262,
-            "sum_ms": 173.385626
+            "maximum_ms": 9.713128,
+            "median_ms": 8.663982,
+            "minimum_ms": 8.606378,
+            "sum_ms": 174.775947
           },
           "validate": {
             "count": 20,
-            "maximum_ms": 5.499006,
-            "median_ms": 5.2935545,
-            "minimum_ms": 5.255468,
-            "sum_ms": 106.184325
+            "maximum_ms": 5.356703,
+            "median_ms": 5.2349630000000005,
+            "minimum_ms": 5.204135,
+            "sum_ms": 105.01603
           }
         }
       },
       "operation": "decompress",
       "runner_sha256": "9d860bc8e688b4b598e999eb219900e8a766556a20acbed4b2b15083fc797d3b",
-      "source_revision": "0a7dd444930f629c39bccc9ea4dd9ec484a5327f",
+      "source_revision": "d1ceefdd050d68615c34624938d0b94b64a3310a",
       "telemetry": "none",
-      "telemetry_sha256": "a9942c23633cef07675549cf7e271f6e051d58c5c84935c8bbd65f541f436f85",
+      "telemetry_sha256": "f87cc74357fbac3c290c279e1e2ca926fdb778a3effa359986e1e7950f9fc5c8",
       "trace": null,
       "variant": "plain"
     },
     {
-      "capture_started_utc": "2026-12-18T12:33:28.608636+00:00",
+      "capture_started_utc": "2026-12-18T14:09:45.949822+00:00",
       "harness_sha256": "64aef6db9083c6f55e3c35f0b1c2747fb5428c66fffe38f91b076c300fa67631",
       "host_statistics": {
-        "measured_loop_ms": 2972.37756,
+        "measured_loop_ms": 2883.153502,
         "phases": {
           "codec": {
             "count": 20,
-            "maximum_ms": 18.994443,
-            "median_ms": 18.4238985,
-            "minimum_ms": 18.131628,
-            "sum_ms": 369.453501
+            "maximum_ms": 16.47332,
+            "median_ms": 15.6518395,
+            "minimum_ms": 15.189045,
+            "sum_ms": 312.398168
           },
           "download_check": {
             "count": 20,
-            "maximum_ms": 113.845591,
-            "median_ms": 112.727295,
-            "minimum_ms": 112.45819,
-            "sum_ms": 2256.886425
+            "maximum_ms": 112.660633,
+            "median_ms": 111.31190749999999,
+            "minimum_ms": 110.741611,
+            "sum_ms": 2227.632045
           },
           "host_bytes": {
             "count": 20,
-            "maximum_ms": 54.084781,
-            "median_ms": 53.168881,
-            "minimum_ms": 52.922151,
-            "sum_ms": 1065.196643
+            "maximum_ms": 54.281649,
+            "median_ms": 52.857145,
+            "minimum_ms": 52.671509,
+            "sum_ms": 1058.231118
           },
           "metadata_download": {
             "count": 20,
-            "maximum_ms": 1.358599,
-            "median_ms": 0.3352265,
-            "minimum_ms": 0.284546,
-            "sum_ms": 7.7578819999999995
+            "maximum_ms": 1.289314,
+            "median_ms": 0.317725,
+            "minimum_ms": 0.289898,
+            "sum_ms": 7.374273
           },
           "output_download": {
             "count": 20,
-            "maximum_ms": 53.821885,
-            "median_ms": 53.6825025,
-            "minimum_ms": 53.305743,
-            "sum_ms": 1073.1284
+            "maximum_ms": 52.780405,
+            "median_ms": 52.559462499999995,
+            "minimum_ms": 52.140837,
+            "sum_ms": 1050.600385
           },
           "status_check": {
             "count": 20,
-            "maximum_ms": 0.034756,
-            "median_ms": 0.0289395,
-            "minimum_ms": 0.027462,
-            "sum_ms": 0.593838
+            "maximum_ms": 0.028814,
+            "median_ms": 0.0282935,
+            "minimum_ms": 0.027192,
+            "sum_ms": 0.564914
           },
           "upload": {
             "count": 20,
-            "maximum_ms": 8.742766,
-            "median_ms": 8.6546795,
-            "minimum_ms": 8.610156,
-            "sum_ms": 173.17649
+            "maximum_ms": 8.66521,
+            "median_ms": 8.585098,
+            "minimum_ms": 8.523993,
+            "sum_ms": 171.55428
           },
           "validate": {
             "count": 20,
-            "maximum_ms": 5.305011,
-            "median_ms": 5.2536249999999995,
-            "minimum_ms": 5.20918,
-            "sum_ms": 105.068483
+            "maximum_ms": 5.592478,
+            "median_ms": 5.28362,
+            "minimum_ms": 5.252477,
+            "sum_ms": 105.969852
           }
         }
       },
       "operation": "decompress",
       "runner_sha256": "9d860bc8e688b4b598e999eb219900e8a766556a20acbed4b2b15083fc797d3b",
-      "source_revision": "0a7dd444930f629c39bccc9ea4dd9ec484a5327f",
+      "source_revision": "d1ceefdd050d68615c34624938d0b94b64a3310a",
       "telemetry": "process-tree",
-      "telemetry_sha256": "555ec19bee46b89dc856c0e9a04054fbb58503a9763fb3bc6e1564acc051f816",
+      "telemetry_sha256": "d921cd29794db0c757cd0176a52ef45eef5a0e4a41c3216cba913b01e2f91db1",
       "trace": null,
       "variant": "telemetry"
     },
     {
-      "capture_receipt_sha256": "cba91d6b3992167d06125f05ef8924fc36c74cba5cfb9c440c3ffa5582b99918",
-      "capture_started_utc": "2026-12-18T12:33:38.248481+00:00",
+      "capture_receipt_sha256": "3cda8fe8c455cff6f5a6ac6f6aa4d356db8c3048b665e41f095ced1bf55a7391",
+      "capture_started_utc": "2026-12-18T14:09:55.436505+00:00",
       "harness_sha256": "64aef6db9083c6f55e3c35f0b1c2747fb5428c66fffe38f91b076c300fa67631",
       "host_statistics": {
-        "measured_loop_ms": 2880.176833,
+        "measured_loop_ms": 2817.819849,
         "phases": {
           "codec": {
             "count": 20,
-            "maximum_ms": 18.943049,
-            "median_ms": 18.2532885,
-            "minimum_ms": 17.750552,
-            "sum_ms": 366.706377
+            "maximum_ms": 16.923219,
+            "median_ms": 15.796723,
+            "minimum_ms": 15.042048,
+            "sum_ms": 317.78227599999997
           },
           "download_check": {
             "count": 20,
-            "maximum_ms": 112.265496,
-            "median_ms": 109.422089,
-            "minimum_ms": 109.002709,
-            "sum_ms": 2192.81969
+            "maximum_ms": 109.494095,
+            "median_ms": 108.978261,
+            "minimum_ms": 108.355926,
+            "sum_ms": 2178.21631
           },
           "host_bytes": {
             "count": 20,
-            "maximum_ms": 52.622191,
-            "median_ms": 51.6591265,
-            "minimum_ms": 51.492392,
-            "sum_ms": 1034.383775
+            "maximum_ms": 51.64398,
+            "median_ms": 51.412060999999994,
+            "minimum_ms": 51.092899,
+            "sum_ms": 1027.64206
           },
           "metadata_download": {
             "count": 20,
-            "maximum_ms": 0.457281,
-            "median_ms": 0.387094,
-            "minimum_ms": 0.351152,
-            "sum_ms": 7.989941
+            "maximum_ms": 0.421455,
+            "median_ms": 0.363521,
+            "minimum_ms": 0.315966,
+            "sum_ms": 7.250938
           },
           "output_download": {
             "count": 20,
-            "maximum_ms": 53.49273,
-            "median_ms": 51.7905835,
-            "minimum_ms": 51.423263,
-            "sum_ms": 1038.974842
+            "maximum_ms": 52.00998,
+            "median_ms": 51.571372499999995,
+            "minimum_ms": 50.910244,
+            "sum_ms": 1031.321052
           },
           "status_check": {
             "count": 20,
-            "maximum_ms": 0.055875,
-            "median_ms": 0.032291,
-            "minimum_ms": 0.031039,
-            "sum_ms": 0.675854
+            "maximum_ms": 0.042561,
+            "median_ms": 0.03446,
+            "minimum_ms": 0.031409,
+            "sum_ms": 0.696565
           },
           "upload": {
             "count": 20,
-            "maximum_ms": 8.452309,
-            "median_ms": 8.0261315,
-            "minimum_ms": 7.968157,
-            "sum_ms": 160.985053
+            "maximum_ms": 8.198428,
+            "median_ms": 8.031687999999999,
+            "minimum_ms": 7.997598,
+            "sum_ms": 160.979864
           },
           "validate": {
             "count": 20,
-            "maximum_ms": 5.411572,
-            "median_ms": 5.268943999999999,
-            "minimum_ms": 5.223679,
-            "sum_ms": 105.483439
+            "maximum_ms": 5.428188,
+            "median_ms": 5.2926525,
+            "minimum_ms": 5.257045,
+            "sum_ms": 105.926643
           }
         }
       },
-      "normalized_sha256": "6030042731c683a7c48077f2292c764a24398ba569d3b5af160a8fab6cb9c044",
+      "normalized_sha256": "d1bce8847f85ed41cbfa55e39d98ba545a0682c63538a538ce3a1d0b1cd133b0",
       "operation": "decompress",
       "runner_sha256": "9d860bc8e688b4b598e999eb219900e8a766556a20acbed4b2b15083fc797d3b",
-      "source_revision": "0a7dd444930f629c39bccc9ea4dd9ec484a5327f",
+      "source_revision": "d1ceefdd050d68615c34624938d0b94b64a3310a",
       "telemetry": "process-tree",
-      "telemetry_sha256": "a668984ad84b1f6aeebf2475645a9c1494cc31289066f26edfb2037e0426d3f4",
+      "telemetry_sha256": "64e1893d9d78fb8ebe707f2f4b45d1460ea7d63a86f3480a7382f736bcf77289",
       "trace": "cuda,nvtx",
       "variant": "cuda-nvtx"
     },
     {
-      "capture_receipt_sha256": "8bac0f465c254f47ea65bb90a0910f3b13ba1b33f1f7ec7d385292aa229bcc7b",
-      "capture_started_utc": "2026-12-18T12:33:57.068120+00:00",
+      "capture_receipt_sha256": "71784157054e5b2d3f8b7b623229d74fe4323f6aacb4fd4093e38d0215d498d2",
+      "capture_started_utc": "2026-12-18T14:10:14.205893+00:00",
       "harness_sha256": "64aef6db9083c6f55e3c35f0b1c2747fb5428c66fffe38f91b076c300fa67631",
       "host_statistics": {
-        "measured_loop_ms": 2854.151767,
+        "measured_loop_ms": 2831.185443,
         "phases": {
           "codec": {
             "count": 20,
-            "maximum_ms": 18.73572,
-            "median_ms": 18.31888,
-            "minimum_ms": 17.988352,
-            "sum_ms": 367.369686
+            "maximum_ms": 17.830062,
+            "median_ms": 15.144902,
+            "minimum_ms": 14.95287,
+            "sum_ms": 305.589035
           },
           "download_check": {
             "count": 20,
-            "maximum_ms": 110.814786,
-            "median_ms": 108.56662700000001,
-            "minimum_ms": 108.043347,
-            "sum_ms": 2172.360991
+            "maximum_ms": 111.198443,
+            "median_ms": 109.7054145,
+            "minimum_ms": 109.128926,
+            "sum_ms": 2198.178131
           },
           "host_bytes": {
             "count": 20,
-            "maximum_ms": 51.586436,
-            "median_ms": 51.232149,
-            "minimum_ms": 50.990403,
-            "sum_ms": 1025.060618
+            "maximum_ms": 52.625663,
+            "median_ms": 51.559124,
+            "minimum_ms": 51.236881,
+            "sum_ms": 1033.372508
           },
           "metadata_download": {
             "count": 20,
-            "maximum_ms": 0.454175,
-            "median_ms": 0.38103750000000003,
-            "minimum_ms": 0.346572,
-            "sum_ms": 7.797755
+            "maximum_ms": 0.436755,
+            "median_ms": 0.3594335,
+            "minimum_ms": 0.322108,
+            "sum_ms": 7.328794
           },
           "output_download": {
             "count": 20,
-            "maximum_ms": 53.256191,
-            "median_ms": 51.3806735,
-            "minimum_ms": 50.903741,
-            "sum_ms": 1029.091427
+            "maximum_ms": 53.420774,
+            "median_ms": 52.183513500000004,
+            "minimum_ms": 51.580459,
+            "sum_ms": 1045.437087
           },
           "status_check": {
             "count": 20,
-            "maximum_ms": 0.045024,
-            "median_ms": 0.034715499999999996,
-            "minimum_ms": 0.033242,
-            "sum_ms": 0.710551
+            "maximum_ms": 0.082185,
+            "median_ms": 0.0374555,
+            "minimum_ms": 0.033393,
+            "sum_ms": 0.818282
           },
           "upload": {
             "count": 20,
-            "maximum_ms": 8.836484,
-            "median_ms": 7.8208459999999995,
-            "minimum_ms": 7.728086,
-            "sum_ms": 157.755892
+            "maximum_ms": 9.494494,
+            "median_ms": 8.207951000000001,
+            "minimum_ms": 8.079193,
+            "sum_ms": 166.638802
           },
           "validate": {
             "count": 20,
-            "maximum_ms": 5.27214,
-            "median_ms": 5.215158,
-            "minimum_ms": 5.150812,
-            "sum_ms": 104.248378
+            "maximum_ms": 5.434961,
+            "median_ms": 5.2566489999999995,
+            "minimum_ms": 5.20188,
+            "sum_ms": 105.491852
           }
         }
       },
-      "normalized_sha256": "4dc3ca28df6d312c47a615ec2bb0ac23468b15394afa7f707717081b9c1b21fe",
+      "normalized_sha256": "28d7769555ff5c1a72b0dd6cfdec6396d642b57062419eb36a3aaac3677d41d4",
       "operation": "decompress",
       "runner_sha256": "9d860bc8e688b4b598e999eb219900e8a766556a20acbed4b2b15083fc797d3b",
-      "source_revision": "0a7dd444930f629c39bccc9ea4dd9ec484a5327f",
+      "source_revision": "d1ceefdd050d68615c34624938d0b94b64a3310a",
       "telemetry": "process-tree",
-      "telemetry_sha256": "39434c8bc45014d9cbd1f1262bca0038732fac6b20bfbe409215cf9b6bd7bb8c",
+      "telemetry_sha256": "e2439c1b302886e9103849d90e4bc4aa055dca77d81d508e7f4b048306b0e90e",
       "trace": "cuda,nvtx,osrt",
       "variant": "cuda-nvtx-osrt"
     },
     {
-      "capture_started_utc": "2026-12-18T12:34:37.680895+00:00",
+      "capture_started_utc": "2026-12-18T14:10:54.715473+00:00",
       "harness_sha256": "64aef6db9083c6f55e3c35f0b1c2747fb5428c66fffe38f91b076c300fa67631",
       "host_statistics": {
-        "measured_loop_ms": 2900.714607,
+        "measured_loop_ms": 2818.511156,
         "phases": {
           "codec": {
             "count": 20,
-            "maximum_ms": 19.497048,
-            "median_ms": 18.646862499999997,
-            "minimum_ms": 18.003675,
-            "sum_ms": 373.330467
+            "maximum_ms": 15.973166,
+            "median_ms": 15.412306999999998,
+            "minimum_ms": 15.179447,
+            "sum_ms": 308.515111
           },
           "download_check": {
             "count": 20,
-            "maximum_ms": 111.856017,
-            "median_ms": 110.2613675,
-            "minimum_ms": 109.229289,
-            "sum_ms": 2206.712348
+            "maximum_ms": 113.047193,
+            "median_ms": 109.1622785,
+            "minimum_ms": 108.568899,
+            "sum_ms": 2188.381595
           },
           "host_bytes": {
             "count": 20,
-            "maximum_ms": 52.558771,
-            "median_ms": 52.1830375,
-            "minimum_ms": 51.799742,
-            "sum_ms": 1043.462258
+            "maximum_ms": 52.521576,
+            "median_ms": 51.369055,
+            "minimum_ms": 50.477698,
+            "sum_ms": 1028.053285
           },
           "metadata_download": {
             "count": 20,
-            "maximum_ms": 1.281734,
-            "median_ms": 0.33268699999999995,
-            "minimum_ms": 0.311296,
-            "sum_ms": 7.688423
+            "maximum_ms": 1.379584,
+            "median_ms": 0.359043,
+            "minimum_ms": 0.333239,
+            "sum_ms": 8.284312
           },
           "output_download": {
             "count": 20,
-            "maximum_ms": 53.303945,
-            "median_ms": 51.9744355,
-            "minimum_ms": 51.503143,
-            "sum_ms": 1041.462624
+            "maximum_ms": 54.399151,
+            "median_ms": 51.706187,
+            "minimum_ms": 51.248572,
+            "sum_ms": 1038.744536
           },
           "status_check": {
             "count": 20,
-            "maximum_ms": 0.039023,
-            "median_ms": 0.028969500000000002,
-            "minimum_ms": 0.028243,
-            "sum_ms": 0.596472
+            "maximum_ms": 0.049774,
+            "median_ms": 0.028078,
+            "minimum_ms": 0.027091,
+            "sum_ms": 0.605974
           },
           "upload": {
             "count": 20,
-            "maximum_ms": 8.143461,
-            "median_ms": 7.9439855,
-            "minimum_ms": 7.800364,
-            "sum_ms": 158.900611
+            "maximum_ms": 8.224086,
+            "median_ms": 8.0526975,
+            "minimum_ms": 8.002107,
+            "sum_ms": 161.244312
           },
           "validate": {
             "count": 20,
-            "maximum_ms": 5.649232,
-            "median_ms": 5.389853499999999,
-            "minimum_ms": 5.219082,
-            "sum_ms": 108.127935
+            "maximum_ms": 5.567572,
+            "median_ms": 5.3469394999999995,
+            "minimum_ms": 5.291951,
+            "sum_ms": 107.264732
           }
         }
       },
       "operation": "decompress",
       "runner_sha256": "9d860bc8e688b4b598e999eb219900e8a766556a20acbed4b2b15083fc797d3b",
-      "source_revision": "0a7dd444930f629c39bccc9ea4dd9ec484a5327f",
+      "source_revision": "d1ceefdd050d68615c34624938d0b94b64a3310a",
       "telemetry": "none",
-      "telemetry_sha256": "3913c60c4c50ad756fb7bc2136cb574def9a0a91a863d5819f5764decdde9a34",
+      "telemetry_sha256": "09ca3162929dd165cd2bd13336ac8de96d11bc5d7a04380eefa8e2a304ab2039",
       "trace": null,
       "variant": "plain-repeat"
     }
   ],
   "schema_version": 1,
-  "source_revision": "0a7dd444930f629c39bccc9ea4dd9ec484a5327f"
+  "source_revision": "d1ceefdd050d68615c34624938d0b94b64a3310a"
 }

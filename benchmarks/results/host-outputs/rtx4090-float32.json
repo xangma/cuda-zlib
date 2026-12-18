@@ -10,7 +10,7 @@
       1048576,
       67108864
     ],
-    "source_revision": "0a7dd444930f629c39bccc9ea4dd9ec484a5327f",
+    "source_revision": "d1ceefdd050d68615c34624938d0b94b64a3310a",
     "warmups": 2,
     "workload": "float32"
   },
@@ -461,9 +461,9 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641550449146864,
+              "end_ns": 4647310782716946,
               "major_faults": 0,
-              "minor_faults": 2,
+              "minor_faults": 1,
               "order_index": 16,
               "output_bytes": 65536,
               "output_type": "ndarray",
@@ -473,9 +473,9 @@
               "shape": [
                 65536
               ],
-              "start_ns": 4641550448661959,
-              "thread_cpu_ns": 486643,
-              "wall_ns": 484905,
+              "start_ns": 4647310782333713,
+              "thread_cpu_ns": 384621,
+              "wall_ns": 383233,
               "warmup": false
             },
             {
@@ -483,7 +483,7 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641550461820975,
+              "end_ns": 4647310791982468,
               "major_faults": 0,
               "minor_faults": 0,
               "order_index": 22,
@@ -495,9 +495,9 @@
               "shape": [
                 65536
               ],
-              "start_ns": 4641550461357279,
-              "thread_cpu_ns": 465313,
-              "wall_ns": 463696,
+              "start_ns": 4647310791512772,
+              "thread_cpu_ns": 471304,
+              "wall_ns": 469696,
               "warmup": false
             },
             {
@@ -505,7 +505,7 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641550462931652,
+              "end_ns": 4647310793101952,
               "major_faults": 0,
               "minor_faults": 0,
               "order_index": 24,
@@ -517,9 +517,9 @@
               "shape": [
                 65536
               ],
-              "start_ns": 4641550462480670,
-              "thread_cpu_ns": 452549,
-              "wall_ns": 450982,
+              "start_ns": 4647310792636714,
+              "thread_cpu_ns": 466725,
+              "wall_ns": 465238,
               "warmup": false
             },
             {
@@ -527,7 +527,7 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641550475613076,
+              "end_ns": 4647310802618178,
               "major_faults": 0,
               "minor_faults": 0,
               "order_index": 30,
@@ -539,9 +539,9 @@
               "shape": [
                 65536
               ],
-              "start_ns": 4641550475158618,
-              "thread_cpu_ns": 455925,
-              "wall_ns": 454458,
+              "start_ns": 4647310802156165,
+              "thread_cpu_ns": 463500,
+              "wall_ns": 462013,
               "warmup": false
             },
             {
@@ -549,7 +549,7 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641550488287346,
+              "end_ns": 4647310812155012,
               "major_faults": 0,
               "minor_faults": 0,
               "order_index": 36,
@@ -561,9 +561,9 @@
               "shape": [
                 65536
               ],
-              "start_ns": 4641550487815786,
-              "thread_cpu_ns": 473137,
-              "wall_ns": 471560,
+              "start_ns": 4647310811678513,
+              "thread_cpu_ns": 478127,
+              "wall_ns": 476499,
               "warmup": false
             },
             {
@@ -571,9 +571,9 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641550500938032,
+              "end_ns": 4647310821722775,
               "major_faults": 0,
-              "minor_faults": 0,
+              "minor_faults": 1,
               "order_index": 42,
               "output_bytes": 65536,
               "output_type": "ndarray",
@@ -583,9 +583,9 @@
               "shape": [
                 65536
               ],
-              "start_ns": 4641550500476020,
-              "thread_cpu_ns": 463720,
-              "wall_ns": 462012,
+              "start_ns": 4647310821246646,
+              "thread_cpu_ns": 477826,
+              "wall_ns": 476129,
               "warmup": false
             },
             {
@@ -593,7 +593,7 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641550521302312,
+              "end_ns": 4647310836969800,
               "major_faults": 0,
               "minor_faults": 0,
               "order_index": 51,
@@ -605,9 +605,9 @@
               "shape": [
                 65536
               ],
-              "start_ns": 4641550520840080,
-              "thread_cpu_ns": 463810,
-              "wall_ns": 462232,
+              "start_ns": 4647310836509261,
+              "thread_cpu_ns": 462026,
+              "wall_ns": 460539,
               "warmup": false
             },
             {
@@ -615,9 +615,9 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641550529794837,
+              "end_ns": 4647310843328144,
               "major_faults": 0,
-              "minor_faults": 0,
+              "minor_faults": 1,
               "order_index": 55,
               "output_bytes": 65536,
               "output_type": "ndarray",
@@ -627,9 +627,9 @@
               "shape": [
                 65536
               ],
-              "start_ns": 4641550529334368,
-              "thread_cpu_ns": 462207,
-              "wall_ns": 460469,
+              "start_ns": 4647310842845914,
+              "thread_cpu_ns": 483857,
+              "wall_ns": 482230,
               "warmup": false
             },
             {
@@ -637,7 +637,7 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641550538771606,
+              "end_ns": 4647310850194747,
               "major_faults": 0,
               "minor_faults": 0,
               "order_index": 60,
@@ -649,9 +649,9 @@
               "shape": [
                 65536
               ],
-              "start_ns": 4641550538316367,
-              "thread_cpu_ns": 456706,
-              "wall_ns": 455239,
+              "start_ns": 4647310849721654,
+              "thread_cpu_ns": 474570,
+              "wall_ns": 473093,
               "warmup": false
             },
             {
@@ -659,7 +659,7 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641550563519043,
+              "end_ns": 4647310868601658,
               "major_faults": 0,
               "minor_faults": 0,
               "order_index": 71,
@@ -671,9 +671,9 @@
               "shape": [
                 65536
               ],
-              "start_ns": 4641550563056489,
-              "thread_cpu_ns": 464361,
-              "wall_ns": 462554,
+              "start_ns": 4647310868132362,
+              "thread_cpu_ns": 471193,
+              "wall_ns": 469296,
               "warmup": false
             },
             {
@@ -681,7 +681,7 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641550564603019,
+              "end_ns": 4647310869690063,
               "major_faults": 0,
               "minor_faults": 0,
               "order_index": 73,
@@ -693,9 +693,9 @@
               "shape": [
                 65536
               ],
-              "start_ns": 4641550564154372,
-              "thread_cpu_ns": 450185,
-              "wall_ns": 448647,
+              "start_ns": 4647310869234322,
+              "thread_cpu_ns": 457297,
+              "wall_ns": 455741,
               "warmup": false
             },
             {
@@ -703,7 +703,7 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641550583798693,
+              "end_ns": 4647310883872438,
               "major_faults": 0,
               "minor_faults": 0,
               "order_index": 80,
@@ -715,19 +715,19 @@
               "shape": [
                 65536
               ],
-              "start_ns": 4641550583337492,
-              "thread_cpu_ns": 462858,
-              "wall_ns": 461201,
+              "start_ns": 4647310883403923,
+              "thread_cpu_ns": 470151,
+              "wall_ns": 468515,
               "warmup": false
             }
           ],
           "summary": {
-            "max_wall_ns": 484905,
+            "max_wall_ns": 482230,
             "median_major_faults": 0.0,
             "median_minor_faults": 0.0,
-            "median_thread_cpu_ns": 463289.0,
-            "median_wall_ns": 461606.5,
-            "min_wall_ns": 448647
+            "median_thread_cpu_ns": 470672.0,
+            "median_wall_ns": 468905.5,
+            "min_wall_ns": 383233
           },
           "warmups": [
             {
@@ -735,9 +735,9 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641550425124026,
+              "end_ns": 4647310765306026,
               "major_faults": 0,
-              "minor_faults": 7,
+              "minor_faults": 6,
               "order_index": 5,
               "output_bytes": 65536,
               "output_type": "ndarray",
@@ -747,9 +747,9 @@
               "shape": [
                 65536
               ],
-              "start_ns": 4641550424678796,
-              "thread_cpu_ns": 446647,
-              "wall_ns": 445230,
+              "start_ns": 4647310764895381,
+              "thread_cpu_ns": 412092,
+              "wall_ns": 410645,
               "warmup": true
             },
             {
@@ -757,7 +757,7 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641550430090854,
+              "end_ns": 4647310769217510,
               "major_faults": 0,
               "minor_faults": 0,
               "order_index": 9,
@@ -769,9 +769,9 @@
               "shape": [
                 65536
               ],
-              "start_ns": 4641550429712380,
-              "thread_cpu_ns": 379723,
-              "wall_ns": 378474,
+              "start_ns": 4647310768837503,
+              "thread_cpu_ns": 381325,
+              "wall_ns": 380007,
               "warmup": true
             }
           ]
@@ -786,7 +786,7 @@
               "backing_type": "bytes",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550437684552,
+              "end_ns": 4647310774708767,
               "format": "B",
               "major_faults": 0,
               "minor_faults": 2,
@@ -798,16 +798,16 @@
               "shape": [
                 65536
               ],
-              "start_ns": 4641550437299725,
-              "thread_cpu_ns": 386304,
-              "wall_ns": 384827,
+              "start_ns": 4647310774325093,
+              "thread_cpu_ns": 385092,
+              "wall_ns": 383674,
               "warmup": false
             },
             {
               "backing_type": "bytes",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550462396661,
+              "end_ns": 4647310792558576,
               "format": "B",
               "major_faults": 0,
               "minor_faults": 0,
@@ -819,16 +819,16 @@
               "shape": [
                 65536
               ],
-              "start_ns": 4641550461931623,
-              "thread_cpu_ns": 466765,
-              "wall_ns": 465038,
+              "start_ns": 4647310792098437,
+              "thread_cpu_ns": 461896,
+              "wall_ns": 460139,
               "warmup": false
             },
             {
               "backing_type": "bytes",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550470823502,
+              "end_ns": 4647310798876704,
               "format": "B",
               "major_faults": 0,
               "minor_faults": 0,
@@ -840,16 +840,16 @@
               "shape": [
                 65536
               ],
-              "start_ns": 4641550470362943,
-              "thread_cpu_ns": 462167,
-              "wall_ns": 460559,
+              "start_ns": 4647310798410003,
+              "thread_cpu_ns": 468268,
+              "wall_ns": 466701,
               "warmup": false
             },
             {
               "backing_type": "bytes",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550483557305,
+              "end_ns": 4647310808461459,
               "format": "B",
               "major_faults": 0,
               "minor_faults": 0,
@@ -861,16 +861,16 @@
               "shape": [
                 65536
               ],
-              "start_ns": 4641550483096345,
-              "thread_cpu_ns": 462808,
-              "wall_ns": 460960,
+              "start_ns": 4647310807984138,
+              "thread_cpu_ns": 478988,
+              "wall_ns": 477321,
               "warmup": false
             },
             {
               "backing_type": "bytes",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550488861240,
+              "end_ns": 4647310812733174,
               "format": "B",
               "major_faults": 0,
               "minor_faults": 0,
@@ -882,16 +882,16 @@
               "shape": [
                 65536
               ],
-              "start_ns": 4641550488406682,
-              "thread_cpu_ns": 456236,
-              "wall_ns": 454558,
+              "start_ns": 4647310812273416,
+              "thread_cpu_ns": 461345,
+              "wall_ns": 459758,
               "warmup": false
             },
             {
               "backing_type": "bytes",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550501494062,
+              "end_ns": 4647310822280518,
               "format": "B",
               "major_faults": 0,
               "minor_faults": 0,
@@ -903,19 +903,19 @@
               "shape": [
                 65536
               ],
-              "start_ns": 4641550501041037,
-              "thread_cpu_ns": 454743,
-              "wall_ns": 453025,
+              "start_ns": 4647310821812334,
+              "thread_cpu_ns": 469731,
+              "wall_ns": 468184,
               "warmup": false
             },
             {
               "backing_type": "bytes",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550520757273,
+              "end_ns": 4647310836430081,
               "format": "B",
               "major_faults": 0,
-              "minor_faults": 1,
+              "minor_faults": 0,
               "order_index": 50,
               "output_bytes": 65536,
               "output_type": "memoryview",
@@ -924,16 +924,16 @@
               "shape": [
                 65536
               ],
-              "start_ns": 4641550520289280,
-              "thread_cpu_ns": 469761,
-              "wall_ns": 467993,
+              "start_ns": 4647310835943953,
+              "thread_cpu_ns": 487815,
+              "wall_ns": 486128,
               "warmup": false
             },
             {
               "backing_type": "bytes",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550530358642,
+              "end_ns": 4647310843883963,
               "format": "B",
               "major_faults": 0,
               "minor_faults": 0,
@@ -945,19 +945,19 @@
               "shape": [
                 65536
               ],
-              "start_ns": 4641550529893914,
-              "thread_cpu_ns": 466365,
-              "wall_ns": 464728,
+              "start_ns": 4647310843424095,
+              "thread_cpu_ns": 461426,
+              "wall_ns": 459868,
               "warmup": false
             },
             {
               "backing_type": "bytes",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550543012404,
+              "end_ns": 4647310853349483,
               "format": "B",
               "major_faults": 0,
-              "minor_faults": 1,
+              "minor_faults": 0,
               "order_index": 62,
               "output_bytes": 65536,
               "output_type": "memoryview",
@@ -966,16 +966,16 @@
               "shape": [
                 65536
               ],
-              "start_ns": 4641550542538359,
-              "thread_cpu_ns": 475652,
-              "wall_ns": 474045,
+              "start_ns": 4647310852868495,
+              "thread_cpu_ns": 482575,
+              "wall_ns": 480988,
               "warmup": false
             },
             {
               "backing_type": "bytes",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550551425398,
+              "end_ns": 4647310859666299,
               "format": "B",
               "major_faults": 0,
               "minor_faults": 0,
@@ -987,16 +987,16 @@
               "shape": [
                 65536
               ],
-              "start_ns": 4641550550955942,
-              "thread_cpu_ns": 471154,
-              "wall_ns": 469456,
+              "start_ns": 4647310859200369,
+              "thread_cpu_ns": 467537,
+              "wall_ns": 465930,
               "warmup": false
             },
             {
               "backing_type": "bytes",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550564073179,
+              "end_ns": 4647310869156996,
               "format": "B",
               "major_faults": 0,
               "minor_faults": 0,
@@ -1008,16 +1008,16 @@
               "shape": [
                 65536
               ],
-              "start_ns": 4641550563613641,
-              "thread_cpu_ns": 461125,
-              "wall_ns": 459538,
+              "start_ns": 4647310868688161,
+              "thread_cpu_ns": 470372,
+              "wall_ns": 468835,
               "warmup": false
             },
             {
               "backing_type": "bytes",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550584877851,
+              "end_ns": 4647310884960702,
               "format": "B",
               "major_faults": 0,
               "minor_faults": 0,
@@ -1029,26 +1029,26 @@
               "shape": [
                 65536
               ],
-              "start_ns": 4641550584431177,
-              "thread_cpu_ns": 448090,
-              "wall_ns": 446674,
+              "start_ns": 4647310884506565,
+              "thread_cpu_ns": 455584,
+              "wall_ns": 454137,
               "warmup": false
             }
           ],
           "summary": {
-            "max_wall_ns": 474045,
+            "max_wall_ns": 486128,
             "median_major_faults": 0.0,
             "median_minor_faults": 0.0,
-            "median_thread_cpu_ns": 462487.5,
-            "median_wall_ns": 460759.5,
-            "min_wall_ns": 384827
+            "median_thread_cpu_ns": 467902.5,
+            "median_wall_ns": 466315.5,
+            "min_wall_ns": 383674
           },
           "warmups": [
             {
               "backing_type": "bytes",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550328810224,
+              "end_ns": 4647310666849289,
               "format": "B",
               "major_faults": 0,
               "minor_faults": 0,
@@ -1060,16 +1060,16 @@
               "shape": [
                 65536
               ],
-              "start_ns": 4641550328343323,
-              "thread_cpu_ns": 469170,
-              "wall_ns": 466901,
+              "start_ns": 4647310666385604,
+              "thread_cpu_ns": 466114,
+              "wall_ns": 463685,
               "warmup": true
             },
             {
               "backing_type": "bytes",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550429639752,
+              "end_ns": 4647310768765778,
               "format": "B",
               "major_faults": 0,
               "minor_faults": 1,
@@ -1081,9 +1081,9 @@
               "shape": [
                 65536
               ],
-              "start_ns": 4641550429256298,
-              "thread_cpu_ns": 384822,
-              "wall_ns": 383454,
+              "start_ns": 4647310768383716,
+              "thread_cpu_ns": 383519,
+              "wall_ns": 382062,
               "warmup": true
             }
           ]
@@ -1098,7 +1098,7 @@
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550449704828,
+              "end_ns": 4647310783207122,
               "major_faults": 0,
               "minor_faults": 0,
               "order_index": 17,
@@ -1106,33 +1106,33 @@
               "output_type": "bytes",
               "readonly": true,
               "round": 0,
-              "start_ns": 4641550449250981,
-              "thread_cpu_ns": 455484,
-              "wall_ns": 453847,
+              "start_ns": 4647310782798310,
+              "thread_cpu_ns": 410129,
+              "wall_ns": 408812,
               "warmup": false
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550457625303,
+              "end_ns": 4647310788832181,
               "major_faults": 0,
-              "minor_faults": 2,
+              "minor_faults": 1,
               "order_index": 20,
               "output_bytes": 65536,
               "output_type": "bytes",
               "readonly": true,
               "round": 1,
-              "start_ns": 4641550457153412,
-              "thread_cpu_ns": 473528,
-              "wall_ns": 471891,
+              "start_ns": 4647310788357685,
+              "thread_cpu_ns": 476203,
+              "wall_ns": 474496,
               "warmup": false
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550475094376,
+              "end_ns": 4647310802095932,
               "major_faults": 0,
               "minor_faults": 0,
               "order_index": 29,
@@ -1140,16 +1140,16 @@
               "output_type": "bytes",
               "readonly": true,
               "round": 2,
-              "start_ns": 4641550474625110,
-              "thread_cpu_ns": 471034,
-              "wall_ns": 469266,
+              "start_ns": 4647310801620324,
+              "thread_cpu_ns": 477285,
+              "wall_ns": 475608,
               "warmup": false
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550484106342,
+              "end_ns": 4647310809013602,
               "major_faults": 0,
               "minor_faults": 0,
               "order_index": 34,
@@ -1157,16 +1157,16 @@
               "output_type": "bytes",
               "readonly": true,
               "round": 3,
-              "start_ns": 4641550483644249,
-              "thread_cpu_ns": 463679,
-              "wall_ns": 462093,
+              "start_ns": 4647310808544105,
+              "thread_cpu_ns": 470953,
+              "wall_ns": 469497,
               "warmup": false
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550496734335,
+              "end_ns": 4647310818549835,
               "major_faults": 0,
               "minor_faults": 0,
               "order_index": 40,
@@ -1174,33 +1174,33 @@
               "output_type": "bytes",
               "readonly": true,
               "round": 4,
-              "start_ns": 4641550496274828,
-              "thread_cpu_ns": 461075,
-              "wall_ns": 459507,
+              "start_ns": 4647310818084426,
+              "thread_cpu_ns": 467126,
+              "wall_ns": 465409,
               "warmup": false
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550509334265,
+              "end_ns": 4647310828025845,
               "major_faults": 0,
-              "minor_faults": 1,
+              "minor_faults": 0,
               "order_index": 46,
               "output_bytes": 65536,
               "output_type": "bytes",
               "readonly": true,
               "round": 5,
-              "start_ns": 4641550508859569,
-              "thread_cpu_ns": 476383,
-              "wall_ns": 474696,
+              "start_ns": 4647310827549646,
+              "thread_cpu_ns": 477856,
+              "wall_ns": 476199,
               "warmup": false
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550525580691,
+              "end_ns": 4647310840183106,
               "major_faults": 0,
               "minor_faults": 0,
               "order_index": 53,
@@ -1208,16 +1208,16 @@
               "output_type": "bytes",
               "readonly": true,
               "round": 6,
-              "start_ns": 4641550525120872,
-              "thread_cpu_ns": 461665,
-              "wall_ns": 459819,
+              "start_ns": 4647310839707328,
+              "thread_cpu_ns": 477425,
+              "wall_ns": 475778,
               "warmup": false
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550538252346,
+              "end_ns": 4647310849663174,
               "major_faults": 0,
               "minor_faults": 0,
               "order_index": 59,
@@ -1225,16 +1225,16 @@
               "output_type": "bytes",
               "readonly": true,
               "round": 7,
-              "start_ns": 4641550537783150,
-              "thread_cpu_ns": 470783,
-              "wall_ns": 469196,
+              "start_ns": 4647310849197525,
+              "thread_cpu_ns": 467297,
+              "wall_ns": 465649,
               "warmup": false
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550543561771,
+              "end_ns": 4647310853899993,
               "major_faults": 0,
               "minor_faults": 0,
               "order_index": 63,
@@ -1242,16 +1242,16 @@
               "output_type": "bytes",
               "readonly": true,
               "round": 8,
-              "start_ns": 4641550543109898,
-              "thread_cpu_ns": 453320,
-              "wall_ns": 451873,
+              "start_ns": 4647310853442559,
+              "thread_cpu_ns": 458940,
+              "wall_ns": 457434,
               "warmup": false
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550551962903,
+              "end_ns": 4647310860219463,
               "major_faults": 0,
               "minor_faults": 0,
               "order_index": 67,
@@ -1259,33 +1259,33 @@
               "output_type": "bytes",
               "readonly": true,
               "round": 9,
-              "start_ns": 4641550551511651,
-              "thread_cpu_ns": 452799,
-              "wall_ns": 451252,
+              "start_ns": 4647310859747933,
+              "thread_cpu_ns": 473057,
+              "wall_ns": 471530,
               "warmup": false
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550576131657,
+              "end_ns": 4647310878091123,
               "major_faults": 0,
-              "minor_faults": 0,
+              "minor_faults": 1,
               "order_index": 77,
               "output_bytes": 65536,
               "output_type": "bytes",
               "readonly": true,
               "round": 10,
-              "start_ns": 4641550575661850,
-              "thread_cpu_ns": 471303,
-              "wall_ns": 469807,
+              "start_ns": 4647310877613010,
+              "thread_cpu_ns": 479700,
+              "wall_ns": 478113,
               "warmup": false
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550584369160,
+              "end_ns": 4647310884447864,
               "major_faults": 0,
               "minor_faults": 0,
               "order_index": 81,
@@ -1293,43 +1293,43 @@
               "output_type": "bytes",
               "readonly": true,
               "round": 11,
-              "start_ns": 4641550583908240,
-              "thread_cpu_ns": 462527,
-              "wall_ns": 460920,
+              "start_ns": 4647310883977065,
+              "thread_cpu_ns": 472446,
+              "wall_ns": 470799,
               "warmup": false
             }
           ],
           "summary": {
-            "max_wall_ns": 474696,
+            "max_wall_ns": 478113,
             "median_major_faults": 0.0,
             "median_minor_faults": 0.0,
-            "median_thread_cpu_ns": 463103.0,
-            "median_wall_ns": 461506.5,
-            "min_wall_ns": 451252
+            "median_thread_cpu_ns": 472751.5,
+            "median_wall_ns": 471164.5,
+            "min_wall_ns": 408812
           },
           "warmups": [
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550416486387,
+              "end_ns": 4647310758544481,
               "major_faults": 0,
-              "minor_faults": 26,
+              "minor_faults": 27,
               "order_index": 2,
               "output_bytes": 65536,
               "output_type": "bytes",
               "readonly": true,
               "round": 0,
-              "start_ns": 4641550416024545,
-              "thread_cpu_ns": 463439,
-              "wall_ns": 461842,
+              "start_ns": 4647310758082970,
+              "thread_cpu_ns": 463118,
+              "wall_ns": 461511,
               "warmup": true
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550425595597,
+              "end_ns": 4647310765772286,
               "major_faults": 0,
               "minor_faults": 0,
               "order_index": 6,
@@ -1337,9 +1337,9 @@
               "output_type": "bytes",
               "readonly": true,
               "round": 1,
-              "start_ns": 4641550425224396,
-              "thread_cpu_ns": 372468,
-              "wall_ns": 371201,
+              "start_ns": 4647310765402268,
+              "thread_cpu_ns": 371286,
+              "wall_ns": 370018,
               "warmup": true
             }
           ]
@@ -1355,7 +1355,7 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641550448513098,
+              "end_ns": 4647310782210229,
               "major_faults": 0,
               "minor_faults": 1,
               "order_index": 15,
@@ -1367,9 +1367,9 @@
               "shape": [
                 65536
               ],
-              "start_ns": 4641550444966972,
-              "thread_cpu_ns": 878738,
-              "wall_ns": 3546126,
+              "start_ns": 4647310779799148,
+              "thread_cpu_ns": 748163,
+              "wall_ns": 2411081,
               "warmup": false
             },
             {
@@ -1377,9 +1377,9 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641550453322568,
+              "end_ns": 4647310785639834,
               "major_faults": 0,
-              "minor_faults": 1,
+              "minor_faults": 0,
               "order_index": 18,
               "output_bytes": 65536,
               "output_type": "ndarray",
@@ -1389,9 +1389,9 @@
               "shape": [
                 65536
               ],
-              "start_ns": 4641550449776283,
-              "thread_cpu_ns": 883427,
-              "wall_ns": 3546285,
+              "start_ns": 4647310783266534,
+              "thread_cpu_ns": 723606,
+              "wall_ns": 2373300,
               "warmup": false
             },
             {
@@ -1399,7 +1399,7 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641550474480377,
+              "end_ns": 4647310801480600,
               "major_faults": 0,
               "minor_faults": 1,
               "order_index": 28,
@@ -1411,9 +1411,9 @@
               "shape": [
                 65536
               ],
-              "start_ns": 4641550470928120,
-              "thread_cpu_ns": 877826,
-              "wall_ns": 3552257,
+              "start_ns": 4647310798978707,
+              "thread_cpu_ns": 887986,
+              "wall_ns": 2501893,
               "warmup": false
             },
             {
@@ -1421,7 +1421,7 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641550482940380,
+              "end_ns": 4647310807841739,
               "major_faults": 0,
               "minor_faults": 2,
               "order_index": 32,
@@ -1433,9 +1433,9 @@
               "shape": [
                 65536
               ],
-              "start_ns": 4641550479401048,
-              "thread_cpu_ns": 885642,
-              "wall_ns": 3539332,
+              "start_ns": 4647310805348262,
+              "thread_cpu_ns": 868859,
+              "wall_ns": 2493477,
               "warmup": false
             },
             {
@@ -1443,7 +1443,7 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641550500331196,
+              "end_ns": 4647310821104799,
               "major_faults": 0,
               "minor_faults": 0,
               "order_index": 41,
@@ -1455,9 +1455,9 @@
               "shape": [
                 65536
               ],
-              "start_ns": 4641550496803135,
-              "thread_cpu_ns": 868468,
-              "wall_ns": 3528061,
+              "start_ns": 4647310818616671,
+              "thread_cpu_ns": 884207,
+              "wall_ns": 2488128,
               "warmup": false
             },
             {
@@ -1465,7 +1465,7 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641550512872145,
+              "end_ns": 4647310830602099,
               "major_faults": 0,
               "minor_faults": 1,
               "order_index": 47,
@@ -1477,9 +1477,9 @@
               "shape": [
                 65536
               ],
-              "start_ns": 4641550509411100,
-              "thread_cpu_ns": 870452,
-              "wall_ns": 3461045,
+              "start_ns": 4647310828101888,
+              "thread_cpu_ns": 856886,
+              "wall_ns": 2500211,
               "warmup": false
             },
             {
@@ -1487,9 +1487,9 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641550524940652,
+              "end_ns": 4647310839566673,
               "major_faults": 0,
-              "minor_faults": 1,
+              "minor_faults": 2,
               "order_index": 52,
               "output_bytes": 65536,
               "output_type": "ndarray",
@@ -1499,9 +1499,9 @@
               "shape": [
                 65536
               ],
-              "start_ns": 4641550521406038,
-              "thread_cpu_ns": 877887,
-              "wall_ns": 3534614,
+              "start_ns": 4647310837076562,
+              "thread_cpu_ns": 893446,
+              "wall_ns": 2490111,
               "warmup": false
             },
             {
@@ -1509,9 +1509,9 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641550533982234,
+              "end_ns": 4647310846453374,
               "major_faults": 0,
-              "minor_faults": 2,
+              "minor_faults": 0,
               "order_index": 57,
               "output_bytes": 65536,
               "output_type": "ndarray",
@@ -1521,9 +1521,9 @@
               "shape": [
                 65536
               ],
-              "start_ns": 4641550530456567,
-              "thread_cpu_ns": 888136,
-              "wall_ns": 3525667,
+              "start_ns": 4647310843974064,
+              "thread_cpu_ns": 872907,
+              "wall_ns": 2479310,
               "warmup": false
             },
             {
@@ -1531,9 +1531,9 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641550550812992,
+              "end_ns": 4647310859056908,
               "major_faults": 0,
-              "minor_faults": 0,
+              "minor_faults": 1,
               "order_index": 65,
               "output_bytes": 65536,
               "output_type": "ndarray",
@@ -1543,9 +1543,9 @@
               "shape": [
                 65536
               ],
-              "start_ns": 4641550547308265,
-              "thread_cpu_ns": 844553,
-              "wall_ns": 3504727,
+              "start_ns": 4647310856575654,
+              "thread_cpu_ns": 872867,
+              "wall_ns": 2481254,
               "warmup": false
             },
             {
@@ -1553,9 +1553,9 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641550562903711,
+              "end_ns": 4647310867984122,
               "major_faults": 0,
-              "minor_faults": 0,
+              "minor_faults": 1,
               "order_index": 70,
               "output_bytes": 65536,
               "output_type": "ndarray",
@@ -1565,9 +1565,9 @@
               "shape": [
                 65536
               ],
-              "start_ns": 4641550559392772,
-              "thread_cpu_ns": 857237,
-              "wall_ns": 3510939,
+              "start_ns": 4647310865493199,
+              "thread_cpu_ns": 865794,
+              "wall_ns": 2490923,
               "warmup": false
             },
             {
@@ -1575,7 +1575,7 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641550568270514,
+              "end_ns": 4647310872282727,
               "major_faults": 0,
               "minor_faults": 0,
               "order_index": 74,
@@ -1587,9 +1587,9 @@
               "shape": [
                 65536
               ],
-              "start_ns": 4641550564706455,
-              "thread_cpu_ns": 881213,
-              "wall_ns": 3564059,
+              "start_ns": 4647310869779512,
+              "thread_cpu_ns": 880491,
+              "wall_ns": 2503215,
               "warmup": false
             },
             {
@@ -1597,7 +1597,7 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641550579631415,
+              "end_ns": 4647310880624466,
               "major_faults": 0,
               "minor_faults": 0,
               "order_index": 78,
@@ -1609,19 +1609,19 @@
               "shape": [
                 65536
               ],
-              "start_ns": 4641550576200597,
-              "thread_cpu_ns": 852919,
-              "wall_ns": 3430818,
+              "start_ns": 4647310878158310,
+              "thread_cpu_ns": 860303,
+              "wall_ns": 2466156,
               "warmup": false
             }
           ],
           "summary": {
-            "max_wall_ns": 3564059,
+            "max_wall_ns": 2503215,
             "median_major_faults": 0.0,
             "median_minor_faults": 1.0,
-            "median_thread_cpu_ns": 877856.5,
-            "median_wall_ns": 3531337.5,
-            "min_wall_ns": 3430818
+            "median_thread_cpu_ns": 870863.0,
+            "median_wall_ns": 2489119.5,
+            "min_wall_ns": 2373300
           },
           "warmups": [
             {
@@ -1629,7 +1629,7 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641550421033844,
+              "end_ns": 4647310762216724,
               "major_faults": 0,
               "minor_faults": 100,
               "order_index": 3,
@@ -1641,9 +1641,9 @@
               "shape": [
                 65536
               ],
-              "start_ns": 4641550416552342,
-              "thread_cpu_ns": 936968,
-              "wall_ns": 4481502,
+              "start_ns": 4647310758609995,
+              "thread_cpu_ns": 951323,
+              "wall_ns": 3606729,
               "warmup": true
             },
             {
@@ -1651,9 +1651,9 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641550429135701,
+              "end_ns": 4647310768261205,
               "major_faults": 0,
-              "minor_faults": 2,
+              "minor_faults": 1,
               "order_index": 7,
               "output_bytes": 65536,
               "output_type": "ndarray",
@@ -1663,9 +1663,9 @@
               "shape": [
                 65536
               ],
-              "start_ns": 4641550425658165,
-              "thread_cpu_ns": 751720,
-              "wall_ns": 3477536,
+              "start_ns": 4647310765835626,
+              "thread_cpu_ns": 752080,
+              "wall_ns": 2425579,
               "warmup": true
             }
           ]
@@ -1680,10 +1680,10 @@
               "backing_type": "ndarray",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550444827479,
+              "end_ns": 4647310779684020,
               "format": "B",
               "major_faults": 0,
-              "minor_faults": 0,
+              "minor_faults": 2,
               "order_index": 14,
               "output_bytes": 65536,
               "output_type": "memoryview",
@@ -1692,19 +1692,19 @@
               "shape": [
                 65536
               ],
-              "start_ns": 4641550441342649,
-              "thread_cpu_ns": 831609,
-              "wall_ns": 3484830,
+              "start_ns": 4647310777292525,
+              "thread_cpu_ns": 736021,
+              "wall_ns": 2391495,
               "warmup": false
             },
             {
               "backing_type": "ndarray",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550457022675,
+              "end_ns": 4647310788226137,
               "format": "B",
               "major_faults": 0,
-              "minor_faults": 1,
+              "minor_faults": 3,
               "order_index": 19,
               "output_bytes": 65536,
               "output_type": "memoryview",
@@ -1713,19 +1713,19 @@
               "shape": [
                 65536
               ],
-              "start_ns": 4641550453476249,
-              "thread_cpu_ns": 887524,
-              "wall_ns": 3546426,
+              "start_ns": 4647310785765892,
+              "thread_cpu_ns": 792075,
+              "wall_ns": 2460245,
               "warmup": false
             },
             {
               "backing_type": "ndarray",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550466573398,
+              "end_ns": 4647310795680380,
               "format": "B",
               "major_faults": 0,
-              "minor_faults": 1,
+              "minor_faults": 0,
               "order_index": 25,
               "output_bytes": 65536,
               "output_type": "memoryview",
@@ -1734,19 +1734,19 @@
               "shape": [
                 65536
               ],
-              "start_ns": 4641550463033624,
-              "thread_cpu_ns": 874150,
-              "wall_ns": 3539774,
+              "start_ns": 4647310793195799,
+              "thread_cpu_ns": 873338,
+              "wall_ns": 2484581,
               "warmup": false
             },
             {
               "backing_type": "ndarray",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550479263017,
+              "end_ns": 4647310805214058,
               "format": "B",
               "major_faults": 0,
-              "minor_faults": 0,
+              "minor_faults": 1,
               "order_index": 31,
               "output_bytes": 65536,
               "output_type": "memoryview",
@@ -1755,19 +1755,19 @@
               "shape": [
                 65536
               ],
-              "start_ns": 4641550475713024,
-              "thread_cpu_ns": 889739,
-              "wall_ns": 3549993,
+              "start_ns": 4647310802713077,
+              "thread_cpu_ns": 892113,
+              "wall_ns": 2500981,
               "warmup": false
             },
             {
               "backing_type": "ndarray",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550492496734,
+              "end_ns": 4647310815322262,
               "format": "B",
               "major_faults": 0,
-              "minor_faults": 1,
+              "minor_faults": 0,
               "order_index": 38,
               "output_bytes": 65536,
               "output_type": "memoryview",
@@ -1776,19 +1776,19 @@
               "shape": [
                 65536
               ],
-              "start_ns": 4641550488952242,
-              "thread_cpu_ns": 871334,
-              "wall_ns": 3544492,
+              "start_ns": 4647310812820579,
+              "thread_cpu_ns": 876364,
+              "wall_ns": 2501683,
               "warmup": false
             },
             {
               "backing_type": "ndarray",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550508730896,
+              "end_ns": 4647310827420372,
               "format": "B",
               "major_faults": 0,
-              "minor_faults": 1,
+              "minor_faults": 2,
               "order_index": 45,
               "output_bytes": 65536,
               "output_type": "memoryview",
@@ -1797,19 +1797,19 @@
               "shape": [
                 65536
               ],
-              "start_ns": 4641550505217132,
-              "thread_cpu_ns": 858470,
-              "wall_ns": 3513764,
+              "start_ns": 4647310824940931,
+              "thread_cpu_ns": 886152,
+              "wall_ns": 2479441,
               "warmup": false
             },
             {
               "backing_type": "ndarray",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550520159745,
+              "end_ns": 4647310835816603,
               "format": "B",
               "major_faults": 0,
-              "minor_faults": 1,
+              "minor_faults": 0,
               "order_index": 49,
               "output_bytes": 65536,
               "output_type": "memoryview",
@@ -1818,19 +1818,19 @@
               "shape": [
                 65536
               ],
-              "start_ns": 4641550516621925,
-              "thread_cpu_ns": 888165,
-              "wall_ns": 3537820,
+              "start_ns": 4647310833349235,
+              "thread_cpu_ns": 861896,
+              "wall_ns": 2467368,
               "warmup": false
             },
             {
               "backing_type": "ndarray",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550529203962,
+              "end_ns": 4647310842717822,
               "format": "B",
               "major_faults": 0,
-              "minor_faults": 1,
+              "minor_faults": 0,
               "order_index": 54,
               "output_bytes": 65536,
               "output_type": "memoryview",
@@ -1839,19 +1839,19 @@
               "shape": [
                 65536
               ],
-              "start_ns": 4641550525651965,
-              "thread_cpu_ns": 894018,
-              "wall_ns": 3551997,
+              "start_ns": 4647310840251075,
+              "thread_cpu_ns": 863159,
+              "wall_ns": 2466747,
               "warmup": false
             },
             {
               "backing_type": "ndarray",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550547172318,
+              "end_ns": 4647310856439387,
               "format": "B",
               "major_faults": 0,
-              "minor_faults": 1,
+              "minor_faults": 0,
               "order_index": 64,
               "output_bytes": 65536,
               "output_type": "memoryview",
@@ -1860,19 +1860,19 @@
               "shape": [
                 65536
               ],
-              "start_ns": 4641550543630531,
-              "thread_cpu_ns": 895189,
-              "wall_ns": 3541787,
+              "start_ns": 4647310853965957,
+              "thread_cpu_ns": 869009,
+              "wall_ns": 2473430,
               "warmup": false
             },
             {
               "backing_type": "ndarray",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550555603517,
+              "end_ns": 4647310862774868,
               "format": "B",
               "major_faults": 0,
-              "minor_faults": 1,
+              "minor_faults": 3,
               "order_index": 68,
               "output_bytes": 65536,
               "output_type": "memoryview",
@@ -1881,19 +1881,19 @@
               "shape": [
                 65536
               ],
-              "start_ns": 4641550552039278,
-              "thread_cpu_ns": 868357,
-              "wall_ns": 3564239,
+              "start_ns": 4647310860287121,
+              "thread_cpu_ns": 886812,
+              "wall_ns": 2487747,
               "warmup": false
             },
             {
               "backing_type": "ndarray",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550571934562,
+              "end_ns": 4647310874899868,
               "format": "B",
               "major_faults": 0,
-              "minor_faults": 1,
+              "minor_faults": 0,
               "order_index": 75,
               "output_bytes": 65536,
               "output_type": "memoryview",
@@ -1902,16 +1902,16 @@
               "shape": [
                 65536
               ],
-              "start_ns": 4641550568420427,
-              "thread_cpu_ns": 871305,
-              "wall_ns": 3514135,
+              "start_ns": 4647310872429885,
+              "thread_cpu_ns": 867968,
+              "wall_ns": 2469983,
               "warmup": false
             },
             {
               "backing_type": "ndarray",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550588437361,
+              "end_ns": 4647310887528340,
               "format": "B",
               "major_faults": 0,
               "minor_faults": 0,
@@ -1923,29 +1923,29 @@
               "shape": [
                 65536
               ],
-              "start_ns": 4641550584976998,
-              "thread_cpu_ns": 866415,
-              "wall_ns": 3460363,
+              "start_ns": 4647310885062645,
+              "thread_cpu_ns": 862247,
+              "wall_ns": 2465695,
               "warmup": false
             }
           ],
           "summary": {
-            "max_wall_ns": 3564239,
+            "max_wall_ns": 2501683,
             "median_major_faults": 0.0,
-            "median_minor_faults": 1.0,
-            "median_thread_cpu_ns": 872742.0,
-            "median_wall_ns": 3540780.5,
-            "min_wall_ns": 3460363
+            "median_minor_faults": 0.0,
+            "median_thread_cpu_ns": 868488.5,
+            "median_wall_ns": 2471706.5,
+            "min_wall_ns": 2391495
           },
           "warmups": [
             {
               "backing_type": "ndarray",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550415709100,
+              "end_ns": 4647310757740874,
               "format": "B",
               "major_faults": 0,
-              "minor_faults": 9641,
+              "minor_faults": 10035,
               "order_index": 1,
               "output_bytes": 65536,
               "output_type": "memoryview",
@@ -1954,16 +1954,16 @@
               "shape": [
                 65536
               ],
-              "start_ns": 4641550328995724,
-              "thread_cpu_ns": 85824316,
-              "wall_ns": 86713376,
+              "start_ns": 4647310667043306,
+              "thread_cpu_ns": 87363483,
+              "wall_ns": 90697568,
               "warmup": true
             },
             {
               "backing_type": "ndarray",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550437191381,
+              "end_ns": 4647310774213302,
               "format": "B",
               "major_faults": 0,
               "minor_faults": 0,
@@ -1975,9 +1975,9 @@
               "shape": [
                 65536
               ],
-              "start_ns": 4641550433739153,
-              "thread_cpu_ns": 746870,
-              "wall_ns": 3452228,
+              "start_ns": 4647310771808712,
+              "thread_cpu_ns": 753222,
+              "wall_ns": 2404590,
               "warmup": true
             }
           ]
@@ -1992,41 +1992,41 @@
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550441257268,
+              "end_ns": 4647310777215069,
               "major_faults": 0,
-              "minor_faults": 3,
+              "minor_faults": 2,
               "order_index": 13,
               "output_bytes": 65536,
               "output_type": "bytes",
               "readonly": true,
               "round": 0,
-              "start_ns": 4641550437760495,
-              "thread_cpu_ns": 795653,
-              "wall_ns": 3496773,
+              "start_ns": 4647310774784891,
+              "thread_cpu_ns": 774763,
+              "wall_ns": 2430178,
               "warmup": false
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550461271427,
+              "end_ns": 4647310791428423,
               "major_faults": 0,
-              "minor_faults": 2,
+              "minor_faults": 1,
               "order_index": 21,
               "output_bytes": 65536,
               "output_type": "bytes",
               "readonly": true,
               "round": 1,
-              "start_ns": 4641550457698060,
-              "thread_cpu_ns": 916810,
-              "wall_ns": 3573367,
+              "start_ns": 4647310788901672,
+              "thread_cpu_ns": 913101,
+              "wall_ns": 2526751,
               "warmup": false
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550470278213,
+              "end_ns": 4647310798327127,
               "major_faults": 0,
               "minor_faults": 1,
               "order_index": 26,
@@ -2034,16 +2034,16 @@
               "output_type": "bytes",
               "readonly": true,
               "round": 2,
-              "start_ns": 4641550466709585,
-              "thread_cpu_ns": 912871,
-              "wall_ns": 3568628,
+              "start_ns": 4647310795816897,
+              "thread_cpu_ns": 899637,
+              "wall_ns": 2510230,
               "warmup": false
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550487729383,
+              "end_ns": 4647310811594805,
               "major_faults": 0,
               "minor_faults": 1,
               "order_index": 35,
@@ -2051,16 +2051,16 @@
               "output_type": "bytes",
               "readonly": true,
               "round": 3,
-              "start_ns": 4641550484176705,
-              "thread_cpu_ns": 891964,
-              "wall_ns": 3552678,
+              "start_ns": 4647310809080899,
+              "thread_cpu_ns": 894027,
+              "wall_ns": 2513906,
               "warmup": false
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550496186421,
+              "end_ns": 4647310817989818,
               "major_faults": 0,
               "minor_faults": 1,
               "order_index": 39,
@@ -2068,33 +2068,33 @@
               "output_type": "bytes",
               "readonly": true,
               "round": 4,
-              "start_ns": 4641550492635145,
-              "thread_cpu_ns": 915637,
-              "wall_ns": 3551276,
+              "start_ns": 4647310815460984,
+              "thread_cpu_ns": 893656,
+              "wall_ns": 2528834,
               "warmup": false
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550505126290,
+              "end_ns": 4647310824850420,
               "major_faults": 0,
-              "minor_faults": 0,
+              "minor_faults": 1,
               "order_index": 44,
               "output_bytes": 65536,
               "output_type": "bytes",
               "readonly": true,
               "round": 5,
-              "start_ns": 4641550501583781,
-              "thread_cpu_ns": 885360,
-              "wall_ns": 3542509,
+              "start_ns": 4647310822366661,
+              "thread_cpu_ns": 898356,
+              "wall_ns": 2483759,
               "warmup": false
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550516529471,
+              "end_ns": 4647310833259666,
               "major_faults": 0,
               "minor_faults": 1,
               "order_index": 48,
@@ -2102,33 +2102,33 @@
               "output_type": "bytes",
               "readonly": true,
               "round": 6,
-              "start_ns": 4641550513034702,
-              "thread_cpu_ns": 878868,
-              "wall_ns": 3494769,
+              "start_ns": 4647310830750489,
+              "thread_cpu_ns": 908916,
+              "wall_ns": 2509177,
               "warmup": false
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550537697559,
+              "end_ns": 4647310849113717,
               "major_faults": 0,
-              "minor_faults": 0,
+              "minor_faults": 3,
               "order_index": 58,
               "output_bytes": 65536,
               "output_type": "bytes",
               "readonly": true,
               "round": 7,
-              "start_ns": 4641550534145422,
-              "thread_cpu_ns": 873828,
-              "wall_ns": 3552137,
+              "start_ns": 4647310846602686,
+              "thread_cpu_ns": 907313,
+              "wall_ns": 2511031,
               "warmup": false
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550542454220,
+              "end_ns": 4647310852784276,
               "major_faults": 0,
               "minor_faults": 0,
               "order_index": 61,
@@ -2136,50 +2136,50 @@
               "output_type": "bytes",
               "readonly": true,
               "round": 8,
-              "start_ns": 4641550538887605,
-              "thread_cpu_ns": 877346,
-              "wall_ns": 3566615,
+              "start_ns": 4647310850305837,
+              "thread_cpu_ns": 871174,
+              "wall_ns": 2478439,
               "warmup": false
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550559301249,
+              "end_ns": 4647310865404151,
               "major_faults": 0,
-              "minor_faults": 3,
+              "minor_faults": 0,
               "order_index": 69,
               "output_bytes": 65536,
               "output_type": "bytes",
               "readonly": true,
               "round": 9,
-              "start_ns": 4641550555742039,
-              "thread_cpu_ns": 907461,
-              "wall_ns": 3559210,
+              "start_ns": 4647310862909862,
+              "thread_cpu_ns": 878116,
+              "wall_ns": 2494289,
               "warmup": false
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550575569235,
+              "end_ns": 4647310877521387,
               "major_faults": 0,
-              "minor_faults": 1,
+              "minor_faults": 0,
               "order_index": 76,
               "output_bytes": 65536,
               "output_type": "bytes",
               "readonly": true,
               "round": 10,
-              "start_ns": 4641550572079766,
-              "thread_cpu_ns": 864502,
-              "wall_ns": 3489469,
+              "start_ns": 4647310875048289,
+              "thread_cpu_ns": 868470,
+              "wall_ns": 2473098,
               "warmup": false
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550583252111,
+              "end_ns": 4647310883321528,
               "major_faults": 0,
               "minor_faults": 0,
               "order_index": 79,
@@ -2187,26 +2187,26 @@
               "output_type": "bytes",
               "readonly": true,
               "round": 11,
-              "start_ns": 4641550579783251,
-              "thread_cpu_ns": 885401,
-              "wall_ns": 3468860,
+              "start_ns": 4647310880774399,
+              "thread_cpu_ns": 928171,
+              "wall_ns": 2547129,
               "warmup": false
             }
           ],
           "summary": {
-            "max_wall_ns": 3573367,
+            "max_wall_ns": 2547129,
             "median_major_faults": 0.0,
             "median_minor_faults": 1.0,
-            "median_thread_cpu_ns": 885380.5,
-            "median_wall_ns": 3551706.5,
-            "min_wall_ns": 3468860
+            "median_thread_cpu_ns": 896191.5,
+            "median_wall_ns": 2509703.5,
+            "min_wall_ns": 2430178
           },
           "warmups": [
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550424604335,
+              "end_ns": 4647310764820610,
               "major_faults": 0,
               "minor_faults": 1,
               "order_index": 4,
@@ -2214,26 +2214,26 @@
               "output_type": "bytes",
               "readonly": true,
               "round": 0,
-              "start_ns": 4641550421181492,
-              "thread_cpu_ns": 753845,
-              "wall_ns": 3422843,
+              "start_ns": 4647310762366066,
+              "thread_cpu_ns": 761119,
+              "wall_ns": 2454544,
               "warmup": true
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550433660825,
+              "end_ns": 4647310771729713,
               "major_faults": 0,
-              "minor_faults": 0,
+              "minor_faults": 1,
               "order_index": 10,
               "output_bytes": 65536,
               "output_type": "bytes",
               "readonly": true,
               "round": 1,
-              "start_ns": 4641550430171066,
-              "thread_cpu_ns": 740859,
-              "wall_ns": 3489759,
+              "start_ns": 4647310769297972,
+              "thread_cpu_ns": 754746,
+              "wall_ns": 2431741,
               "warmup": true
             }
           ]
@@ -2686,7 +2686,7 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641550752205465,
+              "end_ns": 4647311043687913,
               "major_faults": 0,
               "minor_faults": 0,
               "order_index": 15,
@@ -2698,9 +2698,9 @@
               "shape": [
                 1048576
               ],
-              "start_ns": 4641550746294795,
-              "thread_cpu_ns": 5912247,
-              "wall_ns": 5910670,
+              "start_ns": 4647311037770161,
+              "thread_cpu_ns": 5919129,
+              "wall_ns": 5917752,
               "warmup": false
             },
             {
@@ -2708,7 +2708,7 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641550765616898,
+              "end_ns": 4647311055437946,
               "major_faults": 0,
               "minor_faults": 0,
               "order_index": 18,
@@ -2720,9 +2720,9 @@
               "shape": [
                 1048576
               ],
-              "start_ns": 4641550759701078,
-              "thread_cpu_ns": 5917546,
-              "wall_ns": 5915820,
+              "start_ns": 4647311049523460,
+              "thread_cpu_ns": 5916013,
+              "wall_ns": 5914486,
               "warmup": false
             },
             {
@@ -2730,7 +2730,7 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641550794778819,
+              "end_ns": 4647311082063232,
               "major_faults": 0,
               "minor_faults": 0,
               "order_index": 24,
@@ -2742,9 +2742,9 @@
               "shape": [
                 1048576
               ],
-              "start_ns": 4641550788860494,
-              "thread_cpu_ns": 5919951,
-              "wall_ns": 5918325,
+              "start_ns": 4647311076145650,
+              "thread_cpu_ns": 5919189,
+              "wall_ns": 5917582,
               "warmup": false
             },
             {
@@ -2752,7 +2752,7 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641550837264808,
+              "end_ns": 4647311120290081,
               "major_faults": 0,
               "minor_faults": 0,
               "order_index": 33,
@@ -2764,9 +2764,9 @@
               "shape": [
                 1048576
               ],
-              "start_ns": 4641550831358295,
-              "thread_cpu_ns": 5908058,
-              "wall_ns": 5906513,
+              "start_ns": 4647311114340268,
+              "thread_cpu_ns": 5951240,
+              "wall_ns": 5949813,
               "warmup": false
             },
             {
@@ -2774,7 +2774,7 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641550876121464,
+              "end_ns": 4647311155801433,
               "major_faults": 0,
               "minor_faults": 0,
               "order_index": 41,
@@ -2786,9 +2786,9 @@
               "shape": [
                 1048576
               ],
-              "start_ns": 4641550870213198,
-              "thread_cpu_ns": 5909652,
-              "wall_ns": 5908266,
+              "start_ns": 4647311149886806,
+              "thread_cpu_ns": 5916084,
+              "wall_ns": 5914627,
               "warmup": false
             },
             {
@@ -2796,7 +2796,7 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641550901531030,
+              "end_ns": 4647311179591817,
               "major_faults": 0,
               "minor_faults": 0,
               "order_index": 46,
@@ -2808,9 +2808,9 @@
               "shape": [
                 1048576
               ],
-              "start_ns": 4641550895622384,
-              "thread_cpu_ns": 5910183,
-              "wall_ns": 5908646,
+              "start_ns": 4647311173677771,
+              "thread_cpu_ns": 5915563,
+              "wall_ns": 5914046,
               "warmup": false
             },
             {
@@ -2818,7 +2818,7 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641550930670118,
+              "end_ns": 4647311206209117,
               "major_faults": 0,
               "minor_faults": 0,
               "order_index": 52,
@@ -2830,9 +2830,9 @@
               "shape": [
                 1048576
               ],
-              "start_ns": 4641550924752805,
-              "thread_cpu_ns": 5918759,
-              "wall_ns": 5917313,
+              "start_ns": 4647311200305592,
+              "thread_cpu_ns": 5904913,
+              "wall_ns": 5903525,
               "warmup": false
             },
             {
@@ -2840,7 +2840,7 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641550957328442,
+              "end_ns": 4647311229523102,
               "major_faults": 0,
               "minor_faults": 0,
               "order_index": 58,
@@ -2852,9 +2852,9 @@
               "shape": [
                 1048576
               ],
-              "start_ns": 4641550951413955,
-              "thread_cpu_ns": 5916004,
-              "wall_ns": 5914487,
+              "start_ns": 4647311223606542,
+              "thread_cpu_ns": 5918017,
+              "wall_ns": 5916560,
               "warmup": false
             },
             {
@@ -2862,7 +2862,7 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641550969461641,
+              "end_ns": 4647311241668802,
               "major_faults": 0,
               "minor_faults": 0,
               "order_index": 60,
@@ -2874,9 +2874,9 @@
               "shape": [
                 1048576
               ],
-              "start_ns": 4641550963563845,
-              "thread_cpu_ns": 5899172,
-              "wall_ns": 5897796,
+              "start_ns": 4647311235770306,
+              "thread_cpu_ns": 5899873,
+              "wall_ns": 5898496,
               "warmup": false
             },
             {
@@ -2884,7 +2884,7 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641551002195947,
+              "end_ns": 4647311271010236,
               "major_faults": 0,
               "minor_faults": 0,
               "order_index": 67,
@@ -2896,9 +2896,9 @@
               "shape": [
                 1048576
               ],
-              "start_ns": 4641550996284356,
-              "thread_cpu_ns": 5913049,
-              "wall_ns": 5911591,
+              "start_ns": 4647311265102202,
+              "thread_cpu_ns": 5909552,
+              "wall_ns": 5908034,
               "warmup": false
             },
             {
@@ -2906,7 +2906,7 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641551034829724,
+              "end_ns": 4647311300308468,
               "major_faults": 0,
               "minor_faults": 0,
               "order_index": 74,
@@ -2918,9 +2918,9 @@
               "shape": [
                 1048576
               ],
-              "start_ns": 4641551028899166,
-              "thread_cpu_ns": 5932034,
-              "wall_ns": 5930558,
+              "start_ns": 4647311294393801,
+              "thread_cpu_ns": 5916004,
+              "wall_ns": 5914667,
               "warmup": false
             },
             {
@@ -2928,7 +2928,7 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641551062692993,
+              "end_ns": 4647311327342495,
               "major_faults": 0,
               "minor_faults": 0,
               "order_index": 79,
@@ -2940,19 +2940,19 @@
               "shape": [
                 1048576
               ],
-              "start_ns": 4641551056802541,
-              "thread_cpu_ns": 5891918,
-              "wall_ns": 5890452,
+              "start_ns": 4647311321442427,
+              "thread_cpu_ns": 5901436,
+              "wall_ns": 5900068,
               "warmup": false
             }
           ],
           "summary": {
-            "max_wall_ns": 5930558,
+            "max_wall_ns": 5949813,
             "median_major_faults": 0.0,
             "median_minor_faults": 0.0,
-            "median_thread_cpu_ns": 5912648.0,
-            "median_wall_ns": 5911130.5,
-            "min_wall_ns": 5890452
+            "median_thread_cpu_ns": 5916008.5,
+            "median_wall_ns": 5914556.5,
+            "min_wall_ns": 5898496
           },
           "warmups": [
             {
@@ -2960,7 +2960,7 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641550701178280,
+              "end_ns": 4647310996054236,
               "major_faults": 0,
               "minor_faults": 0,
               "order_index": 5,
@@ -2972,9 +2972,9 @@
               "shape": [
                 1048576
               ],
-              "start_ns": 4641550695265015,
-              "thread_cpu_ns": 5914731,
-              "wall_ns": 5913265,
+              "start_ns": 4647310990136694,
+              "thread_cpu_ns": 5919099,
+              "wall_ns": 5917542,
               "warmup": true
             },
             {
@@ -2982,7 +2982,7 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641550730403681,
+              "end_ns": 4647311022703637,
               "major_faults": 0,
               "minor_faults": 0,
               "order_index": 11,
@@ -2994,9 +2994,9 @@
               "shape": [
                 1048576
               ],
-              "start_ns": 4641550724468715,
-              "thread_cpu_ns": 5936472,
-              "wall_ns": 5934966,
+              "start_ns": 4647311016789352,
+              "thread_cpu_ns": 5915663,
+              "wall_ns": 5914285,
               "warmup": true
             }
           ]
@@ -3011,7 +3011,7 @@
               "backing_type": "bytes",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550742475284,
+              "end_ns": 4647311034788893,
               "format": "B",
               "major_faults": 0,
               "minor_faults": 0,
@@ -3023,16 +3023,16 @@
               "shape": [
                 1048576
               ],
-              "start_ns": 4641550736581024,
-              "thread_cpu_ns": 5895586,
-              "wall_ns": 5894260,
+              "start_ns": 4647311028889275,
+              "thread_cpu_ns": 5901145,
+              "wall_ns": 5899618,
               "warmup": false
             },
             {
               "backing_type": "bytes",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550779023862,
+              "end_ns": 4647311067134068,
               "format": "B",
               "major_faults": 0,
               "minor_faults": 0,
@@ -3044,16 +3044,16 @@
               "shape": [
                 1048576
               ],
-              "start_ns": 4641550773111027,
-              "thread_cpu_ns": 5914421,
-              "wall_ns": 5912835,
+              "start_ns": 4647311061223819,
+              "thread_cpu_ns": 5911806,
+              "wall_ns": 5910249,
               "warmup": false
             },
             {
               "backing_type": "bytes",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550810565095,
+              "end_ns": 4647311096971818,
               "format": "B",
               "major_faults": 0,
               "minor_faults": 0,
@@ -3065,16 +3065,16 @@
               "shape": [
                 1048576
               ],
-              "start_ns": 4641550804659855,
-              "thread_cpu_ns": 5906746,
-              "wall_ns": 5905240,
+              "start_ns": 4647311091063434,
+              "thread_cpu_ns": 5909932,
+              "wall_ns": 5908384,
               "warmup": false
             },
             {
               "backing_type": "bytes",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550843347022,
+              "end_ns": 4647311126375479,
               "format": "B",
               "major_faults": 0,
               "minor_faults": 0,
@@ -3086,16 +3086,16 @@
               "shape": [
                 1048576
               ],
-              "start_ns": 4641550837451610,
-              "thread_cpu_ns": 5896857,
-              "wall_ns": 5895412,
+              "start_ns": 4647311120474459,
+              "thread_cpu_ns": 5902358,
+              "wall_ns": 5901020,
               "warmup": false
             },
             {
               "backing_type": "bytes",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550853121367,
+              "end_ns": 4647311135317561,
               "format": "B",
               "major_faults": 0,
               "minor_faults": 0,
@@ -3107,16 +3107,16 @@
               "shape": [
                 1048576
               ],
-              "start_ns": 4641550847216137,
-              "thread_cpu_ns": 5906837,
-              "wall_ns": 5905230,
+              "start_ns": 4647311129405460,
+              "thread_cpu_ns": 5913589,
+              "wall_ns": 5912101,
               "warmup": false
             },
             {
               "backing_type": "bytes",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550882206092,
+              "end_ns": 4647311161889697,
               "format": "B",
               "major_faults": 0,
               "minor_faults": 0,
@@ -3128,16 +3128,16 @@
               "shape": [
                 1048576
               ],
-              "start_ns": 4641550876312364,
-              "thread_cpu_ns": 5895184,
-              "wall_ns": 5893728,
+              "start_ns": 4647311155993656,
+              "thread_cpu_ns": 5897409,
+              "wall_ns": 5896041,
               "warmup": false
             },
             {
               "backing_type": "bytes",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550924564770,
+              "end_ns": 4647311200124290,
               "format": "B",
               "major_faults": 0,
               "minor_faults": 0,
@@ -3149,16 +3149,16 @@
               "shape": [
                 1048576
               ],
-              "start_ns": 4641550918649391,
-              "thread_cpu_ns": 5917306,
-              "wall_ns": 5915379,
+              "start_ns": 4647311194216917,
+              "thread_cpu_ns": 5908771,
+              "wall_ns": 5907373,
               "warmup": false
             },
             {
               "backing_type": "bytes",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550963396990,
+              "end_ns": 4647311235603291,
               "format": "B",
               "major_faults": 0,
               "minor_faults": 0,
@@ -3170,16 +3170,16 @@
               "shape": [
                 1048576
               ],
-              "start_ns": 4641550957507330,
-              "thread_cpu_ns": 5891117,
-              "wall_ns": 5889660,
+              "start_ns": 4647311229701569,
+              "thread_cpu_ns": 5903039,
+              "wall_ns": 5901722,
               "warmup": false
             },
             {
               "backing_type": "bytes",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550975535149,
+              "end_ns": 4647311247745684,
               "format": "B",
               "major_faults": 0,
               "minor_faults": 0,
@@ -3191,16 +3191,16 @@
               "shape": [
                 1048576
               ],
-              "start_ns": 4641550969641200,
-              "thread_cpu_ns": 5895375,
-              "wall_ns": 5893949,
+              "start_ns": 4647311241848150,
+              "thread_cpu_ns": 5898911,
+              "wall_ns": 5897534,
               "warmup": false
             },
             {
               "backing_type": "bytes",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641551008262091,
+              "end_ns": 4647311277089152,
               "format": "B",
               "major_faults": 0,
               "minor_faults": 0,
@@ -3212,16 +3212,16 @@
               "shape": [
                 1048576
               ],
-              "start_ns": 4641551002373833,
-              "thread_cpu_ns": 5889664,
-              "wall_ns": 5888258,
+              "start_ns": 4647311271190035,
+              "thread_cpu_ns": 5900514,
+              "wall_ns": 5899117,
               "warmup": false
             },
             {
               "backing_type": "bytes",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641551046890947,
+              "end_ns": 4647311312387782,
               "format": "B",
               "major_faults": 0,
               "minor_faults": 0,
@@ -3233,16 +3233,16 @@
               "shape": [
                 1048576
               ],
-              "start_ns": 4641551041006907,
-              "thread_cpu_ns": 5885507,
-              "wall_ns": 5884040,
+              "start_ns": 4647311306490980,
+              "thread_cpu_ns": 5898140,
+              "wall_ns": 5896802,
               "warmup": false
             },
             {
               "backing_type": "bytes",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641551056631578,
+              "end_ns": 4647311321270983,
               "format": "B",
               "major_faults": 0,
               "minor_faults": 0,
@@ -3254,26 +3254,26 @@
               "shape": [
                 1048576
               ],
-              "start_ns": 4641551050728603,
-              "thread_cpu_ns": 5904512,
-              "wall_ns": 5902975,
+              "start_ns": 4647311315361025,
+              "thread_cpu_ns": 5911435,
+              "wall_ns": 5909958,
               "warmup": false
             }
           ],
           "summary": {
-            "max_wall_ns": 5915379,
+            "max_wall_ns": 5912101,
             "median_major_faults": 0.0,
             "median_minor_faults": 0.0,
-            "median_thread_cpu_ns": 5896221.5,
-            "median_wall_ns": 5894836.0,
-            "min_wall_ns": 5884040
+            "median_thread_cpu_ns": 5902698.5,
+            "median_wall_ns": 5901371.0,
+            "min_wall_ns": 5896041
           },
           "warmups": [
             {
               "backing_type": "bytes",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550687676567,
+              "end_ns": 4647310984254770,
               "format": "B",
               "major_faults": 0,
               "minor_faults": 256,
@@ -3285,16 +3285,16 @@
               "shape": [
                 1048576
               ],
-              "start_ns": 4641550680969483,
-              "thread_cpu_ns": 6645452,
-              "wall_ns": 6707084,
+              "start_ns": 4647310977597862,
+              "thread_cpu_ns": 6658466,
+              "wall_ns": 6656908,
               "warmup": true
             },
             {
               "backing_type": "bytes",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550720576827,
+              "end_ns": 4647311013769390,
               "format": "B",
               "major_faults": 0,
               "minor_faults": 0,
@@ -3306,9 +3306,9 @@
               "shape": [
                 1048576
               ],
-              "start_ns": 4641550714669232,
-              "thread_cpu_ns": 5909141,
-              "wall_ns": 5907595,
+              "start_ns": 4647311007854153,
+              "thread_cpu_ns": 5916856,
+              "wall_ns": 5915237,
               "warmup": true
             }
           ]
@@ -3323,7 +3323,7 @@
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550736482308,
+              "end_ns": 4647311028783976,
               "major_faults": 0,
               "minor_faults": 0,
               "order_index": 12,
@@ -3331,16 +3331,16 @@
               "output_type": "bytes",
               "readonly": true,
               "round": 0,
-              "start_ns": 4641550730584021,
-              "thread_cpu_ns": 5899703,
-              "wall_ns": 5898287,
+              "start_ns": 4647311022883677,
+              "thread_cpu_ns": 5901737,
+              "wall_ns": 5900299,
               "warmup": false
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550785090506,
+              "end_ns": 4647311073206331,
               "major_faults": 0,
               "minor_faults": 0,
               "order_index": 22,
@@ -3348,16 +3348,16 @@
               "output_type": "bytes",
               "readonly": true,
               "round": 1,
-              "start_ns": 4641550779193201,
-              "thread_cpu_ns": 5898661,
-              "wall_ns": 5897305,
+              "start_ns": 4647311067303457,
+              "thread_cpu_ns": 5904142,
+              "wall_ns": 5902874,
               "warmup": false
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550800866102,
+              "end_ns": 4647311088166244,
               "major_faults": 0,
               "minor_faults": 0,
               "order_index": 25,
@@ -3365,16 +3365,16 @@
               "output_type": "bytes",
               "readonly": true,
               "round": 2,
-              "start_ns": 4641550794967275,
-              "thread_cpu_ns": 5900815,
-              "wall_ns": 5898827,
+              "start_ns": 4647311082242831,
+              "thread_cpu_ns": 5924810,
+              "wall_ns": 5923413,
               "warmup": false
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550823930130,
+              "end_ns": 4647311108634697,
               "major_faults": 0,
               "minor_faults": 0,
               "order_index": 30,
@@ -3382,16 +3382,16 @@
               "output_type": "bytes",
               "readonly": true,
               "round": 3,
-              "start_ns": 4641550818031312,
-              "thread_cpu_ns": 5900555,
-              "wall_ns": 5898818,
+              "start_ns": 4647311102722044,
+              "thread_cpu_ns": 5914120,
+              "wall_ns": 5912653,
               "warmup": false
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550859183853,
+              "end_ns": 4647311141388793,
               "major_faults": 0,
               "minor_faults": 0,
               "order_index": 37,
@@ -3399,16 +3399,16 @@
               "output_type": "bytes",
               "readonly": true,
               "round": 4,
-              "start_ns": 4641550853293482,
-              "thread_cpu_ns": 5891728,
-              "wall_ns": 5890371,
+              "start_ns": 4647311135491920,
+              "thread_cpu_ns": 5898240,
+              "wall_ns": 5896873,
               "warmup": false
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550888260403,
+              "end_ns": 4647311167955899,
               "major_faults": 0,
               "minor_faults": 0,
               "order_index": 43,
@@ -3416,16 +3416,16 @@
               "output_type": "bytes",
               "readonly": true,
               "round": 5,
-              "start_ns": 4641550882372045,
-              "thread_cpu_ns": 5889714,
-              "wall_ns": 5888358,
+              "start_ns": 4647311162063405,
+              "thread_cpu_ns": 5893943,
+              "wall_ns": 5892494,
               "warmup": false
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550911303511,
+              "end_ns": 4647311188516976,
               "major_faults": 0,
               "minor_faults": 0,
               "order_index": 48,
@@ -3433,16 +3433,16 @@
               "output_type": "bytes",
               "readonly": true,
               "round": 6,
-              "start_ns": 4641550905401107,
-              "thread_cpu_ns": 5903951,
-              "wall_ns": 5902404,
+              "start_ns": 4647311182585308,
+              "thread_cpu_ns": 5933196,
+              "wall_ns": 5931668,
               "warmup": false
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550944020746,
+              "end_ns": 4647311217864862,
               "major_faults": 0,
               "minor_faults": 0,
               "order_index": 55,
@@ -3450,16 +3450,16 @@
               "output_type": "bytes",
               "readonly": true,
               "round": 7,
-              "start_ns": 4641550938122138,
-              "thread_cpu_ns": 5900194,
-              "wall_ns": 5898608,
+              "start_ns": 4647311211954484,
+              "thread_cpu_ns": 5911846,
+              "wall_ns": 5910378,
               "warmup": false
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550985256253,
+              "end_ns": 4647311256599069,
               "major_faults": 0,
               "minor_faults": 0,
               "order_index": 63,
@@ -3467,16 +3467,16 @@
               "output_type": "bytes",
               "readonly": true,
               "round": 8,
-              "start_ns": 4641550979354360,
-              "thread_cpu_ns": 5903280,
-              "wall_ns": 5901893,
+              "start_ns": 4647311250689763,
+              "thread_cpu_ns": 5910724,
+              "wall_ns": 5909306,
               "warmup": false
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641551014315310,
+              "end_ns": 4647311283180131,
               "major_faults": 0,
               "minor_faults": 0,
               "order_index": 69,
@@ -3484,16 +3484,16 @@
               "output_type": "bytes",
               "readonly": true,
               "round": 9,
-              "start_ns": 4641551008427223,
-              "thread_cpu_ns": 5889494,
-              "wall_ns": 5888087,
+              "start_ns": 4647311277255326,
+              "thread_cpu_ns": 5926183,
+              "wall_ns": 5924805,
               "warmup": false
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641551040902500,
+              "end_ns": 4647311306391732,
               "major_faults": 0,
               "minor_faults": 0,
               "order_index": 75,
@@ -3501,16 +3501,16 @@
               "output_type": "bytes",
               "readonly": true,
               "round": 10,
-              "start_ns": 4641551035018671,
-              "thread_cpu_ns": 5885407,
-              "wall_ns": 5883829,
+              "start_ns": 4647311300491694,
+              "thread_cpu_ns": 5901466,
+              "wall_ns": 5900038,
               "warmup": false
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641551079707929,
+              "end_ns": 4647311341801022,
               "major_faults": 0,
               "minor_faults": 0,
               "order_index": 83,
@@ -3518,26 +3518,26 @@
               "output_type": "bytes",
               "readonly": true,
               "round": 11,
-              "start_ns": 4641551073805024,
-              "thread_cpu_ns": 5904642,
-              "wall_ns": 5902905,
+              "start_ns": 4647311335894741,
+              "thread_cpu_ns": 5907778,
+              "wall_ns": 5906281,
               "warmup": false
             }
           ],
           "summary": {
-            "max_wall_ns": 5902905,
+            "max_wall_ns": 5931668,
             "median_major_faults": 0.0,
             "median_minor_faults": 0.0,
-            "median_thread_cpu_ns": 5899948.5,
-            "median_wall_ns": 5898447.5,
-            "min_wall_ns": 5883829
+            "median_thread_cpu_ns": 5909251.0,
+            "median_wall_ns": 5907793.5,
+            "min_wall_ns": 5892494
           },
           "warmups": [
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550665490016,
+              "end_ns": 4647310962989954,
               "major_faults": 0,
               "minor_faults": 0,
               "order_index": 0,
@@ -3545,16 +3545,16 @@
               "output_type": "bytes",
               "readonly": true,
               "round": 0,
-              "start_ns": 4641550659585408,
-              "thread_cpu_ns": 5907127,
-              "wall_ns": 5904608,
+              "start_ns": 4647310957087791,
+              "thread_cpu_ns": 5904002,
+              "wall_ns": 5902163,
               "warmup": true
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550710924512,
+              "end_ns": 4647311004954418,
               "major_faults": 0,
               "minor_faults": 0,
               "order_index": 7,
@@ -3562,9 +3562,9 @@
               "output_type": "bytes",
               "readonly": true,
               "round": 1,
-              "start_ns": 4641550705025734,
-              "thread_cpu_ns": 5900524,
-              "wall_ns": 5898778,
+              "start_ns": 4647310999050783,
+              "thread_cpu_ns": 5905214,
+              "wall_ns": 5903635,
               "warmup": true
             }
           ]
@@ -3580,9 +3580,9 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641550759479219,
+              "end_ns": 4647311049296011,
               "major_faults": 0,
-              "minor_faults": 1,
+              "minor_faults": 0,
               "order_index": 17,
               "output_bytes": 1048576,
               "output_type": "ndarray",
@@ -3592,9 +3592,9 @@
               "shape": [
                 1048576
               ],
-              "start_ns": 4641550756056446,
-              "thread_cpu_ns": 811681,
-              "wall_ns": 3422773,
+              "start_ns": 4647311046708346,
+              "thread_cpu_ns": 829916,
+              "wall_ns": 2587665,
               "warmup": false
             },
             {
@@ -3602,7 +3602,7 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641550788630700,
+              "end_ns": 4647311075903463,
               "major_faults": 0,
               "minor_faults": 1,
               "order_index": 23,
@@ -3614,9 +3614,9 @@
               "shape": [
                 1048576
               ],
-              "start_ns": 4641550785195334,
-              "thread_cpu_ns": 842830,
-              "wall_ns": 3435366,
+              "start_ns": 4647311073312392,
+              "thread_cpu_ns": 846447,
+              "wall_ns": 2591071,
               "warmup": false
             },
             {
@@ -3624,7 +3624,7 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641550817788524,
+              "end_ns": 4647311102481770,
               "major_faults": 0,
               "minor_faults": 0,
               "order_index": 29,
@@ -3636,9 +3636,9 @@
               "shape": [
                 1048576
               ],
-              "start_ns": 4641550814391530,
-              "thread_cpu_ns": 820950,
-              "wall_ns": 3396994,
+              "start_ns": 4647311099925645,
+              "thread_cpu_ns": 820640,
+              "wall_ns": 2556125,
               "warmup": false
             },
             {
@@ -3646,9 +3646,9 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641550846977687,
+              "end_ns": 4647311129171388,
               "major_faults": 0,
-              "minor_faults": 0,
+              "minor_faults": 1,
               "order_index": 35,
               "output_bytes": 1048576,
               "output_type": "ndarray",
@@ -3658,9 +3658,9 @@
               "shape": [
                 1048576
               ],
-              "start_ns": 4641550843520259,
-              "thread_cpu_ns": 878768,
-              "wall_ns": 3457428,
+              "start_ns": 4647311126548075,
+              "thread_cpu_ns": 853772,
+              "wall_ns": 2623313,
               "warmup": false
             },
             {
@@ -3668,9 +3668,9 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641550862724388,
+              "end_ns": 4647311144099420,
               "major_faults": 0,
-              "minor_faults": 2,
+              "minor_faults": 0,
               "order_index": 38,
               "output_bytes": 1048576,
               "output_type": "ndarray",
@@ -3680,9 +3680,9 @@
               "shape": [
                 1048576
               ],
-              "start_ns": 4641550859289413,
-              "thread_cpu_ns": 850656,
-              "wall_ns": 3434975,
+              "start_ns": 4647311141495064,
+              "thread_cpu_ns": 848952,
+              "wall_ns": 2604356,
               "warmup": false
             },
             {
@@ -3690,7 +3690,7 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641550895399483,
+              "end_ns": 4647311173450823,
               "major_faults": 0,
               "minor_faults": 1,
               "order_index": 45,
@@ -3702,9 +3702,9 @@
               "shape": [
                 1048576
               ],
-              "start_ns": 4641550891971971,
-              "thread_cpu_ns": 815190,
-              "wall_ns": 3427512,
+              "start_ns": 4647311170861535,
+              "thread_cpu_ns": 824396,
+              "wall_ns": 2589288,
               "warmup": false
             },
             {
@@ -3712,7 +3712,7 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641550934294231,
+              "end_ns": 4647311208954851,
               "major_faults": 0,
               "minor_faults": 0,
               "order_index": 53,
@@ -3724,9 +3724,9 @@
               "shape": [
                 1048576
               ],
-              "start_ns": 4641550930858694,
-              "thread_cpu_ns": 846788,
-              "wall_ns": 3435537,
+              "start_ns": 4647311206394898,
+              "thread_cpu_ns": 832942,
+              "wall_ns": 2559953,
               "warmup": false
             },
             {
@@ -3734,9 +3734,9 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641550951190192,
+              "end_ns": 4647311223366028,
               "major_faults": 0,
-              "minor_faults": 0,
+              "minor_faults": 2,
               "order_index": 57,
               "output_bytes": 1048576,
               "output_type": "ndarray",
@@ -3746,9 +3746,9 @@
               "shape": [
                 1048576
               ],
-              "start_ns": 4641550947759545,
-              "thread_cpu_ns": 823393,
-              "wall_ns": 3430647,
+              "start_ns": 4647311220783903,
+              "thread_cpu_ns": 836789,
+              "wall_ns": 2582125,
               "warmup": false
             },
             {
@@ -3756,7 +3756,7 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641550992422995,
+              "end_ns": 4647311262076539,
               "major_faults": 0,
               "minor_faults": 0,
               "order_index": 65,
@@ -3768,9 +3768,9 @@
               "shape": [
                 1048576
               ],
-              "start_ns": 4641550989008598,
-              "thread_cpu_ns": 812474,
-              "wall_ns": 3414397,
+              "start_ns": 4647311259525934,
+              "thread_cpu_ns": 814899,
+              "wall_ns": 2550605,
               "warmup": false
             },
             {
@@ -3778,9 +3778,9 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641550996062547,
+              "end_ns": 4647311264861597,
               "major_faults": 0,
-              "minor_faults": 0,
+              "minor_faults": 1,
               "order_index": 66,
               "output_bytes": 1048576,
               "output_type": "ndarray",
@@ -3790,9 +3790,9 @@
               "shape": [
                 1048576
               ],
-              "start_ns": 4641550992652198,
-              "thread_cpu_ns": 810500,
-              "wall_ns": 3410349,
+              "start_ns": 4647311262311523,
+              "thread_cpu_ns": 807844,
+              "wall_ns": 2550074,
               "warmup": false
             },
             {
@@ -3800,9 +3800,9 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641551050501514,
+              "end_ns": 4647311315129749,
               "major_faults": 0,
-              "minor_faults": 2,
+              "minor_faults": 3,
               "order_index": 77,
               "output_bytes": 1048576,
               "output_type": "ndarray",
@@ -3812,9 +3812,9 @@
               "shape": [
                 1048576
               ],
-              "start_ns": 4641551047068893,
-              "thread_cpu_ns": 839563,
-              "wall_ns": 3432621,
+              "start_ns": 4647311312559787,
+              "thread_cpu_ns": 849653,
+              "wall_ns": 2569962,
               "warmup": false
             },
             {
@@ -3822,9 +3822,9 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641551073582384,
+              "end_ns": 4647311335667983,
               "major_faults": 0,
-              "minor_faults": 1,
+              "minor_faults": 0,
               "order_index": 82,
               "output_bytes": 1048576,
               "output_type": "ndarray",
@@ -3834,19 +3834,19 @@
               "shape": [
                 1048576
               ],
-              "start_ns": 4641551070176553,
-              "thread_cpu_ns": 810811,
-              "wall_ns": 3405831,
+              "start_ns": 4647311333117748,
+              "thread_cpu_ns": 805690,
+              "wall_ns": 2550235,
               "warmup": false
             }
           ],
           "summary": {
-            "max_wall_ns": 3457428,
+            "max_wall_ns": 2623313,
             "median_major_faults": 0.0,
             "median_minor_faults": 0.5,
-            "median_thread_cpu_ns": 822171.5,
-            "median_wall_ns": 3429079.5,
-            "min_wall_ns": 3396994
+            "median_thread_cpu_ns": 831429.0,
+            "median_wall_ns": 2576043.5,
+            "min_wall_ns": 2550074
           },
           "warmups": [
             {
@@ -3854,9 +3854,9 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641550680508252,
+              "end_ns": 4647310977109530,
               "major_faults": 0,
-              "minor_faults": 9,
+              "minor_faults": 8,
               "order_index": 1,
               "output_bytes": 1048576,
               "output_type": "ndarray",
@@ -3866,9 +3866,9 @@
               "shape": [
                 1048576
               ],
-              "start_ns": 4641550665604242,
-              "thread_cpu_ns": 12415400,
-              "wall_ns": 14904010,
+              "start_ns": 4647310963120230,
+              "thread_cpu_ns": 12385545,
+              "wall_ns": 13989300,
               "warmup": true
             },
             {
@@ -3876,7 +3876,7 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641550724230355,
+              "end_ns": 4647311016551102,
               "major_faults": 0,
               "minor_faults": 1,
               "order_index": 10,
@@ -3888,9 +3888,9 @@
               "shape": [
                 1048576
               ],
-              "start_ns": 4641550720765823,
-              "thread_cpu_ns": 867467,
-              "wall_ns": 3464532,
+              "start_ns": 4647311013957525,
+              "thread_cpu_ns": 853221,
+              "wall_ns": 2593577,
               "warmup": true
             }
           ]
@@ -3905,7 +3905,7 @@
               "backing_type": "ndarray",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550755822935,
+              "end_ns": 4647311046482900,
               "format": "B",
               "major_faults": 0,
               "minor_faults": 0,
@@ -3917,16 +3917,16 @@
               "shape": [
                 1048576
               ],
-              "start_ns": 4641550752403429,
-              "thread_cpu_ns": 841768,
-              "wall_ns": 3419506,
+              "start_ns": 4647311043885406,
+              "thread_cpu_ns": 838963,
+              "wall_ns": 2597494,
               "warmup": false
             },
             {
               "backing_type": "ndarray",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550772874872,
+              "end_ns": 4647311060985790,
               "format": "B",
               "major_faults": 0,
               "minor_faults": 0,
@@ -3938,16 +3938,16 @@
               "shape": [
                 1048576
               ],
-              "start_ns": 4641550769456597,
-              "thread_cpu_ns": 831890,
-              "wall_ns": 3418275,
+              "start_ns": 4647311058416229,
+              "thread_cpu_ns": 815429,
+              "wall_ns": 2569561,
               "warmup": false
             },
             {
               "backing_type": "ndarray",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550804440161,
+              "end_ns": 4647311090838048,
               "format": "B",
               "major_faults": 0,
               "minor_faults": 0,
@@ -3959,16 +3959,16 @@
               "shape": [
                 1048576
               ],
-              "start_ns": 4641550800978815,
-              "thread_cpu_ns": 868608,
-              "wall_ns": 3461346,
+              "start_ns": 4647311088273547,
+              "thread_cpu_ns": 832671,
+              "wall_ns": 2564501,
               "warmup": false
             },
             {
               "backing_type": "ndarray",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550831143570,
+              "end_ns": 4647311114125072,
               "format": "B",
               "major_faults": 0,
               "minor_faults": 1,
@@ -3980,16 +3980,16 @@
               "shape": [
                 1048576
               ],
-              "start_ns": 4641550827688126,
-              "thread_cpu_ns": 851448,
-              "wall_ns": 3455444,
+              "start_ns": 4647311111558677,
+              "thread_cpu_ns": 828534,
+              "wall_ns": 2566395,
               "warmup": false
             },
             {
               "backing_type": "ndarray",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550866390661,
+              "end_ns": 4647311146893004,
               "format": "B",
               "major_faults": 0,
               "minor_faults": 0,
@@ -4001,16 +4001,16 @@
               "shape": [
                 1048576
               ],
-              "start_ns": 4641550862955204,
-              "thread_cpu_ns": 828785,
-              "wall_ns": 3435457,
+              "start_ns": 4647311144335005,
+              "thread_cpu_ns": 810810,
+              "wall_ns": 2557999,
               "warmup": false
             },
             {
               "backing_type": "ndarray",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550905185099,
+              "end_ns": 4647311182368088,
               "format": "B",
               "major_faults": 0,
               "minor_faults": 0,
@@ -4022,16 +4022,16 @@
               "shape": [
                 1048576
               ],
-              "start_ns": 4641550901749853,
-              "thread_cpu_ns": 863248,
-              "wall_ns": 3435246,
+              "start_ns": 4647311179776866,
+              "thread_cpu_ns": 835457,
+              "wall_ns": 2591222,
               "warmup": false
             },
             {
               "backing_type": "ndarray",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550914827445,
+              "end_ns": 4647311191238625,
               "format": "B",
               "major_faults": 0,
               "minor_faults": 0,
@@ -4043,16 +4043,16 @@
               "shape": [
                 1048576
               ],
-              "start_ns": 4641550911409912,
-              "thread_cpu_ns": 831069,
-              "wall_ns": 3417533,
+              "start_ns": 4647311188626173,
+              "thread_cpu_ns": 847780,
+              "wall_ns": 2612452,
               "warmup": false
             },
             {
               "backing_type": "ndarray",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550947539550,
+              "end_ns": 4647311220557526,
               "format": "B",
               "major_faults": 0,
               "minor_faults": 1,
@@ -4064,19 +4064,19 @@
               "shape": [
                 1048576
               ],
-              "start_ns": 4641550944126826,
-              "thread_cpu_ns": 821350,
-              "wall_ns": 3412724,
+              "start_ns": 4647311217972996,
+              "thread_cpu_ns": 841227,
+              "wall_ns": 2584530,
               "warmup": false
             },
             {
               "backing_type": "ndarray",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550988779205,
+              "end_ns": 4647311259298435,
               "format": "B",
               "major_faults": 0,
-              "minor_faults": 1,
+              "minor_faults": 0,
               "order_index": 64,
               "output_bytes": 1048576,
               "output_type": "memoryview",
@@ -4085,16 +4085,16 @@
               "shape": [
                 1048576
               ],
-              "start_ns": 4641550985361903,
-              "thread_cpu_ns": 821201,
-              "wall_ns": 3417302,
+              "start_ns": 4647311256707293,
+              "thread_cpu_ns": 848231,
+              "wall_ns": 2591142,
               "warmup": false
             },
             {
               "backing_type": "ndarray",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641551021476892,
+              "end_ns": 4647311288636843,
               "format": "B",
               "major_faults": 0,
               "minor_faults": 0,
@@ -4106,16 +4106,16 @@
               "shape": [
                 1048576
               ],
-              "start_ns": 4641551018060391,
-              "thread_cpu_ns": 808236,
-              "wall_ns": 3416501,
+              "start_ns": 4647311286080056,
+              "thread_cpu_ns": 814017,
+              "wall_ns": 2556787,
               "warmup": false
             },
             {
               "backing_type": "ndarray",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641551028689921,
+              "end_ns": 4647311294178184,
               "format": "B",
               "major_faults": 0,
               "minor_faults": 0,
@@ -4127,19 +4127,19 @@
               "shape": [
                 1048576
               ],
-              "start_ns": 4641551025299560,
-              "thread_cpu_ns": 797325,
-              "wall_ns": 3390361,
+              "start_ns": 4647311291622549,
+              "thread_cpu_ns": 825216,
+              "wall_ns": 2555635,
               "warmup": false
             },
             {
               "backing_type": "ndarray",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641551069947701,
+              "end_ns": 4647311332881933,
               "format": "B",
               "major_faults": 0,
-              "minor_faults": 1,
+              "minor_faults": 0,
               "order_index": 81,
               "output_bytes": 1048576,
               "output_type": "memoryview",
@@ -4148,26 +4148,26 @@
               "shape": [
                 1048576
               ],
-              "start_ns": 4641551066548032,
-              "thread_cpu_ns": 819157,
-              "wall_ns": 3399669,
+              "start_ns": 4647311330327941,
+              "thread_cpu_ns": 809067,
+              "wall_ns": 2553992,
               "warmup": false
             }
           ],
           "summary": {
-            "max_wall_ns": 3461346,
+            "max_wall_ns": 2612452,
             "median_major_faults": 0.0,
             "median_minor_faults": 0.0,
-            "median_thread_cpu_ns": 829927.0,
-            "median_wall_ns": 3417904.0,
-            "min_wall_ns": 3390361
+            "median_thread_cpu_ns": 830602.5,
+            "median_wall_ns": 2567978.0,
+            "min_wall_ns": 2553992
           },
           "warmups": [
             {
               "backing_type": "ndarray",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550695051381,
+              "end_ns": 4647310989907081,
               "format": "B",
               "major_faults": 0,
               "minor_faults": 0,
@@ -4179,16 +4179,16 @@
               "shape": [
                 1048576
               ],
-              "start_ns": 4641550691618730,
-              "thread_cpu_ns": 826760,
-              "wall_ns": 3432651,
+              "start_ns": 4647310987345715,
+              "thread_cpu_ns": 820318,
+              "wall_ns": 2561366,
               "warmup": true
             },
             {
               "backing_type": "ndarray",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550704802713,
+              "end_ns": 4647310998823504,
               "format": "B",
               "major_faults": 0,
               "minor_faults": 1,
@@ -4200,9 +4200,9 @@
               "shape": [
                 1048576
               ],
-              "start_ns": 4641550701370332,
-              "thread_cpu_ns": 849032,
-              "wall_ns": 3432381,
+              "start_ns": 4647310996245908,
+              "thread_cpu_ns": 829256,
+              "wall_ns": 2577596,
               "warmup": true
             }
           ]
@@ -4217,75 +4217,75 @@
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550746163878,
+              "end_ns": 4647311037644905,
               "major_faults": 0,
-              "minor_faults": 1,
+              "minor_faults": 0,
               "order_index": 14,
               "output_bytes": 1048576,
               "output_type": "bytes",
               "readonly": true,
               "round": 0,
-              "start_ns": 4641550742649002,
-              "thread_cpu_ns": 927860,
-              "wall_ns": 3514876,
+              "start_ns": 4647311034963322,
+              "thread_cpu_ns": 923483,
+              "wall_ns": 2681583,
               "warmup": false
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550769328375,
+              "end_ns": 4647311058285332,
               "major_faults": 0,
-              "minor_faults": 0,
+              "minor_faults": 1,
               "order_index": 19,
               "output_bytes": 1048576,
               "output_type": "bytes",
               "readonly": true,
               "round": 1,
-              "start_ns": 4641550765809211,
-              "thread_cpu_ns": 917430,
-              "wall_ns": 3519164,
+              "start_ns": 4647311055623366,
+              "thread_cpu_ns": 922741,
+              "wall_ns": 2661966,
               "warmup": false
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550814265181,
+              "end_ns": 4647311099796300,
               "major_faults": 0,
-              "minor_faults": 1,
+              "minor_faults": 0,
               "order_index": 28,
               "output_bytes": 1048576,
               "output_type": "bytes",
               "readonly": true,
               "round": 2,
-              "start_ns": 4641550810739414,
-              "thread_cpu_ns": 930956,
-              "wall_ns": 3525767,
+              "start_ns": 4647311097155325,
+              "thread_cpu_ns": 909186,
+              "wall_ns": 2640975,
               "warmup": false
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550827563871,
+              "end_ns": 4647311111425926,
               "major_faults": 0,
-              "minor_faults": 1,
+              "minor_faults": 2,
               "order_index": 31,
               "output_bytes": 1048576,
               "output_type": "bytes",
               "readonly": true,
               "round": 3,
-              "start_ns": 4641550824054395,
-              "thread_cpu_ns": 920045,
-              "wall_ns": 3509476,
+              "start_ns": 4647311108757919,
+              "thread_cpu_ns": 928191,
+              "wall_ns": 2668007,
               "warmup": false
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550870090536,
+              "end_ns": 4647311149761500,
               "major_faults": 0,
               "minor_faults": 1,
               "order_index": 40,
@@ -4293,16 +4293,16 @@
               "output_type": "bytes",
               "readonly": true,
               "round": 4,
-              "start_ns": 4641550866608402,
-              "thread_cpu_ns": 901782,
-              "wall_ns": 3482134,
+              "start_ns": 4647311147125824,
+              "thread_cpu_ns": 887975,
+              "wall_ns": 2635676,
               "warmup": false
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550891845823,
+              "end_ns": 4647311170728443,
               "major_faults": 0,
               "minor_faults": 0,
               "order_index": 44,
@@ -4310,16 +4310,16 @@
               "output_type": "bytes",
               "readonly": true,
               "round": 5,
-              "start_ns": 4641550888365311,
-              "thread_cpu_ns": 895118,
-              "wall_ns": 3480512,
+              "start_ns": 4647311168066819,
+              "thread_cpu_ns": 903314,
+              "wall_ns": 2661624,
               "warmup": false
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550918525878,
+              "end_ns": 4647311194087333,
               "major_faults": 0,
               "minor_faults": 0,
               "order_index": 50,
@@ -4327,16 +4327,16 @@
               "output_type": "bytes",
               "readonly": true,
               "round": 6,
-              "start_ns": 4641550915054754,
-              "thread_cpu_ns": 872416,
-              "wall_ns": 3471124,
+              "start_ns": 4647311191462507,
+              "thread_cpu_ns": 899267,
+              "wall_ns": 2624826,
               "warmup": false
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550937997804,
+              "end_ns": 4647311211833716,
               "major_faults": 0,
               "minor_faults": 0,
               "order_index": 54,
@@ -4344,16 +4344,16 @@
               "output_type": "bytes",
               "readonly": true,
               "round": 7,
-              "start_ns": 4641550934526569,
-              "thread_cpu_ns": 888997,
-              "wall_ns": 3471235,
+              "start_ns": 4647311209203310,
+              "thread_cpu_ns": 886643,
+              "wall_ns": 2630406,
               "warmup": false
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550979234614,
+              "end_ns": 4647311250564296,
               "major_faults": 0,
               "minor_faults": 1,
               "order_index": 62,
@@ -4361,16 +4361,16 @@
               "output_type": "bytes",
               "readonly": true,
               "round": 8,
-              "start_ns": 4641550975711462,
-              "thread_cpu_ns": 918733,
-              "wall_ns": 3523152,
+              "start_ns": 4647311247915645,
+              "thread_cpu_ns": 911019,
+              "wall_ns": 2648651,
               "warmup": false
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641551017908775,
+              "end_ns": 4647311285931836,
               "major_faults": 0,
               "minor_faults": 0,
               "order_index": 70,
@@ -4378,60 +4378,60 @@
               "output_type": "bytes",
               "readonly": true,
               "round": 9,
-              "start_ns": 4641551014419287,
-              "thread_cpu_ns": 901049,
-              "wall_ns": 3489488,
+              "start_ns": 4647311283286622,
+              "thread_cpu_ns": 907402,
+              "wall_ns": 2645214,
               "warmup": false
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641551025179072,
+              "end_ns": 4647311291497954,
               "major_faults": 0,
-              "minor_faults": 1,
+              "minor_faults": 0,
               "order_index": 72,
               "output_bytes": 1048576,
               "output_type": "bytes",
               "readonly": true,
               "round": 10,
-              "start_ns": 4641551021695104,
-              "thread_cpu_ns": 878178,
-              "wall_ns": 3483968,
+              "start_ns": 4647311288856487,
+              "thread_cpu_ns": 885872,
+              "wall_ns": 2641467,
               "warmup": false
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641551066408398,
+              "end_ns": 4647311330190442,
               "major_faults": 0,
-              "minor_faults": 0,
+              "minor_faults": 1,
               "order_index": 80,
               "output_bytes": 1048576,
               "output_type": "bytes",
               "readonly": true,
               "round": 11,
-              "start_ns": 4641551062874406,
-              "thread_cpu_ns": 924322,
-              "wall_ns": 3533992,
+              "start_ns": 4647311327528917,
+              "thread_cpu_ns": 931497,
+              "wall_ns": 2661525,
               "warmup": false
             }
           ],
           "summary": {
-            "max_wall_ns": 3533992,
+            "max_wall_ns": 2681583,
             "median_major_faults": 0.0,
-            "median_minor_faults": 0.5,
-            "median_thread_cpu_ns": 909606.0,
-            "median_wall_ns": 3499482.0,
-            "min_wall_ns": 3471124
+            "median_minor_faults": 0.0,
+            "median_thread_cpu_ns": 908294.0,
+            "median_wall_ns": 2646932.5,
+            "min_wall_ns": 2624826
           },
           "warmups": [
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550691489556,
+              "end_ns": 4647310987213305,
               "major_faults": 0,
               "minor_faults": 0,
               "order_index": 3,
@@ -4439,16 +4439,16 @@
               "output_type": "bytes",
               "readonly": true,
               "round": 0,
-              "start_ns": 4641550687872848,
-              "thread_cpu_ns": 1022826,
-              "wall_ns": 3616708,
+              "start_ns": 4647310984451471,
+              "thread_cpu_ns": 1039710,
+              "wall_ns": 2761834,
               "warmup": true
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641550714547142,
+              "end_ns": 4647311007729237,
               "major_faults": 0,
               "minor_faults": 0,
               "order_index": 8,
@@ -4456,9 +4456,9 @@
               "output_type": "bytes",
               "readonly": true,
               "round": 1,
-              "start_ns": 4641550711039008,
-              "thread_cpu_ns": 897933,
-              "wall_ns": 3508134,
+              "start_ns": 4647311005072111,
+              "thread_cpu_ns": 905939,
+              "wall_ns": 2657126,
               "warmup": true
             }
           ]
@@ -4911,7 +4911,7 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641559915551471,
+              "end_ns": 4647320188253350,
               "major_faults": 0,
               "minor_faults": 29327,
               "order_index": 15,
@@ -4923,9 +4923,9 @@
               "shape": [
                 67108864
               ],
-              "start_ns": 4641559447568512,
-              "thread_cpu_ns": 467760628,
-              "wall_ns": 467982959,
+              "start_ns": 4647319721495718,
+              "thread_cpu_ns": 466744872,
+              "wall_ns": 466757632,
               "warmup": false
             },
             {
@@ -4933,7 +4933,7 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641561557371950,
+              "end_ns": 4647321821510398,
               "major_faults": 0,
               "minor_faults": 29327,
               "order_index": 21,
@@ -4945,9 +4945,9 @@
               "shape": [
                 67108864
               ],
-              "start_ns": 4641561090047454,
-              "thread_cpu_ns": 467314832,
-              "wall_ns": 467324496,
+              "start_ns": 4647321353355348,
+              "thread_cpu_ns": 468034922,
+              "wall_ns": 468155050,
               "warmup": false
             },
             {
@@ -4955,7 +4955,7 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641563683563740,
+              "end_ns": 4647323936292128,
               "major_faults": 0,
               "minor_faults": 29327,
               "order_index": 28,
@@ -4967,9 +4967,9 @@
               "shape": [
                 67108864
               ],
-              "start_ns": 4641563216456294,
-              "thread_cpu_ns": 467041378,
-              "wall_ns": 467107446,
+              "start_ns": 4647323469457871,
+              "thread_cpu_ns": 466528609,
+              "wall_ns": 466834257,
               "warmup": false
             },
             {
@@ -4977,7 +4977,7 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641564262095849,
+              "end_ns": 4647324505084372,
               "major_faults": 0,
               "minor_faults": 29327,
               "order_index": 31,
@@ -4989,9 +4989,9 @@
               "shape": [
                 67108864
               ],
-              "start_ns": 4641563793287912,
-              "thread_cpu_ns": 468683188,
-              "wall_ns": 468807937,
+              "start_ns": 4647324038896295,
+              "thread_cpu_ns": 466133928,
+              "wall_ns": 466188077,
               "warmup": false
             },
             {
@@ -4999,7 +4999,7 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641566349435553,
+              "end_ns": 4647326580776044,
               "major_faults": 0,
               "minor_faults": 29327,
               "order_index": 37,
@@ -5011,9 +5011,9 @@
               "shape": [
                 67108864
               ],
-              "start_ns": 4641565882170369,
-              "thread_cpu_ns": 467263585,
-              "wall_ns": 467265184,
+              "start_ns": 4647326115201194,
+              "thread_cpu_ns": 465560462,
+              "wall_ns": 465574850,
               "warmup": false
             },
             {
@@ -5021,7 +5021,7 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641568037246979,
+              "end_ns": 4647328246535123,
               "major_faults": 0,
               "minor_faults": 29327,
               "order_index": 44,
@@ -5033,9 +5033,9 @@
               "shape": [
                 67108864
               ],
-              "start_ns": 4641567569312601,
-              "thread_cpu_ns": 467932590,
-              "wall_ns": 467934378,
+              "start_ns": 4647327780939925,
+              "thread_cpu_ns": 465584527,
+              "wall_ns": 465595198,
               "warmup": false
             },
             {
@@ -5043,7 +5043,7 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641569765499914,
+              "end_ns": 4647329969673069,
               "major_faults": 0,
               "minor_faults": 29327,
               "order_index": 51,
@@ -5055,9 +5055,9 @@
               "shape": [
                 67108864
               ],
-              "start_ns": 4641569300614924,
-              "thread_cpu_ns": 464870547,
-              "wall_ns": 464884990,
+              "start_ns": 4647329501376691,
+              "thread_cpu_ns": 468002542,
+              "wall_ns": 468296378,
               "warmup": false
             },
             {
@@ -5065,7 +5065,7 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641571808170729,
+              "end_ns": 4647332019554093,
               "major_faults": 0,
               "minor_faults": 29327,
               "order_index": 57,
@@ -5077,9 +5077,9 @@
               "shape": [
                 67108864
               ],
-              "start_ns": 4641571340943456,
-              "thread_cpu_ns": 467135767,
-              "wall_ns": 467227273,
+              "start_ns": 4647331550458316,
+              "thread_cpu_ns": 468694758,
+              "wall_ns": 469095777,
               "warmup": false
             },
             {
@@ -5087,7 +5087,7 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641573568563419,
+              "end_ns": 4647333779595989,
               "major_faults": 0,
               "minor_faults": 29327,
               "order_index": 65,
@@ -5099,9 +5099,9 @@
               "shape": [
                 67108864
               ],
-              "start_ns": 4641573104365386,
-              "thread_cpu_ns": 464169203,
-              "wall_ns": 464198033,
+              "start_ns": 4647333312012798,
+              "thread_cpu_ns": 467300854,
+              "wall_ns": 467583191,
               "warmup": false
             },
             {
@@ -5109,7 +5109,7 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641575199353434,
+              "end_ns": 4647335419090565,
               "major_faults": 0,
               "minor_faults": 29327,
               "order_index": 71,
@@ -5121,9 +5121,9 @@
               "shape": [
                 67108864
               ],
-              "start_ns": 4641574734509891,
-              "thread_cpu_ns": 464842736,
-              "wall_ns": 464843543,
+              "start_ns": 4647334950307488,
+              "thread_cpu_ns": 468329681,
+              "wall_ns": 468783077,
               "warmup": false
             },
             {
@@ -5131,7 +5131,7 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641575731177153,
+              "end_ns": 4647335952020324,
               "major_faults": 0,
               "minor_faults": 29327,
               "order_index": 73,
@@ -5143,9 +5143,9 @@
               "shape": [
                 67108864
               ],
-              "start_ns": 4641575266801063,
-              "thread_cpu_ns": 464173782,
-              "wall_ns": 464376090,
+              "start_ns": 4647335485257301,
+              "thread_cpu_ns": 466358628,
+              "wall_ns": 466763023,
               "warmup": false
             },
             {
@@ -5153,7 +5153,7 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641577925834490,
+              "end_ns": 4647338149340539,
               "major_faults": 0,
               "minor_faults": 29327,
               "order_index": 81,
@@ -5165,19 +5165,19 @@
               "shape": [
                 67108864
               ],
-              "start_ns": 4641577461689757,
-              "thread_cpu_ns": 464143976,
-              "wall_ns": 464144733,
+              "start_ns": 4647337682977101,
+              "thread_cpu_ns": 466362365,
+              "wall_ns": 466363438,
               "warmup": false
             }
           ],
           "summary": {
-            "max_wall_ns": 468807937,
+            "max_wall_ns": 469095777,
             "median_major_faults": 0.0,
             "median_minor_faults": 29327.0,
-            "median_thread_cpu_ns": 467088572.5,
-            "median_wall_ns": 467167359.5,
-            "min_wall_ns": 464144733
+            "median_thread_cpu_ns": 466636740.5,
+            "median_wall_ns": 466798640.0,
+            "min_wall_ns": 465574850
           },
           "warmups": [
             {
@@ -5185,7 +5185,7 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641556047740424,
+              "end_ns": 4647316324995350,
               "major_faults": 0,
               "minor_faults": 31375,
               "order_index": 1,
@@ -5197,9 +5197,9 @@
               "shape": [
                 67108864
               ],
-              "start_ns": 4641555573305934,
-              "thread_cpu_ns": 474409012,
-              "wall_ns": 474434490,
+              "start_ns": 4647315835910155,
+              "thread_cpu_ns": 488902643,
+              "wall_ns": 489085195,
               "warmup": true
             },
             {
@@ -5207,7 +5207,7 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641558230377027,
+              "end_ns": 4647318516046839,
               "major_faults": 0,
               "minor_faults": 29327,
               "order_index": 8,
@@ -5219,9 +5219,9 @@
               "shape": [
                 67108864
               ],
-              "start_ns": 4641557763121121,
-              "thread_cpu_ns": 467229722,
-              "wall_ns": 467255906,
+              "start_ns": 4647318050070471,
+              "thread_cpu_ns": 465819867,
+              "wall_ns": 465976368,
               "warmup": true
             }
           ]
@@ -5236,7 +5236,7 @@
               "backing_type": "bytes",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641559290701298,
+              "end_ns": 4647319568902677,
               "format": "B",
               "major_faults": 0,
               "minor_faults": 29327,
@@ -5248,16 +5248,16 @@
               "shape": [
                 67108864
               ],
-              "start_ns": 4641558822441226,
-              "thread_cpu_ns": 468171119,
-              "wall_ns": 468260072,
+              "start_ns": 4647319102557654,
+              "thread_cpu_ns": 466331257,
+              "wall_ns": 466345023,
               "warmup": false
             },
             {
               "backing_type": "bytes",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641561064082729,
+              "end_ns": 4647321324118331,
               "format": "B",
               "major_faults": 0,
               "minor_faults": 29327,
@@ -5269,16 +5269,16 @@
               "shape": [
                 67108864
               ],
-              "start_ns": 4641560595831042,
-              "thread_cpu_ns": 468097848,
-              "wall_ns": 468251687,
+              "start_ns": 4647320857604890,
+              "thread_cpu_ns": 466503891,
+              "wall_ns": 466513441,
               "warmup": false
             },
             {
               "backing_type": "bytes",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641563190540512,
+              "end_ns": 4647323440173515,
               "format": "B",
               "major_faults": 0,
               "minor_faults": 29327,
@@ -5290,16 +5290,16 @@
               "shape": [
                 67108864
               ],
-              "start_ns": 4641562722015248,
-              "thread_cpu_ns": 468395587,
-              "wall_ns": 468525264,
+              "start_ns": 4647322972657641,
+              "thread_cpu_ns": 467424488,
+              "wall_ns": 467515874,
               "warmup": false
             },
             {
               "backing_type": "bytes",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641565370267854,
+              "end_ns": 4647325604285225,
               "format": "B",
               "major_faults": 0,
               "minor_faults": 29327,
@@ -5311,16 +5311,16 @@
               "shape": [
                 67108864
               ],
-              "start_ns": 4641564901491427,
-              "thread_cpu_ns": 468677836,
-              "wall_ns": 468776427,
+              "start_ns": 4647325138597172,
+              "thread_cpu_ns": 465669986,
+              "wall_ns": 465688053,
               "warmup": false
             },
             {
               "backing_type": "bytes",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641566978608289,
+              "end_ns": 4647327198716565,
               "format": "B",
               "major_faults": 0,
               "minor_faults": 29327,
@@ -5332,16 +5332,16 @@
               "shape": [
                 67108864
               ],
-              "start_ns": 4641566509559717,
-              "thread_cpu_ns": 469047771,
-              "wall_ns": 469048572,
+              "start_ns": 4647326733059891,
+              "thread_cpu_ns": 465593535,
+              "wall_ns": 465656674,
               "warmup": false
             },
             {
               "backing_type": "bytes",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641568662442054,
+              "end_ns": 4647328867498641,
               "format": "B",
               "major_faults": 0,
               "minor_faults": 29327,
@@ -5353,16 +5353,16 @@
               "shape": [
                 67108864
               ],
-              "start_ns": 4641568194552832,
-              "thread_cpu_ns": 467636495,
-              "wall_ns": 467889222,
+              "start_ns": 4647328397956432,
+              "thread_cpu_ns": 469045499,
+              "wall_ns": 469542209,
               "warmup": false
             },
             {
               "backing_type": "bytes",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641570259868743,
+              "end_ns": 4647330467087037,
               "format": "B",
               "major_faults": 0,
               "minor_faults": 29327,
@@ -5374,16 +5374,16 @@
               "shape": [
                 67108864
               ],
-              "start_ns": 4641569792532084,
-              "thread_cpu_ns": 467335130,
-              "wall_ns": 467336659,
+              "start_ns": 4647329998863136,
+              "thread_cpu_ns": 468070058,
+              "wall_ns": 468223901,
               "warmup": false
             },
             {
               "backing_type": "bytes",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641571315454851,
+              "end_ns": 4647331521007165,
               "format": "B",
               "major_faults": 0,
               "minor_faults": 29327,
@@ -5395,16 +5395,16 @@
               "shape": [
                 67108864
               ],
-              "start_ns": 4641570849305303,
-              "thread_cpu_ns": 466147723,
-              "wall_ns": 466149548,
+              "start_ns": 4647331052757816,
+              "thread_cpu_ns": 468007441,
+              "wall_ns": 468249349,
               "warmup": false
             },
             {
               "backing_type": "bytes",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641572428655772,
+              "end_ns": 4647332640056260,
               "format": "B",
               "major_faults": 0,
               "minor_faults": 29327,
@@ -5416,16 +5416,16 @@
               "shape": [
                 67108864
               ],
-              "start_ns": 4641571964706488,
-              "thread_cpu_ns": 463938069,
-              "wall_ns": 463949284,
+              "start_ns": 4647332171939782,
+              "thread_cpu_ns": 467868138,
+              "wall_ns": 468116478,
               "warmup": false
             },
             {
               "backing_type": "bytes",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641574059206805,
+              "end_ns": 4647334278519999,
               "format": "B",
               "major_faults": 0,
               "minor_faults": 29327,
@@ -5437,16 +5437,16 @@
               "shape": [
                 67108864
               ],
-              "start_ns": 4641573594668188,
-              "thread_cpu_ns": 464537523,
-              "wall_ns": 464538617,
+              "start_ns": 4647333809520694,
+              "thread_cpu_ns": 468822750,
+              "wall_ns": 468999305,
               "warmup": false
             },
             {
               "backing_type": "bytes",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641576221501116,
+              "end_ns": 4647336447305013,
               "format": "B",
               "major_faults": 0,
               "minor_faults": 29327,
@@ -5458,16 +5458,16 @@
               "shape": [
                 67108864
               ],
-              "start_ns": 4641575756950376,
-              "thread_cpu_ns": 464548985,
-              "wall_ns": 464550740,
+              "start_ns": 4647335981333474,
+              "thread_cpu_ns": 465956274,
+              "wall_ns": 465971539,
               "warmup": false
             },
             {
               "backing_type": "bytes",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641578414748361,
+              "end_ns": 4647338644160621,
               "format": "B",
               "major_faults": 0,
               "minor_faults": 29327,
@@ -5479,26 +5479,26 @@
               "shape": [
                 67108864
               ],
-              "start_ns": 4641577951214772,
-              "thread_cpu_ns": 463521198,
-              "wall_ns": 463533589,
+              "start_ns": 4647338178404119,
+              "thread_cpu_ns": 465733196,
+              "wall_ns": 465756502,
               "warmup": false
             }
           ],
           "summary": {
-            "max_wall_ns": 469048572,
+            "max_wall_ns": 469542209,
             "median_major_faults": 0.0,
             "median_minor_faults": 29327.0,
-            "median_thread_cpu_ns": 467485812.5,
-            "median_wall_ns": 467612940.5,
-            "min_wall_ns": 463533589
+            "median_thread_cpu_ns": 466964189.5,
+            "median_wall_ns": 467014657.5,
+            "min_wall_ns": 465656674
           },
           "warmups": [
             {
               "backing_type": "bytes",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641557112171078,
+              "end_ns": 4647317403087662,
               "format": "B",
               "major_faults": 0,
               "minor_faults": 29327,
@@ -5510,16 +5510,16 @@
               "shape": [
                 67108864
               ],
-              "start_ns": 4641556644818039,
-              "thread_cpu_ns": 467225644,
-              "wall_ns": 467353039,
+              "start_ns": 4647316937016014,
+              "thread_cpu_ns": 465912432,
+              "wall_ns": 466071648,
               "warmup": true
             },
             {
               "backing_type": "bytes",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641557736994210,
+              "end_ns": 4647318020814088,
               "format": "B",
               "major_faults": 0,
               "minor_faults": 29327,
@@ -5531,9 +5531,9 @@
               "shape": [
                 67108864
               ],
-              "start_ns": 4641557269489785,
-              "thread_cpu_ns": 467479972,
-              "wall_ns": 467504425,
+              "start_ns": 4647317555269496,
+              "thread_cpu_ns": 465418034,
+              "wall_ns": 465544592,
               "warmup": true
             }
           ]
@@ -5548,7 +5548,7 @@
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641560409268399,
+              "end_ns": 4647320683264973,
               "major_faults": 0,
               "minor_faults": 29327,
               "order_index": 16,
@@ -5556,16 +5556,16 @@
               "output_type": "bytes",
               "readonly": true,
               "round": 0,
-              "start_ns": 4641559941924026,
-              "thread_cpu_ns": 467206898,
-              "wall_ns": 467344373,
+              "start_ns": 4647320217406308,
+              "thread_cpu_ns": 465633439,
+              "wall_ns": 465858665,
               "warmup": false
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641562094480236,
+              "end_ns": 4647322354129390,
               "major_faults": 0,
               "minor_faults": 29327,
               "order_index": 23,
@@ -5573,16 +5573,16 @@
               "output_type": "bytes",
               "readonly": true,
               "round": 1,
-              "start_ns": 4641561626092683,
-              "thread_cpu_ns": 468223353,
-              "wall_ns": 468387553,
+              "start_ns": 4647321887609226,
+              "thread_cpu_ns": 466494333,
+              "wall_ns": 466520164,
               "warmup": false
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641562576080255,
+              "end_ns": 4647322834971203,
               "major_faults": 0,
               "minor_faults": 29327,
               "order_index": 24,
@@ -5590,16 +5590,16 @@
               "output_type": "bytes",
               "readonly": true,
               "round": 2,
-              "start_ns": 4641562108361956,
-              "thread_cpu_ns": 467469563,
-              "wall_ns": 467718299,
+              "start_ns": 4647322368422424,
+              "thread_cpu_ns": 466372905,
+              "wall_ns": 466548779,
               "warmup": false
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641564755093219,
+              "end_ns": 4647325001430204,
               "major_faults": 0,
               "minor_faults": 29327,
               "order_index": 32,
@@ -5607,16 +5607,16 @@
               "output_type": "bytes",
               "readonly": true,
               "round": 3,
-              "start_ns": 4641564288067046,
-              "thread_cpu_ns": 466943727,
-              "wall_ns": 467026173,
+              "start_ns": 4647324535015409,
+              "thread_cpu_ns": 466402241,
+              "wall_ns": 466414795,
               "warmup": false
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641565868259333,
+              "end_ns": 4647326100852455,
               "major_faults": 0,
               "minor_faults": 29327,
               "order_index": 36,
@@ -5624,16 +5624,16 @@
               "output_type": "bytes",
               "readonly": true,
               "round": 4,
-              "start_ns": 4641565397266831,
-              "thread_cpu_ns": 470991536,
-              "wall_ns": 470992502,
+              "start_ns": 4647325634087028,
+              "thread_cpu_ns": 466764289,
+              "wall_ns": 466765427,
               "warmup": false
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641567554729627,
+              "end_ns": 4647327766473143,
               "major_faults": 0,
               "minor_faults": 29327,
               "order_index": 43,
@@ -5641,16 +5641,16 @@
               "output_type": "bytes",
               "readonly": true,
               "round": 5,
-              "start_ns": 4641567087412144,
-              "thread_cpu_ns": 467304402,
-              "wall_ns": 467317483,
+              "start_ns": 4647327300944291,
+              "thread_cpu_ns": 465273323,
+              "wall_ns": 465528852,
               "warmup": false
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641569287223058,
+              "end_ns": 4647329487166594,
               "major_faults": 0,
               "minor_faults": 29327,
               "order_index": 50,
@@ -5658,16 +5658,16 @@
               "output_type": "bytes",
               "readonly": true,
               "round": 6,
-              "start_ns": 4641568821230497,
-              "thread_cpu_ns": 465982062,
-              "wall_ns": 465992561,
+              "start_ns": 4647329020129052,
+              "thread_cpu_ns": 466888211,
+              "wall_ns": 467037542,
               "warmup": false
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641570834891447,
+              "end_ns": 4647331038204541,
               "major_faults": 0,
               "minor_faults": 29327,
               "order_index": 55,
@@ -5675,16 +5675,16 @@
               "output_type": "bytes",
               "readonly": true,
               "round": 7,
-              "start_ns": 4641570368534067,
-              "thread_cpu_ns": 466356484,
-              "wall_ns": 466357380,
+              "start_ns": 4647330569884008,
+              "thread_cpu_ns": 467833607,
+              "wall_ns": 468320533,
               "warmup": false
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641573007162855,
+              "end_ns": 4647333224502758,
               "major_faults": 0,
               "minor_faults": 29327,
               "order_index": 62,
@@ -5692,16 +5692,16 @@
               "output_type": "bytes",
               "readonly": true,
               "round": 8,
-              "start_ns": 4641572542204246,
-              "thread_cpu_ns": 464957141,
-              "wall_ns": 464958609,
+              "start_ns": 4647332756208324,
+              "thread_cpu_ns": 467922069,
+              "wall_ns": 468294434,
               "warmup": false
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641574548896600,
+              "end_ns": 4647334776123225,
               "major_faults": 0,
               "minor_faults": 29327,
               "order_index": 67,
@@ -5709,16 +5709,16 @@
               "output_type": "bytes",
               "readonly": true,
               "round": 9,
-              "start_ns": 4641574084741648,
-              "thread_cpu_ns": 464141732,
-              "wall_ns": 464154952,
+              "start_ns": 4647334307894205,
+              "thread_cpu_ns": 467728728,
+              "wall_ns": 468229020,
               "warmup": false
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641576797951727,
+              "end_ns": 4647337029188141,
               "major_faults": 0,
               "minor_faults": 29327,
               "order_index": 76,
@@ -5726,16 +5726,16 @@
               "output_type": "bytes",
               "readonly": true,
               "round": 10,
-              "start_ns": 4641576333885452,
-              "thread_cpu_ns": 463887295,
-              "wall_ns": 464066275,
+              "start_ns": 4647336563090545,
+              "thread_cpu_ns": 466096587,
+              "wall_ns": 466097596,
               "warmup": false
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641577318225949,
+              "end_ns": 4647337545981507,
               "major_faults": 0,
               "minor_faults": 29327,
               "order_index": 78,
@@ -5743,26 +5743,26 @@
               "output_type": "bytes",
               "readonly": true,
               "round": 11,
-              "start_ns": 4641576853761062,
-              "thread_cpu_ns": 464432396,
-              "wall_ns": 464464887,
+              "start_ns": 4647337080167686,
+              "thread_cpu_ns": 465791014,
+              "wall_ns": 465813821,
               "warmup": false
             }
           ],
           "summary": {
-            "max_wall_ns": 470992502,
+            "max_wall_ns": 468320533,
             "median_major_faults": 0.0,
             "median_minor_faults": 29327.0,
-            "median_thread_cpu_ns": 466650105.5,
-            "median_wall_ns": 466691776.5,
-            "min_wall_ns": 464066275
+            "median_thread_cpu_ns": 466448287.0,
+            "median_wall_ns": 466534471.5,
+            "min_wall_ns": 465528852
           },
           "warmups": [
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641556630844054,
+              "end_ns": 4647316922678146,
               "major_faults": 0,
               "minor_faults": 29327,
               "order_index": 3,
@@ -5770,16 +5770,16 @@
               "output_type": "bytes",
               "readonly": true,
               "round": 0,
-              "start_ns": 4641556163165000,
-              "thread_cpu_ns": 467618944,
-              "wall_ns": 467679054,
+              "start_ns": 4647316444852589,
+              "thread_cpu_ns": 477585212,
+              "wall_ns": 477825557,
               "warmup": true
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641558765997103,
+              "end_ns": 4647319050571399,
               "major_faults": 0,
               "minor_faults": 29327,
               "order_index": 10,
@@ -5787,9 +5787,9 @@
               "output_type": "bytes",
               "readonly": true,
               "round": 1,
-              "start_ns": 4641558298215444,
-              "thread_cpu_ns": 467715904,
-              "wall_ns": 467781659,
+              "start_ns": 4647318582197355,
+              "thread_cpu_ns": 468352827,
+              "wall_ns": 468374044,
               "warmup": true
             }
           ]
@@ -5805,7 +5805,7 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641560445405320,
+              "end_ns": 4647320717612818,
               "major_faults": 0,
               "minor_faults": 1,
               "order_index": 17,
@@ -5817,9 +5817,9 @@
               "shape": [
                 67108864
               ],
-              "start_ns": 4641560423203781,
-              "thread_cpu_ns": 1369167,
-              "wall_ns": 22201539,
+              "start_ns": 4647320698337589,
+              "thread_cpu_ns": 1508960,
+              "wall_ns": 19275229,
               "warmup": false
             },
             {
@@ -5827,7 +5827,7 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641561606543121,
+              "end_ns": 4647321869879084,
               "major_faults": 0,
               "minor_faults": 0,
               "order_index": 22,
@@ -5839,9 +5839,9 @@
               "shape": [
                 67108864
               ],
-              "start_ns": 4641561584040243,
-              "thread_cpu_ns": 1356924,
-              "wall_ns": 22502878,
+              "start_ns": 4647321850847504,
+              "thread_cpu_ns": 1484414,
+              "wall_ns": 19031580,
               "warmup": false
             },
             {
@@ -5849,7 +5849,7 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641563732442789,
+              "end_ns": 4647323984883103,
               "major_faults": 0,
               "minor_faults": 0,
               "order_index": 29,
@@ -5861,9 +5861,9 @@
               "shape": [
                 67108864
               ],
-              "start_ns": 4641563710163974,
-              "thread_cpu_ns": 1321769,
-              "wall_ns": 22278815,
+              "start_ns": 4647323965819232,
+              "thread_cpu_ns": 1486298,
+              "wall_ns": 19063871,
               "warmup": false
             },
             {
@@ -5871,7 +5871,7 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641563773839732,
+              "end_ns": 4647324021219503,
               "major_faults": 0,
               "minor_faults": 1,
               "order_index": 30,
@@ -5883,9 +5883,9 @@
               "shape": [
                 67108864
               ],
-              "start_ns": 4641563751879599,
-              "thread_cpu_ns": 1314365,
-              "wall_ns": 21960133,
+              "start_ns": 4647324002477399,
+              "thread_cpu_ns": 1479543,
+              "wall_ns": 18742104,
               "warmup": false
             },
             {
@@ -5893,7 +5893,7 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641567026442405,
+              "end_ns": 4647327246874262,
               "major_faults": 0,
               "minor_faults": 0,
               "order_index": 41,
@@ -5905,9 +5905,9 @@
               "shape": [
                 67108864
               ],
-              "start_ns": 4641567004469307,
-              "thread_cpu_ns": 1365131,
-              "wall_ns": 21973098,
+              "start_ns": 4647327227847581,
+              "thread_cpu_ns": 1497998,
+              "wall_ns": 19026681,
               "warmup": false
             },
             {
@@ -5915,7 +5915,7 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641567068025930,
+              "end_ns": 4647327283252099,
               "major_faults": 0,
               "minor_faults": 0,
               "order_index": 42,
@@ -5927,9 +5927,9 @@
               "shape": [
                 67108864
               ],
-              "start_ns": 4641567045909692,
-              "thread_cpu_ns": 1279639,
-              "wall_ns": 22116238,
+              "start_ns": 4647327264502091,
+              "thread_cpu_ns": 1455197,
+              "wall_ns": 18750008,
               "warmup": false
             },
             {
@@ -5937,9 +5937,9 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641570307892919,
+              "end_ns": 4647330515325657,
               "major_faults": 0,
-              "minor_faults": 0,
+              "minor_faults": 1,
               "order_index": 53,
               "output_bytes": 67108864,
               "output_type": "ndarray",
@@ -5949,9 +5949,9 @@
               "shape": [
                 67108864
               ],
-              "start_ns": 4641570285878453,
-              "thread_cpu_ns": 1342688,
-              "wall_ns": 22014466,
+              "start_ns": 4647330496284279,
+              "thread_cpu_ns": 1495586,
+              "wall_ns": 19041378,
               "warmup": false
             },
             {
@@ -5959,7 +5959,7 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641571945164130,
+              "end_ns": 4647332154263922,
               "major_faults": 0,
               "minor_faults": 0,
               "order_index": 59,
@@ -5971,9 +5971,9 @@
               "shape": [
                 67108864
               ],
-              "start_ns": 4641571923072498,
-              "thread_cpu_ns": 1297452,
-              "wall_ns": 22091632,
+              "start_ns": 4647332135322472,
+              "thread_cpu_ns": 1491597,
+              "wall_ns": 18941450,
               "warmup": false
             },
             {
@@ -5981,9 +5981,9 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641573042993688,
+              "end_ns": 4647333257655236,
               "major_faults": 0,
-              "minor_faults": 2,
+              "minor_faults": 0,
               "order_index": 63,
               "output_bytes": 67108864,
               "output_type": "ndarray",
@@ -5993,9 +5993,9 @@
               "shape": [
                 67108864
               ],
-              "start_ns": 4641573020609564,
-              "thread_cpu_ns": 1325997,
-              "wall_ns": 22384124,
+              "start_ns": 4647333238844794,
+              "thread_cpu_ns": 1522225,
+              "wall_ns": 18810442,
               "warmup": false
             },
             {
@@ -6003,7 +6003,7 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641574714917048,
+              "end_ns": 4647334932631167,
               "major_faults": 0,
               "minor_faults": 0,
               "order_index": 70,
@@ -6015,9 +6015,9 @@
               "shape": [
                 67108864
               ],
-              "start_ns": 4641574692601232,
-              "thread_cpu_ns": 1307472,
-              "wall_ns": 22315816,
+              "start_ns": 4647334913758086,
+              "thread_cpu_ns": 1498870,
+              "wall_ns": 18873081,
               "warmup": false
             },
             {
@@ -6025,7 +6025,7 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641576834191913,
+              "end_ns": 4647337062473821,
               "major_faults": 0,
               "minor_faults": 0,
               "order_index": 77,
@@ -6037,9 +6037,9 @@
               "shape": [
                 67108864
               ],
-              "start_ns": 4641576811640022,
-              "thread_cpu_ns": 1327972,
-              "wall_ns": 22551891,
+              "start_ns": 4647337043426522,
+              "thread_cpu_ns": 1508028,
+              "wall_ns": 19047299,
               "warmup": false
             },
             {
@@ -6047,9 +6047,9 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641577442066366,
+              "end_ns": 4647337665420967,
               "major_faults": 0,
-              "minor_faults": 0,
+              "minor_faults": 1,
               "order_index": 80,
               "output_bytes": 67108864,
               "output_type": "ndarray",
@@ -6059,19 +6059,19 @@
               "shape": [
                 67108864
               ],
-              "start_ns": 4641577419496361,
-              "thread_cpu_ns": 1340825,
-              "wall_ns": 22570005,
+              "start_ns": 4647337646266515,
+              "thread_cpu_ns": 1486937,
+              "wall_ns": 19154452,
               "warmup": false
             }
           ],
           "summary": {
-            "max_wall_ns": 22570005,
+            "max_wall_ns": 19275229,
             "median_major_faults": 0.0,
             "median_minor_faults": 0.0,
-            "median_thread_cpu_ns": 1326984.5,
-            "median_wall_ns": 22240177.0,
-            "min_wall_ns": 21960133
+            "median_thread_cpu_ns": 1493591.5,
+            "median_wall_ns": 19029130.5,
+            "min_wall_ns": 18742104
           },
           "warmups": [
             {
@@ -6079,7 +6079,7 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641555553601320,
+              "end_ns": 4647315816823251,
               "major_faults": 0,
               "minor_faults": 32774,
               "order_index": 0,
@@ -6091,9 +6091,9 @@
               "shape": [
                 67108864
               ],
-              "start_ns": 4641555398310371,
-              "thread_cpu_ns": 141796314,
-              "wall_ns": 155290949,
+              "start_ns": 4647315658904636,
+              "thread_cpu_ns": 147562106,
+              "wall_ns": 157918615,
               "warmup": true
             },
             {
@@ -6101,7 +6101,7 @@
               "byte_exact": true,
               "complete": true,
               "dtype": "uint8",
-              "end_ns": 4641558802880122,
+              "end_ns": 4647319084583740,
               "major_faults": 0,
               "minor_faults": 0,
               "order_index": 11,
@@ -6113,9 +6113,9 @@
               "shape": [
                 67108864
               ],
-              "start_ns": 4641558780725051,
-              "thread_cpu_ns": 1353307,
-              "wall_ns": 22155071,
+              "start_ns": 4647319065304954,
+              "thread_cpu_ns": 1507386,
+              "wall_ns": 19278786,
               "warmup": true
             }
           ]
@@ -6130,7 +6130,7 @@
               "backing_type": "ndarray",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641559428165006,
+              "end_ns": 4647319703634828,
               "format": "B",
               "major_faults": 0,
               "minor_faults": 0,
@@ -6142,16 +6142,16 @@
               "shape": [
                 67108864
               ],
-              "start_ns": 4641559406163214,
-              "thread_cpu_ns": 1344592,
-              "wall_ns": 22001792,
+              "start_ns": 4647319684483933,
+              "thread_cpu_ns": 1511134,
+              "wall_ns": 19150895,
               "warmup": false
             },
             {
               "backing_type": "ndarray",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641560576365338,
+              "end_ns": 4647320840011004,
               "format": "B",
               "major_faults": 0,
               "minor_faults": 0,
@@ -6163,16 +6163,16 @@
               "shape": [
                 67108864
               ],
-              "start_ns": 4641560554091663,
-              "thread_cpu_ns": 1349099,
-              "wall_ns": 22273675,
+              "start_ns": 4647320820995044,
+              "thread_cpu_ns": 1555817,
+              "wall_ns": 19015960,
               "warmup": false
             },
             {
               "backing_type": "ndarray",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641562702537743,
+              "end_ns": 4647322955033959,
               "format": "B",
               "major_faults": 0,
               "minor_faults": 1,
@@ -6184,16 +6184,16 @@
               "shape": [
                 67108864
               ],
-              "start_ns": 4641562680244520,
-              "thread_cpu_ns": 1354710,
-              "wall_ns": 22293223,
+              "start_ns": 4647322935970820,
+              "thread_cpu_ns": 1541050,
+              "wall_ns": 19063139,
               "warmup": false
             },
             {
               "backing_type": "ndarray",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641564881829392,
+              "end_ns": 4647325120978119,
               "format": "B",
               "major_faults": 0,
               "minor_faults": 0,
@@ -6205,16 +6205,16 @@
               "shape": [
                 67108864
               ],
-              "start_ns": 4641564859529928,
-              "thread_cpu_ns": 1330335,
-              "wall_ns": 22299464,
+              "start_ns": 4647325101914298,
+              "thread_cpu_ns": 1510163,
+              "wall_ns": 19063821,
               "warmup": false
             },
             {
               "backing_type": "ndarray",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641566490102560,
+              "end_ns": 4647326715397666,
               "format": "B",
               "major_faults": 0,
               "minor_faults": 0,
@@ -6226,16 +6226,16 @@
               "shape": [
                 67108864
               ],
-              "start_ns": 4641566467752550,
-              "thread_cpu_ns": 1323602,
-              "wall_ns": 22350010,
+              "start_ns": 4647326696496803,
+              "thread_cpu_ns": 1501145,
+              "wall_ns": 18900863,
               "warmup": false
             },
             {
               "backing_type": "ndarray",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641568175149316,
+              "end_ns": 4647328380299688,
               "format": "B",
               "major_faults": 0,
               "minor_faults": 1,
@@ -6247,16 +6247,16 @@
               "shape": [
                 67108864
               ],
-              "start_ns": 4641568152800659,
-              "thread_cpu_ns": 1330616,
-              "wall_ns": 22348657,
+              "start_ns": 4647328361352898,
+              "thread_cpu_ns": 1510804,
+              "wall_ns": 18946790,
               "warmup": false
             },
             {
               "backing_type": "ndarray",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641568801697356,
+              "end_ns": 4647329002235461,
               "format": "B",
               "major_faults": 0,
               "minor_faults": 0,
@@ -6268,16 +6268,16 @@
               "shape": [
                 67108864
               ],
-              "start_ns": 4641568779540571,
-              "thread_cpu_ns": 1351703,
-              "wall_ns": 22156785,
+              "start_ns": 4647328983128710,
+              "thread_cpu_ns": 1506474,
+              "wall_ns": 19106751,
               "warmup": false
             },
             {
               "backing_type": "ndarray",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641570349170125,
+              "end_ns": 4647330552137965,
               "format": "B",
               "major_faults": 0,
               "minor_faults": 0,
@@ -6289,16 +6289,16 @@
               "shape": [
                 67108864
               ],
-              "start_ns": 4641570327442792,
-              "thread_cpu_ns": 1264461,
-              "wall_ns": 21727333,
+              "start_ns": 4647330533060038,
+              "thread_cpu_ns": 1503180,
+              "wall_ns": 19077927,
               "warmup": false
             },
             {
               "backing_type": "ndarray",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641573084850900,
+              "end_ns": 4647333294362797,
               "format": "B",
               "major_faults": 0,
               "minor_faults": 0,
@@ -6310,16 +6310,16 @@
               "shape": [
                 67108864
               ],
-              "start_ns": 4641573062594156,
-              "thread_cpu_ns": 1263269,
-              "wall_ns": 22256744,
+              "start_ns": 4647333275429713,
+              "thread_cpu_ns": 1449627,
+              "wall_ns": 18933084,
               "warmup": false
             },
             {
               "backing_type": "ndarray",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641574585497207,
+              "end_ns": 4647334810191172,
               "format": "B",
               "major_faults": 0,
               "minor_faults": 2,
@@ -6331,16 +6331,16 @@
               "shape": [
                 67108864
               ],
-              "start_ns": 4641574562995070,
-              "thread_cpu_ns": 1336286,
-              "wall_ns": 22502137,
+              "start_ns": 4647334791135868,
+              "thread_cpu_ns": 1527043,
+              "wall_ns": 19055304,
               "warmup": false
             },
             {
               "backing_type": "ndarray",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641575247287619,
+              "end_ns": 4647335467435726,
               "format": "B",
               "major_faults": 0,
               "minor_faults": 0,
@@ -6352,19 +6352,19 @@
               "shape": [
                 67108864
               ],
-              "start_ns": 4641575224886944,
-              "thread_cpu_ns": 1315907,
-              "wall_ns": 22400675,
+              "start_ns": 4647335448412051,
+              "thread_cpu_ns": 1491566,
+              "wall_ns": 19023675,
               "warmup": false
             },
             {
               "backing_type": "ndarray",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641578462548033,
+              "end_ns": 4647338692834844,
               "format": "B",
               "major_faults": 0,
-              "minor_faults": 1,
+              "minor_faults": 2,
               "order_index": 83,
               "output_bytes": 67108864,
               "output_type": "memoryview",
@@ -6373,26 +6373,26 @@
               "shape": [
                 67108864
               ],
-              "start_ns": 4641578440579033,
-              "thread_cpu_ns": 1311620,
-              "wall_ns": 21969000,
+              "start_ns": 4647338673951965,
+              "thread_cpu_ns": 1521964,
+              "wall_ns": 18882879,
               "warmup": false
             }
           ],
           "summary": {
-            "max_wall_ns": 22502137,
+            "max_wall_ns": 19150895,
             "median_major_faults": 0.0,
             "median_minor_faults": 0.0,
-            "median_thread_cpu_ns": 1330475.5,
-            "median_wall_ns": 22283449.0,
-            "min_wall_ns": 21727333
+            "median_thread_cpu_ns": 1510483.5,
+            "median_wall_ns": 19039489.5,
+            "min_wall_ns": 18882879
           },
           "warmups": [
             {
               "backing_type": "ndarray",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641557160712130,
+              "end_ns": 4647317452125590,
               "format": "B",
               "major_faults": 0,
               "minor_faults": 0,
@@ -6404,16 +6404,16 @@
               "shape": [
                 67108864
               ],
-              "start_ns": 4641557138302908,
-              "thread_cpu_ns": 1349120,
-              "wall_ns": 22409222,
+              "start_ns": 4647317432463470,
+              "thread_cpu_ns": 1367004,
+              "wall_ns": 19662120,
               "warmup": true
             },
             {
               "backing_type": "ndarray",
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641558278792241,
+              "end_ns": 4647318564342026,
               "format": "B",
               "major_faults": 0,
               "minor_faults": 0,
@@ -6425,9 +6425,9 @@
               "shape": [
                 67108864
               ],
-              "start_ns": 4641558256426692,
-              "thread_cpu_ns": 1328171,
-              "wall_ns": 22365549,
+              "start_ns": 4647318545136477,
+              "thread_cpu_ns": 1584122,
+              "wall_ns": 19205549,
               "warmup": true
             }
           ]
@@ -6442,7 +6442,7 @@
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641559392200902,
+              "end_ns": 4647319670195478,
               "major_faults": 0,
               "minor_faults": 16386,
               "order_index": 13,
@@ -6450,16 +6450,16 @@
               "output_type": "bytes",
               "readonly": true,
               "round": 0,
-              "start_ns": 4641559316746484,
-              "thread_cpu_ns": 54455015,
-              "wall_ns": 75454418,
+              "start_ns": 4647319598765114,
+              "thread_cpu_ns": 53900613,
+              "wall_ns": 71430364,
               "warmup": false
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641560539400063,
+              "end_ns": 4647320806687673,
               "major_faults": 0,
               "minor_faults": 16385,
               "order_index": 18,
@@ -6467,16 +6467,16 @@
               "output_type": "bytes",
               "readonly": true,
               "round": 1,
-              "start_ns": 4641560464925256,
-              "thread_cpu_ns": 54264616,
-              "wall_ns": 74474807,
+              "start_ns": 4647320735391433,
+              "thread_cpu_ns": 53991793,
+              "wall_ns": 71296240,
               "warmup": false
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641562666265787,
+              "end_ns": 4647322921618364,
               "major_faults": 0,
               "minor_faults": 16386,
               "order_index": 25,
@@ -6484,16 +6484,16 @@
               "output_type": "bytes",
               "readonly": true,
               "round": 2,
-              "start_ns": 4641562590691313,
-              "thread_cpu_ns": 54406221,
-              "wall_ns": 75574474,
+              "start_ns": 4647322850015435,
+              "thread_cpu_ns": 54070942,
+              "wall_ns": 71602929,
               "warmup": false
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641564845548089,
+              "end_ns": 4647325087574676,
               "major_faults": 0,
               "minor_faults": 16385,
               "order_index": 33,
@@ -6501,16 +6501,16 @@
               "output_type": "bytes",
               "readonly": true,
               "round": 3,
-              "start_ns": 4641564769793905,
-              "thread_cpu_ns": 54458480,
-              "wall_ns": 75754184,
+              "start_ns": 4647325015805643,
+              "thread_cpu_ns": 54145933,
+              "wall_ns": 71769033,
               "warmup": false
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641566453699787,
+              "end_ns": 4647326682195293,
               "major_faults": 0,
               "minor_faults": 16385,
               "order_index": 38,
@@ -6518,33 +6518,33 @@
               "output_type": "bytes",
               "readonly": true,
               "round": 4,
-              "start_ns": 4641566377682968,
-              "thread_cpu_ns": 55306451,
-              "wall_ns": 76016819,
+              "start_ns": 4647326610732048,
+              "thread_cpu_ns": 53879304,
+              "wall_ns": 71463245,
               "warmup": false
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641568138884253,
+              "end_ns": 4647328346988169,
               "major_faults": 0,
-              "minor_faults": 16386,
+              "minor_faults": 16385,
               "order_index": 45,
               "output_bytes": 67108864,
               "output_type": "bytes",
               "readonly": true,
               "round": 5,
-              "start_ns": 4641568063439894,
-              "thread_cpu_ns": 54538079,
-              "wall_ns": 75444359,
+              "start_ns": 4647328275730481,
+              "thread_cpu_ns": 53678848,
+              "wall_ns": 71257688,
               "warmup": false
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641568765693265,
+              "end_ns": 4647328968750064,
               "major_faults": 0,
               "minor_faults": 16386,
               "order_index": 48,
@@ -6552,50 +6552,50 @@
               "output_type": "bytes",
               "readonly": true,
               "round": 6,
-              "start_ns": 4641568688733977,
-              "thread_cpu_ns": 56123562,
-              "wall_ns": 76959288,
+              "start_ns": 4647328897125253,
+              "thread_cpu_ns": 54091872,
+              "wall_ns": 71624811,
               "warmup": false
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641571909612624,
+              "end_ns": 4647332120820744,
               "major_faults": 0,
-              "minor_faults": 16385,
+              "minor_faults": 16386,
               "order_index": 58,
               "output_bytes": 67108864,
               "output_type": "bytes",
               "readonly": true,
               "round": 7,
-              "start_ns": 4641571835617673,
-              "thread_cpu_ns": 52973685,
-              "wall_ns": 73994951,
+              "start_ns": 4647332049241410,
+              "thread_cpu_ns": 54037460,
+              "wall_ns": 71579334,
               "warmup": false
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641572528771463,
+              "end_ns": 4647332741738827,
               "major_faults": 0,
-              "minor_faults": 16385,
+              "minor_faults": 16386,
               "order_index": 61,
               "output_bytes": 67108864,
               "output_type": "bytes",
               "readonly": true,
               "round": 8,
-              "start_ns": 4641572454490511,
-              "thread_cpu_ns": 53245204,
-              "wall_ns": 74280952,
+              "start_ns": 4647332670015901,
+              "thread_cpu_ns": 54207478,
+              "wall_ns": 71722926,
               "warmup": false
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641574679119567,
+              "end_ns": 4647334899328615,
               "major_faults": 0,
               "minor_faults": 16385,
               "order_index": 69,
@@ -6603,33 +6603,33 @@
               "output_type": "bytes",
               "readonly": true,
               "round": 9,
-              "start_ns": 4641574604969022,
-              "thread_cpu_ns": 53079002,
-              "wall_ns": 74150545,
+              "start_ns": 4647334828041923,
+              "thread_cpu_ns": 53981906,
+              "wall_ns": 71286692,
               "warmup": false
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641576320500970,
+              "end_ns": 4647336548801769,
               "major_faults": 0,
-              "minor_faults": 16385,
+              "minor_faults": 16386,
               "order_index": 75,
               "output_bytes": 67108864,
               "output_type": "bytes",
               "readonly": true,
               "round": 10,
-              "start_ns": 4641576246967590,
-              "thread_cpu_ns": 52849744,
-              "wall_ns": 73533380,
+              "start_ns": 4647336477323264,
+              "thread_cpu_ns": 53847545,
+              "wall_ns": 71478505,
               "warmup": false
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641577406034453,
+              "end_ns": 4647337631994501,
               "major_faults": 0,
               "minor_faults": 16385,
               "order_index": 79,
@@ -6637,26 +6637,26 @@
               "output_type": "bytes",
               "readonly": true,
               "round": 11,
-              "start_ns": 4641577332209612,
-              "thread_cpu_ns": 52904337,
-              "wall_ns": 73824841,
+              "start_ns": 4647337560930459,
+              "thread_cpu_ns": 53623283,
+              "wall_ns": 71064042,
               "warmup": false
             }
           ],
           "summary": {
-            "max_wall_ns": 76959288,
+            "max_wall_ns": 71769033,
             "median_major_faults": 0.0,
-            "median_minor_faults": 16385.0,
-            "median_thread_cpu_ns": 54335418.5,
-            "median_wall_ns": 74959583.0,
-            "min_wall_ns": 73533380
+            "median_minor_faults": 16385.5,
+            "median_thread_cpu_ns": 53986849.5,
+            "median_wall_ns": 71470875.0,
+            "min_wall_ns": 71064042
           },
           "warmups": [
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641556149139528,
+              "end_ns": 4647316429587169,
               "major_faults": 0,
               "minor_faults": 16385,
               "order_index": 2,
@@ -6664,26 +6664,26 @@
               "output_type": "bytes",
               "readonly": true,
               "round": 0,
-              "start_ns": 4641556073785841,
-              "thread_cpu_ns": 54368732,
-              "wall_ns": 75353687,
+              "start_ns": 4647316355603605,
+              "thread_cpu_ns": 56111538,
+              "wall_ns": 73983564,
               "warmup": true
             },
             {
               "backing_type": null,
               "byte_exact": true,
               "complete": true,
-              "end_ns": 4641557255502115,
+              "end_ns": 4647317540939152,
               "major_faults": 0,
-              "minor_faults": 16386,
+              "minor_faults": 16385,
               "order_index": 6,
               "output_bytes": 67108864,
               "output_type": "bytes",
               "readonly": true,
               "round": 1,
-              "start_ns": 4641557180228298,
-              "thread_cpu_ns": 54286236,
-              "wall_ns": 75273817,
+              "start_ns": 4647317469783387,
+              "thread_cpu_ns": 53436723,
+              "wall_ns": 71155765,
               "warmup": true
             }
           ]
@@ -6693,14 +6693,14 @@
     }
   ],
   "complete": true,
-  "created_utc": "2026-12-18T12:27:53.597665+00:00",
+  "created_utc": "2026-12-18T14:03:53.942546+00:00",
   "dependencies_sha256": {
     "benchmarks/benchmark.py": "a542c79b14b3380a81fea08e33db9d3f566599c0349f5c1ca1add8d558022f7e",
     "benchmarks/profile_resident.py": "a50f5b0ca028dcddb50a6eb0a7fdb402d2dae2ed1ab337ecc2e045ba8a8cc7c0",
     "benchmarks/profile_timeline.py": "785e28fd554721c1b4dac55601dd7c5a8f62bfb4137ddf83d6818b1706fcb5b4",
     "benchmarks/profile_workflow.py": "64aef6db9083c6f55e3c35f0b1c2747fb5428c66fffe38f91b076c300fa67631"
   },
-  "end_ns": 4641578576300071,
+  "end_ns": 4647338806353345,
   "environment": {
     "backend": "JAX typed CUDA FFI",
     "cuda_platform": "cuda 12090",
@@ -6735,7 +6735,7 @@
         "gpu_uuid": "redacted",
         "owned_pid": false,
         "pid": 3,
-        "used_memory": "20974"
+        "used_memory": "20786"
       },
       {
         "gpu_uuid": "redacted",
@@ -6744,19 +6744,19 @@
         "used_memory": "1110"
       }
     ],
-    "end_ns": 4641578567196552,
+    "end_ns": 4647338796800681,
     "errors": [],
     "gpus": [
       {
         "driver_version": "610.57.04",
         "memory.total": "24564",
-        "memory.used": "23198",
+        "memory.used": "23046",
         "name": "NVIDIA GeForce RTX 4090",
         "utilization.gpu": "0",
         "uuid": "redacted"
       }
     ],
-    "start_ns": 4641578500488900
+    "start_ns": 4647338729692978
   },
   "gpu_snapshot_before": {
     "compute_processes": [
@@ -6776,7 +6776,7 @@
         "gpu_uuid": "redacted",
         "owned_pid": false,
         "pid": 3,
-        "used_memory": "20974"
+        "used_memory": "20786"
       },
       {
         "gpu_uuid": "redacted",
@@ -6785,19 +6785,19 @@
         "used_memory": "388"
       }
     ],
-    "end_ns": 4641550323189261,
+    "end_ns": 4647310661200215,
     "errors": [],
     "gpus": [
       {
         "driver_version": "610.57.04",
         "memory.total": "24564",
-        "memory.used": "22476",
+        "memory.used": "22324",
         "name": "NVIDIA GeForce RTX 4090",
-        "utilization.gpu": "0",
+        "utilization.gpu": "3",
         "uuid": "redacted"
       }
     ],
-    "start_ns": 4641550255652474
+    "start_ns": 4647310595112016
   },
   "harness_sha256": "9216d53c64dea3c2676a7acb5a62e20b05e7fd3bf4cdc0d8cf8f21a2d389833f",
   "kind": "host_outputs",
@@ -6815,8 +6815,8 @@
     "validation": "every warmup/sample byte-exact after timer; ndarray/memoryview checks do not call tobytes"
   },
   "native_build": {
-    "build_sha256": "e0a45973c5689a325f50b013549531de7d36797e9e06f8ab05711ac2cb61b12a",
-    "cache_key": "88072dabeb31f0128c843240ac43f0a19d7aa16bae343d65db9a3a2ce15224ce",
+    "build_sha256": "5db19296a783f81ad7e2325477c79ba9b0d84fb500975bd24f095d7e609c003d",
+    "cache_key": "ebea9bba86554d5bc95fc4d7fa7758f3053aa3f518d17b6f81a8736f2407d991",
     "ffi_targets": [
       "cuda_zlib_compress_sm_89",
       "cuda_zlib_decompress_sm_89",
@@ -6848,27 +6848,27 @@
       "sources": {
         "batch_decode.cuh": "94a0db9ba27351ab7ee898b6c2771ca9b475996f2b5532cfe9c31daf7d32c5b3",
         "batch_encode.cuh": "9f162b5e1674d980fdae982cdcca8f6fd4e810df305d8defea69ec6168664289",
-        "codec_ffi.cu": "5df9537215b6cfb70f50fe4a757db76737ff385bfc3d17ed38fa20c8c00a575f",
-        "decoder.cuh": "b66c29c4f23cdb34faf12ec1c4e8cdbfc258a1d02cf2a0ba966c615867095acf",
+        "codec_ffi.cu": "9423b747222d7dcee215e544836bb31b3b3e7d7ce23028b09f12ebf1df7c9b1e",
+        "decoder.cuh": "f6f4327ee0931f8c81d674609f05f294fdb197985d585f8efb810a9c6dc690a9",
         "encoder.cuh": "9a69872dfd46bd0b8abc66508a8aa5010c84f3cfc7d1be00f5ae16b435238af7",
         "postprocess.cuh": "ca5125639b5691ce3edcc37c4f0c00f88d8470c5073235e5802c375203e7ae81"
       }
     },
-    "library_sha256": "8bcbad05585decdf89f0582f8d24791f5ef573722da3d17a99d6cea23a33a5e7"
+    "library_sha256": "94b2d5f1e672242d7ec5218285f4d540db126b6cf8913cb65c4ef870a24b8d42"
   },
   "pid": 5,
   "profile_resident_sha256": "a50f5b0ca028dcddb50a6eb0a7fdb402d2dae2ed1ab337ecc2e045ba8a8cc7c0",
   "publication": {
     "kind": "portable_measurement",
-    "private_evidence_sha256": "36ef92c95e209352474b953b39f4a18d6672a437a4017e7f8c3f678598659453",
+    "private_evidence_sha256": "ad75f36d99d022e74ac69a7ba7a1acee0bd48ba09ad18aa32577d4fc5e6a8658",
     "schema_version": 1
   },
   "schema_version": 1,
-  "source_revision": "0a7dd444930f629c39bccc9ea4dd9ec484a5327f",
+  "source_revision": "d1ceefdd050d68615c34624938d0b94b64a3310a",
   "source_sha256": {
     "__init__.py": "fea564d9148b94a2cd4287510e0fddee28ad0410406955ad7cd9a1890c04be5b",
     "_codec.py": "4f7f02d923cdbca3b0bbdf869e728de08dacf7df04ddaa6ded6386dcdba6588a",
-    "_decode_kernels.py": "988bac34bffe23ed24b02c217fd4c26f8a9d6ea4a8dffa950891b3a89e8ba73c",
+    "_decode_kernels.py": "c535d1522ffbfdf0b56b06e44a88f9d11ae8281673e992fc26fbcd87e813d207",
     "_encode_kernels.py": "47dbe3723e68a9862794a70dc1fed5a9c205365e8c70cb1bef9c08f89f6531f7",
     "_errors.py": "2d2efd6cc4ad849873a6a1b6c020c6d5e60459c0cb92860165615a53452a3b75",
     "_ffi.py": "287f9fd239048713ca3c3e119ecc1568e2efa04613a83e5fbd8b0abc5f02eaee",
@@ -6876,7 +6876,7 @@
     "jax.py": "5281a522fb4e103d49acb07ab5a57aa1c433524c380bce4cee0eed59b4bb7e79",
     "native/batch_decode.cuh": "94a0db9ba27351ab7ee898b6c2771ca9b475996f2b5532cfe9c31daf7d32c5b3",
     "native/batch_encode.cuh": "9f162b5e1674d980fdae982cdcca8f6fd4e810df305d8defea69ec6168664289",
-    "native/codec_ffi.cu": "5df9537215b6cfb70f50fe4a757db76737ff385bfc3d17ed38fa20c8c00a575f"
+    "native/codec_ffi.cu": "9423b747222d7dcee215e544836bb31b3b3e7d7ce23028b09f12ebf1df7c9b1e"
   },
-  "start_ns": 4641549311968425
+  "start_ns": 4647309656849309
 }

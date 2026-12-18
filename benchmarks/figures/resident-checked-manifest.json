@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
   "source_report": "benchmarks/results/resident-checked-rtx4090-20261218.json",
-  "source_report_sha256": "1c1ddabd8046fdcdce7b37d72a0180cebefd03a29fcedc3f9e9b61c1a84f2035",
+  "source_report_sha256": "20fa3103216c38d30d73aa81df00f431a0fc8878e27a21ccce1f9739979bf966",
   "publication": {
     "kind": "portable_measurement",
-    "private_evidence_sha256": "09f02568e9e15b2fe311ec31cfa6e1adbbc4c23cde5d14aeb52fe646e0ddbd97",
+    "private_evidence_sha256": "2daf895cf92e946f667f8b7c62a4c5f0b4d9bb29a9e21c5f223e099fd1420f8d",
     "schema_version": 1
   },
   "plotter_sha256": "6d3c96d86a9819528016e078c440a2c7226cb29f4a5728e1105b21cee99c28f1",
@@ -14,11 +14,11 @@
     "backend": "Agg"
   },
   "measurement_source": {
-    "revision": "0a7dd444930f629c39bccc9ea4dd9ec484a5327f",
+    "revision": "d1ceefdd050d68615c34624938d0b94b64a3310a",
     "sha256": {
       "__init__.py": "fea564d9148b94a2cd4287510e0fddee28ad0410406955ad7cd9a1890c04be5b",
       "_codec.py": "4f7f02d923cdbca3b0bbdf869e728de08dacf7df04ddaa6ded6386dcdba6588a",
-      "_decode_kernels.py": "988bac34bffe23ed24b02c217fd4c26f8a9d6ea4a8dffa950891b3a89e8ba73c",
+      "_decode_kernels.py": "c535d1522ffbfdf0b56b06e44a88f9d11ae8281673e992fc26fbcd87e813d207",
       "_encode_kernels.py": "47dbe3723e68a9862794a70dc1fed5a9c205365e8c70cb1bef9c08f89f6531f7",
       "_errors.py": "2d2efd6cc4ad849873a6a1b6c020c6d5e60459c0cb92860165615a53452a3b75",
       "_ffi.py": "287f9fd239048713ca3c3e119ecc1568e2efa04613a83e5fbd8b0abc5f02eaee",
@@ -26,7 +26,7 @@
       "jax.py": "5281a522fb4e103d49acb07ab5a57aa1c433524c380bce4cee0eed59b4bb7e79",
       "native/batch_decode.cuh": "94a0db9ba27351ab7ee898b6c2771ca9b475996f2b5532cfe9c31daf7d32c5b3",
       "native/batch_encode.cuh": "9f162b5e1674d980fdae982cdcca8f6fd4e810df305d8defea69ec6168664289",
-      "native/codec_ffi.cu": "5df9537215b6cfb70f50fe4a757db76737ff385bfc3d17ed38fa20c8c00a575f"
+      "native/codec_ffi.cu": "9423b747222d7dcee215e544836bb31b3b3e7d7ce23028b09f12ebf1df7c9b1e"
     },
     "harness_sha256": "a50f5b0ca028dcddb50a6eb0a7fdb402d2dae2ed1ab337ecc2e045ba8a8cc7c0"
   },
@@ -34,10 +34,10 @@
     "backend": "JAX typed CUDA FFI",
     "cuda_platform": "cuda 12090",
     "gpu_after": [
-      "NVIDIA GeForce RTX 4090, 610.57.04, 23574, 24564, 3, 62"
+      "NVIDIA GeForce RTX 4090, 610.57.04, 23424, 24564, 3, 63"
     ],
     "gpu_before": [
-      "NVIDIA GeForce RTX 4090, 610.57.04, 22476, 24564, 3, 59"
+      "NVIDIA GeForce RTX 4090, 610.57.04, 22324, 24564, 0, 61"
     ],
     "jax": "0.11.2",
     "jaxlib": "0.11.2",
@@ -52,8 +52,8 @@
     "zlib_runtime": "1.3.1"
   },
   "native_build": {
-    "build_sha256": "e0a45973c5689a325f50b013549531de7d36797e9e06f8ab05711ac2cb61b12a",
-    "cache_key": "88072dabeb31f0128c843240ac43f0a19d7aa16bae343d65db9a3a2ce15224ce",
+    "build_sha256": "5db19296a783f81ad7e2325477c79ba9b0d84fb500975bd24f095d7e609c003d",
+    "cache_key": "ebea9bba86554d5bc95fc4d7fa7758f3053aa3f518d17b6f81a8736f2407d991",
     "ffi_targets": [
       "cuda_zlib_compress_sm_89",
       "cuda_zlib_decompress_sm_89",
@@ -85,13 +85,13 @@
       "sources": {
         "batch_decode.cuh": "94a0db9ba27351ab7ee898b6c2771ca9b475996f2b5532cfe9c31daf7d32c5b3",
         "batch_encode.cuh": "9f162b5e1674d980fdae982cdcca8f6fd4e810df305d8defea69ec6168664289",
-        "codec_ffi.cu": "5df9537215b6cfb70f50fe4a757db76737ff385bfc3d17ed38fa20c8c00a575f",
-        "decoder.cuh": "b66c29c4f23cdb34faf12ec1c4e8cdbfc258a1d02cf2a0ba966c615867095acf",
+        "codec_ffi.cu": "9423b747222d7dcee215e544836bb31b3b3e7d7ce23028b09f12ebf1df7c9b1e",
+        "decoder.cuh": "f6f4327ee0931f8c81d674609f05f294fdb197985d585f8efb810a9c6dc690a9",
         "encoder.cuh": "9a69872dfd46bd0b8abc66508a8aa5010c84f3cfc7d1be00f5ae16b435238af7",
         "postprocess.cuh": "ca5125639b5691ce3edcc37c4f0c00f88d8470c5073235e5802c375203e7ae81"
       }
     },
-    "library_sha256": "8bcbad05585decdf89f0582f8d24791f5ef573722da3d17a99d6cea23a33a5e7"
+    "library_sha256": "94b2d5f1e672242d7ec5218285f4d540db126b6cf8913cb65c4ef870a24b8d42"
   },
   "arguments": {
     "cuda_profiler_range": false,
@@ -148,8 +148,8 @@
     }
   },
   "exports": {
-    "resident-checked.png": "907edd94f462cc8bb8a3a8a5e15d13b96b820fadf3782790541b6aaa467a6085",
-    "resident-checked.svg": "4657395deac2a953c14d9e2b61a1393f2a82e759bb0841b7ac6b451b01f6828b",
-    "resident-checked.pdf": "cb00ebb870d50357221b53bcacb49889b3049cafdacec2346793209a4049c849"
+    "resident-checked.png": "fe65a204a79672582c8836cfff37c931d43f3e88d2a6afa8676e39cf5b221bfa",
+    "resident-checked.svg": "10a2fe276eb44bd708a5fc400a4b7b23e3ec17b1a427ec0e42815cc4140a47e7",
+    "resident-checked.pdf": "e301593d53f4bc5baa54fca8723efbe0bb2c668a1d106e0b042aab9d4d5aaea5"
   }
 }

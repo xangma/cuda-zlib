@@ -3,18 +3,18 @@
   "report_type": "cuda-zlib-small-batch",
   "publication": {
     "kind": "portable_measurement",
-    "private_evidence_sha256": "a8225d7e6c9c3444bfbb4c1fee5e9b70a57efe12a5e1274f041a528101b62509",
+    "private_evidence_sha256": "2311db7aaecb8916d0feed05473e3ffee0b3518c9a6834d4d1cc88326c3a5a61",
     "schema_version": 1
   },
   "source_report": "benchmarks/results/small-batch-rtx4090-20261218.json",
-  "source_report_sha256": "95ac3cf1970bf288b7c86751bf5718d9b96bf3d13d01b5f8bebf207b530e1d1a",
+  "source_report_sha256": "7f2b6761a1fc4dc14a46baa49f582f1ceeda41bddb4d73039e153889e777f484",
   "plotter_sha256": "5453110a773acf8c20e7f903cf20b00aae1b5112fc96f8bb23e44cd722d73c38",
   "renderer": {
     "matplotlib": "3.11.2",
     "numpy": "2.5.3",
     "backend": "Agg"
   },
-  "source_revision": "0a7dd444930f629c39bccc9ea4dd9ec484a5327f",
+  "source_revision": "d1ceefdd050d68615c34624938d0b94b64a3310a",
   "harness_sha256": "3ec5ae27414a0c829cf7af3d042afff6992f525f05c5ccfab3751b1db87c0bbc",
   "measurement_source": {
     "git": {
@@ -27,7 +27,7 @@
       "benchmarks/small_batch.py": "3ec5ae27414a0c829cf7af3d042afff6992f525f05c5ccfab3751b1db87c0bbc",
       "src/cuda_zlib/__init__.py": "fea564d9148b94a2cd4287510e0fddee28ad0410406955ad7cd9a1890c04be5b",
       "src/cuda_zlib/_codec.py": "4f7f02d923cdbca3b0bbdf869e728de08dacf7df04ddaa6ded6386dcdba6588a",
-      "src/cuda_zlib/_decode_kernels.py": "988bac34bffe23ed24b02c217fd4c26f8a9d6ea4a8dffa950891b3a89e8ba73c",
+      "src/cuda_zlib/_decode_kernels.py": "c535d1522ffbfdf0b56b06e44a88f9d11ae8281673e992fc26fbcd87e813d207",
       "src/cuda_zlib/_encode_kernels.py": "47dbe3723e68a9862794a70dc1fed5a9c205365e8c70cb1bef9c08f89f6531f7",
       "src/cuda_zlib/_errors.py": "2d2efd6cc4ad849873a6a1b6c020c6d5e60459c0cb92860165615a53452a3b75",
       "src/cuda_zlib/_ffi.py": "287f9fd239048713ca3c3e119ecc1568e2efa04613a83e5fbd8b0abc5f02eaee",
@@ -35,7 +35,7 @@
       "src/cuda_zlib/jax.py": "5281a522fb4e103d49acb07ab5a57aa1c433524c380bce4cee0eed59b4bb7e79",
       "src/cuda_zlib/native/batch_decode.cuh": "94a0db9ba27351ab7ee898b6c2771ca9b475996f2b5532cfe9c31daf7d32c5b3",
       "src/cuda_zlib/native/batch_encode.cuh": "9f162b5e1674d980fdae982cdcca8f6fd4e810df305d8defea69ec6168664289",
-      "src/cuda_zlib/native/codec_ffi.cu": "5df9537215b6cfb70f50fe4a757db76737ff385bfc3d17ed38fa20c8c00a575f"
+      "src/cuda_zlib/native/codec_ffi.cu": "9423b747222d7dcee215e544836bb31b3b3e7d7ce23028b09f12ebf1df7c9b1e"
     }
   },
   "environment": {
@@ -45,17 +45,17 @@
     "cuda_zlib": "0.1.0a1",
     "gpu": "NVIDIA GeForce RTX 4090",
     "gpu_snapshot_after": [
-      "NVIDIA GeForce RTX 4090, 610.57.04, 22678, 24564, 11, 59"
+      "NVIDIA GeForce RTX 4090, 610.57.04, 22526, 24564, 10, 60"
     ],
     "gpu_snapshot_before": [
-      "NVIDIA GeForce RTX 4090, 610.57.04, 22478, 24564, 2, 56"
+      "NVIDIA GeForce RTX 4090, 610.57.04, 22326, 24564, 3, 58"
     ],
     "jax": "0.11.2",
     "jaxlib": "0.11.2",
     "machine": "x86_64",
     "native_build": {
-      "build_sha256": "e0a45973c5689a325f50b013549531de7d36797e9e06f8ab05711ac2cb61b12a",
-      "cache_key": "88072dabeb31f0128c843240ac43f0a19d7aa16bae343d65db9a3a2ce15224ce",
+      "build_sha256": "5db19296a783f81ad7e2325477c79ba9b0d84fb500975bd24f095d7e609c003d",
+      "cache_key": "ebea9bba86554d5bc95fc4d7fa7758f3053aa3f518d17b6f81a8736f2407d991",
       "ffi_targets": [
         "cuda_zlib_compress_sm_89",
         "cuda_zlib_decompress_sm_89",
@@ -87,13 +87,13 @@
         "sources": {
           "batch_decode.cuh": "94a0db9ba27351ab7ee898b6c2771ca9b475996f2b5532cfe9c31daf7d32c5b3",
           "batch_encode.cuh": "9f162b5e1674d980fdae982cdcca8f6fd4e810df305d8defea69ec6168664289",
-          "codec_ffi.cu": "5df9537215b6cfb70f50fe4a757db76737ff385bfc3d17ed38fa20c8c00a575f",
-          "decoder.cuh": "b66c29c4f23cdb34faf12ec1c4e8cdbfc258a1d02cf2a0ba966c615867095acf",
+          "codec_ffi.cu": "9423b747222d7dcee215e544836bb31b3b3e7d7ce23028b09f12ebf1df7c9b1e",
+          "decoder.cuh": "f6f4327ee0931f8c81d674609f05f294fdb197985d585f8efb810a9c6dc690a9",
           "encoder.cuh": "9a69872dfd46bd0b8abc66508a8aa5010c84f3cfc7d1be00f5ae16b435238af7",
           "postprocess.cuh": "ca5125639b5691ce3edcc37c4f0c00f88d8470c5073235e5802c375203e7ae81"
         }
       },
-      "library_sha256": "8bcbad05585decdf89f0582f8d24791f5ef573722da3d17a99d6cea23a33a5e7"
+      "library_sha256": "94b2d5f1e672242d7ec5218285f4d540db126b6cf8913cb65c4ef870a24b8d42"
     },
     "native_builds": [
       {
@@ -121,8 +121,8 @@
         "sources": {
           "batch_decode.cuh": "94a0db9ba27351ab7ee898b6c2771ca9b475996f2b5532cfe9c31daf7d32c5b3",
           "batch_encode.cuh": "9f162b5e1674d980fdae982cdcca8f6fd4e810df305d8defea69ec6168664289",
-          "codec_ffi.cu": "5df9537215b6cfb70f50fe4a757db76737ff385bfc3d17ed38fa20c8c00a575f",
-          "decoder.cuh": "b66c29c4f23cdb34faf12ec1c4e8cdbfc258a1d02cf2a0ba966c615867095acf",
+          "codec_ffi.cu": "9423b747222d7dcee215e544836bb31b3b3e7d7ce23028b09f12ebf1df7c9b1e",
+          "decoder.cuh": "f6f4327ee0931f8c81d674609f05f294fdb197985d585f8efb810a9c6dc690a9",
           "encoder.cuh": "9a69872dfd46bd0b8abc66508a8aa5010c84f3cfc7d1be00f5ae16b435238af7",
           "postprocess.cuh": "ca5125639b5691ce3edcc37c4f0c00f88d8470c5073235e5802c375203e7ae81"
         }
@@ -212,126 +212,126 @@
   "exports": [
     {
       "file": "rtx4090-zeros-resident.png",
-      "sha256": "4993316346942d625499ffd6685fae8a2627873cfb14e5692275f14c01500ad1",
+      "sha256": "cc8f4829344e79c8b841b92c89dd3145991f0f74b8d773ffb47cd39314d6d03d",
       "workload": "zeros",
       "scope": "resident",
       "metric": "median total call seconds / file count, in microseconds"
     },
     {
       "file": "rtx4090-zeros-resident.svg",
-      "sha256": "0cceb9098694271356057c3d7250bdaf02488c37882d68cec370f383b5b36e3d",
+      "sha256": "27c216de4af75d914d2a3f199db8a57c5d547e7ec8cf1f38cc6a1304f073636f",
       "workload": "zeros",
       "scope": "resident",
       "metric": "median total call seconds / file count, in microseconds"
     },
     {
       "file": "rtx4090-zeros-resident.pdf",
-      "sha256": "c5730631eb08b9ab4547e9f91b14cbe1bd12fa79a89bf159874eefb300c1a767",
+      "sha256": "9ea20860577c569534aa1b862f9802cd8adfc783a3973a616f9508b8492200bc",
       "workload": "zeros",
       "scope": "resident",
       "metric": "median total call seconds / file count, in microseconds"
     },
     {
       "file": "rtx4090-zeros-host-bytes.png",
-      "sha256": "35cd4c5afeee41dd3dae366269f6d169e1e2aeca05c09bab67c7a2ba6456e938",
+      "sha256": "f173ae83c66c803870d34d6c7cb390288996a9fa77c889af72015c14c9d52bc5",
       "workload": "zeros",
       "scope": "host_bytes",
       "metric": "median total call seconds / file count, in microseconds"
     },
     {
       "file": "rtx4090-zeros-host-bytes.svg",
-      "sha256": "284da0c7fc68d9a1e53f066c799862b8d2e7465d5f162bbb88e9c34fab3f5481",
+      "sha256": "0c5a0207ca796c225b3ed5a263d61ba4edc1ff1302318186a61a920bfbb002f0",
       "workload": "zeros",
       "scope": "host_bytes",
       "metric": "median total call seconds / file count, in microseconds"
     },
     {
       "file": "rtx4090-zeros-host-bytes.pdf",
-      "sha256": "3f069825433d4575ba0c58d5805fb3178673ad982514f78d578954ace04f1aa2",
+      "sha256": "1a13f8508431d1c56e270b39edfd84525c5d1117151c472b77c5d5bf6aba23ae",
       "workload": "zeros",
       "scope": "host_bytes",
       "metric": "median total call seconds / file count, in microseconds"
     },
     {
       "file": "rtx4090-text-resident.png",
-      "sha256": "ba5792d1b1be22702c0d1f5407ec3ba114ea2794df9d03a0313b906609abaeed",
+      "sha256": "3a14aeb561b6a9188a46e261be0bad90e10c702cd037d88628ddddcac10f02ad",
       "workload": "text",
       "scope": "resident",
       "metric": "median total call seconds / file count, in microseconds"
     },
     {
       "file": "rtx4090-text-resident.svg",
-      "sha256": "758932f0aea50b2f30131b618cd2076dd1b121af8a2a1634cb5564af434d84bf",
+      "sha256": "3c549e5f3d90c5fa3d637039309d8c2f6f31dcf4a422e4ffe779b87bdf2b09c6",
       "workload": "text",
       "scope": "resident",
       "metric": "median total call seconds / file count, in microseconds"
     },
     {
       "file": "rtx4090-text-resident.pdf",
-      "sha256": "aff5a0eb35031f350becc6170a5ae2c65770bc752ea66498f46fc7db8bf7d6ad",
+      "sha256": "c03ad9b7b305ac6cf85e21ff61996043b56340f697b97f4e51ae72f2ced55af6",
       "workload": "text",
       "scope": "resident",
       "metric": "median total call seconds / file count, in microseconds"
     },
     {
       "file": "rtx4090-text-host-bytes.png",
-      "sha256": "1181d5405254a8e7ecf48a74c445136434a467a34bf217bd146a2a31f357d47e",
+      "sha256": "050ade9b4ccdf3f9528fed9955c52dce03dffe4d5605403caa1a9630698c1416",
       "workload": "text",
       "scope": "host_bytes",
       "metric": "median total call seconds / file count, in microseconds"
     },
     {
       "file": "rtx4090-text-host-bytes.svg",
-      "sha256": "078b39867a154604185abd6fd899bd637b7a8ec91ee3acf550fc8a3798644938",
+      "sha256": "8699804aa6ae35058486244b4bbf637e9e7aa59945052fb18e34d03adaaaefde",
       "workload": "text",
       "scope": "host_bytes",
       "metric": "median total call seconds / file count, in microseconds"
     },
     {
       "file": "rtx4090-text-host-bytes.pdf",
-      "sha256": "a2c688f620d56dbc8b7e7e0eafbd55d7e4d024fefc93ce7709f2ff28c6a6e2d6",
+      "sha256": "53cc66948322eb3c316fa987e98d8ec17f1cba7d250beecaa80130f3d5117b84",
       "workload": "text",
       "scope": "host_bytes",
       "metric": "median total call seconds / file count, in microseconds"
     },
     {
       "file": "rtx4090-random-resident.png",
-      "sha256": "9daf23eadd8b7478d65086d7b20dcb8bb592152f4f9aa83665a00a8aa833421c",
+      "sha256": "ecadd9dc3fe4548265f264800f25b6389642ed91f78855853f54c024ea505d47",
       "workload": "random",
       "scope": "resident",
       "metric": "median total call seconds / file count, in microseconds"
     },
     {
       "file": "rtx4090-random-resident.svg",
-      "sha256": "d2cf9e820a54e59925fe730b000cb87b02a788747b825e48ca372d5917f9fc5f",
+      "sha256": "5e3138d49cb98fb22c36b430ad3b8f0329ced17dd9c0b87a9c2953be3e9d9ca3",
       "workload": "random",
       "scope": "resident",
       "metric": "median total call seconds / file count, in microseconds"
     },
     {
       "file": "rtx4090-random-resident.pdf",
-      "sha256": "50cd0dc8ff4d53097879847c5be794725898c059a966fc3b9d89127692e1ef45",
+      "sha256": "9ae668faf732f505fe92b17c2275e54a68055a580d5c2213923cc04f3d4b9398",
       "workload": "random",
       "scope": "resident",
       "metric": "median total call seconds / file count, in microseconds"
     },
     {
       "file": "rtx4090-random-host-bytes.png",
-      "sha256": "89e72174e0b25f175d1c0f2e93f6617fbd1e168bf0b01871810b4946eae982b1",
+      "sha256": "e9895bfd31bf3564af82c38713def2b81a4411014a7f25522c765f6fc8196541",
       "workload": "random",
       "scope": "host_bytes",
       "metric": "median total call seconds / file count, in microseconds"
     },
     {
       "file": "rtx4090-random-host-bytes.svg",
-      "sha256": "4d51436f3076a8cdde57f2b0a6f7d7781162a2cfa1eec1247e467635841c42f5",
+      "sha256": "bf305868ef71d44983f5ee334fa462c0b3782a8c0b1c842bf19ddc1848381c5c",
       "workload": "random",
       "scope": "host_bytes",
       "metric": "median total call seconds / file count, in microseconds"
     },
     {
       "file": "rtx4090-random-host-bytes.pdf",
-      "sha256": "f467d2d5825249d6375d94d54038d29e22708ab7fe222521de09f29268acbcf9",
+      "sha256": "2f114565986fa1a459ade29784ffbec276697262517e91915f40840d9051568c",
       "workload": "random",
       "scope": "host_bytes",
       "metric": "median total call seconds / file count, in microseconds"
