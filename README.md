@@ -226,10 +226,17 @@ small-stream decoding and parallel validation of stored blocks.
 of the smaller Huffman trees, uniform chunks and dynamic header filtering
 in both library load orders.
 
-Eligible dense serial blocks parse tokens and emit reference roots concurrently
-on XLA's stream, using a shared FIFO with two 32-token slots. A conservative
-whole-stream cost gate keeps literal-heavy, short and mixed serial workloads on
-the standard emitter. High-expansion streams add
+The [token replay experiments](experiments/RTX4090_REPLAY.md) follow that
+baseline. On 64 MiB level-6 zlib streams, median checked decode latency fell
+by 24% for counters and float32, 12% for zeros and 11% for text. Random
+bytes were about even.
+
+The parallel decoder can save tokens while describing dynamic blocks and
+replay them in groups of 32 after the GPU selects the exact block chain.
+It borrows the second reference buffer until refinement begins. Blocks
+that do not fit retain the original emitters. Eligible dense blocks can
+still overlap parsing and writing using a shared FIFO with two 32-token
+slots. High-expansion streams add
 `4 * (candidate_capacity + block_capacity + 1)` bytes of token-count scratch;
 see [workspace accounting](BENCHMARKS.md#recorded-cuda-results).
 

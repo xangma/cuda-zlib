@@ -317,6 +317,8 @@ cudaError_t SetStatus(cudaStream_t stream, U32* metadata, U32 status,
 
 // Raw discovery counters never alias the finalized count or accepted chain.
 // Framing and discovery results are immutable after their finalizers.
+constexpr U32 kDynamicCountOffset = 2;  // Reused for Adler-32 after emission.
+constexpr U32 kReplayCounterOffset = 3;
 constexpr U32 kFramingOffset = 4;
 constexpr U32 kCandidateCountOffset = 8;
 constexpr U32 kBlockCountOffset = 9;
@@ -367,7 +369,7 @@ __global__ void ResetDenseDiscovery(U32* control, U32 prefix_capacity) {
   }
 }
 
-__global__ void FinalizeCandidates(U64* starts, U32 capacity, U32* control) {
+__global__ void FinalizeCandidates(U64* starts, U32 capacity, U32* control, const U8* data) {
   // Run after the final dense retry: initial filling would leave stale stored
   // seeds when that retry resets the raw count. All CUB input keys are written
   // even on error, and no descriptor ever receives the sentinel suffix.
@@ -381,8 +383,17 @@ __global__ void FinalizeCandidates(U64* starts, U32 capacity, U32* control) {
   }
   const U64 stride = U64(blockDim.x) * gridDim.x;
   for (U64 i = U64(blockIdx.x) * blockDim.x + threadIdx.x;
-       i < capacity; i += stride)
-    if (error || i >= count) starts[i] = 0xffffffffULL;
+       i < capacity; i += stride) {
+    if (error || i >= count) {
+      starts[i] = 0xffffffffULL;
+    } else {
+      // Discovery only seeds fixed and stored blocks at byte boundaries.
+      // This count chooses a replay slot width, never chain membership.
+      const U64 bit = starts[i];
+      if ((bit & 7) || ((data[bit >> 3] >> 1) & 3) == 2)
+        atomicAdd(control + kDynamicCountOffset, 1u);
+    }
+  }
 }
 
 cudaError_t ReadWords(cudaStream_t stream, const U32* device, U32* host,
@@ -460,14 +471,13 @@ __global__ void EmissionStatus(const U32* input, const U32* block_count,
   }
 }
 
-// Each valid nonliteral emission root points before its accepted block's
-// prefix: local copies inherit a literal or that same earlier-block index.
-// Thus the initial reference depth is at most blocks-1. Every refinement pass
-// follows 32 links in the preceding snapshot; ceil(log32(blocks)) passes are
-// sufficient, with at most four passes under kMaxBlocks.
-U32 RefinementRounds(U32 blocks) {
+// Ordinary emission flattens local matches, leaving at most blocks-1
+// backward links. Replay can also leave intra-block links. Every link
+// strictly decreases the output offset, so output size bounds that depth.
+// At most six 32-hop passes suffice even at the 256 MiB limit.
+U32 RefinementRounds(U32 bound) {
   U32 rounds = 0, covered = 1;
-  while (covered < blocks) { covered *= 32; ++rounds; }
+  while (covered < bound) { covered *= 32; ++rounds; }
   return rounds;
 }
 
@@ -902,7 +912,7 @@ cudaError_t Decompress(cudaStream_t stream, std::int64_t max_candidates,
     CUDA_TRY(cudaGetLastError());
   }
   FinalizeCandidates<<<std::min<U32>(512, (candidate_capacity + 255) / 256),
-                         256, 0, stream>>>(unsorted, candidate_capacity, control);
+                         256, 0, stream>>>(unsorted, candidate_capacity, control, data);
   CUDA_TRY(cudaGetLastError());
 
   // full_size <= 2^28 and the body excludes six framing bytes, so every real
@@ -921,16 +931,26 @@ cudaError_t Decompress(cudaStream_t stream, std::int64_t max_candidates,
   CUDA_TRY(workspace.Allocate(&status, candidate_capacity));
   U32 *candidate_tokens = nullptr, *block_tokens = nullptr;
   if (pipeline_stream) CUDA_TRY(workspace.Allocate(&candidate_tokens, candidate_capacity));
+  // Borrow the alternate root plane until emission completes. Keep the
+  // stored and high-expansion paths. A single-block limit needs no
+  // alternate plane and therefore cannot enable replay.
+  const U32 slots = !stored_route && block_capacity > 1 && U64(expected) < 64 * U64(length)
+      ? expected / decoder::REPLAY_TOKENS : 0;
+  const U32 rounds = RefinementRounds(slots ? expected : block_capacity);
+  U32* alternate = nullptr;
+  if (rounds) CUDA_TRY(workspace.Allocate(&alternate, expected));
+  decoder::Replay replay = {alternate, control + kReplayCounterOffset, slots,
+                            unsorted, starts, candidates, control + kDynamicCountOffset};
   // Large bodies need enough independent CTAs to balance block parsing.
   const U32 parser_grid = length > (1u << 20) ? 8192u : 512u;
-  if (pipeline_stream) {
+  if (pipeline_stream && !slots) {
     decoder::describe_candidates_counted<<<std::min<U32>(parser_grid, candidate_capacity), 1, 0, stream>>>(
         data, length, starts, expected, ends, sizes, finals, status,
         candidates, discovery_status, candidate_tokens);
   } else {
     decoder::describe_candidates<<<std::min<U32>(parser_grid, candidate_capacity), 1, 0, stream>>>(
         data, length, starts, expected, ends, sizes, finals, status,
-        candidates, discovery_status);
+        candidates, discovery_status, replay, candidate_tokens);
   }
   CUDA_TRY(cudaGetLastError());
   U64 *block_starts = nullptr, *block_ends = nullptr;
@@ -992,28 +1012,28 @@ cudaError_t Decompress(cudaStream_t stream, std::int64_t max_candidates,
   U32 *roots = nullptr, *emission = nullptr;
   checksum::DecodeState* decode_state = nullptr;
   CUDA_TRY(workspace.Allocate(&roots, expected));
+  if (!rounds) alternate = roots;
   CUDA_TRY(workspace.Allocate(&emission, std::size_t(block_capacity) * 2));
   CUDA_TRY(workspace.Allocate(&decode_state, 1));
   ChainStatus<<<1, 1, 0, stream>>>(blocks, chain_status, block_capacity, decode_state);
   CUDA_TRY(cudaGetLastError());
-  U32* alternate = roots;
-  const U32 rounds = RefinementRounds(block_capacity);
-  if (rounds) CUDA_TRY(workspace.Allocate(&alternate, expected));
+
   const U32 emission_grid = std::min<U32>(parser_grid, block_capacity);
-  // Accepted-chain density selects original serial or queued emission on device.
+  const U32 emission_threads = slots ? 32 : 1;
+  // On a replay miss, accepted-chain density selects serial or queued emission.
   if (pipeline_stream) {
-    decoder::emit_blocks<<<emission_grid, 1, 0, stream>>>(
+    decoder::emit_blocks<<<emission_grid, emission_threads, 0, stream>>>(
         data, length, block_starts, block_ends, prefix, block_sizes,
-        expected, roots, emission, framing + 1, blocks, block_tokens + block_capacity);
+        expected, roots, emission, framing + 1, blocks, block_tokens + block_capacity, replay);
     CUDA_TRY(cudaGetLastError());
     decoder::emit_blocks_pipeline<<<emission_grid, 64, 0, stream>>>(
         data, length, block_starts, block_ends, prefix, block_sizes,
         expected, roots, emission, framing + 1, blocks, &decode_state->status,
-        block_tokens, block_tokens + block_capacity);
+        block_tokens, block_tokens + block_capacity, replay);
   } else {
-    decoder::emit_blocks<<<emission_grid, 1, 0, stream>>>(
+    decoder::emit_blocks<<<emission_grid, emission_threads, 0, stream>>>(
         data, length, block_starts, block_ends, prefix, block_sizes,
-        expected, roots, emission, framing + 1, blocks, &decode_state->status);
+        expected, roots, emission, framing + 1, blocks, &decode_state->status, replay);
   }
   CUDA_TRY(cudaGetLastError());
   decoder::emit_blocks_warp<<<emission_grid, 32, 0, stream>>>(

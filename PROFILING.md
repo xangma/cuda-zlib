@@ -302,13 +302,12 @@ stages fixed gives the following targets.
 | Decompression, description and emission together | 60.3% | 15.1% |
 | Decompression, discovery alone | 13.5% | 67.1% |
 
-The strongest decoding candidate is to reuse token information from
-description when emitting an accepted block. The two stages together also
-accounted for 71.9% of the text and 81.5% of the counter kernel sums in the
-resident matrix. A prototype would need to cover the cost of storing and
-reading those tokens and preserve history and error checks. For compression,
-measure match finding, tree construction and bit packing separately inside
-`encode_chunks` before choosing a new algorithm.
+Description and emission also accounted for 71.9% of the text and 81.5% of
+the counter kernel sums in the resident matrix. The follow-up
+[token replay experiments](experiments/RTX4090_REPLAY.md) measure the cost
+of saving tokens during description and reusing them during emission. They
+also separate match finding, tree construction and output writing inside
+`encode_chunks`. The figures here retain the pre-replay baseline.
 
 These thresholds apply only to summed kernel durations. Transfers, host
 copies, scheduling and validation change the result for a complete call.

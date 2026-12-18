@@ -23,7 +23,8 @@ supported; block capacity is independent of output length. Speculative errors
 are local; only errors on the exact boundary chain invalidate the stream.
 
 ``discover`` maps threads to bytes. ``describe_candidates`` and ``emit_blocks``
-use one-thread CTAs with shared tables. ``emit_blocks`` owns accepted blocks or
+use one parser per CTA with shared tables. When replay is enabled, launch
+``emit_blocks`` with 32 threads. It owns accepted blocks or
 fixed segments of at most 1 MiB decoded output; ``emit_blocks_warp`` owns larger
 ones, with lane zero parsing and all lanes expanding long matches. Launch both
 emitters: their output and status writes are disjoint. ``fixed_summaries`` uses
@@ -464,13 +465,30 @@ __device__ __forceinline__ u32 cached_repeats(
     return count;
 }
 
+// Across a full run of two-bit matches the seed stays the same. Look
+// ahead through at most four windows so a warp can expand up to 121
+// tokens per seed read. A different code remains for normal decoding.
+__device__ __forceinline__ u32 repeat_windows(
+    BitReader& r, const DecodeTables& tables, u32 available, u64 end) {
+    u32 total = cached_repeats(r, tables, available, end);
+    if (!total) return 0;
+    #pragma unroll 1
+    for (u32 i = 1; i < 4 && r.pos + 2 <= end; ++i) {
+        r.peek(2);
+        const u32 more = cached_repeats(r, tables, available - 258 * total, end);
+        if (!more) break;
+        total += more;
+    }
+    return total;
+}
+
 __device__ __forceinline__ u32 extend_repeat_run(
     BitReader& r, const DecodeTables& tables, u32 length, u32 available,
     u32 window_bytes, u64 end) {
     // Consecutive distance-one matches share the same preceding seed. Keep
     // runs bounded, and leave every other token (including errors/EOB) for
     // the ordinary parser so its checks and failure precedence are preserved.
-    const u32 repeats = cached_repeats(r, tables, available - length, end);
+    const u32 repeats = repeat_windows(r, tables, available - length, end);
     if (repeats) return length + 258 * repeats;
     while (length < 8192 && r.pos < end) {
         const BitReader saved = r;
@@ -724,14 +742,98 @@ __device__ __noinline__ BlockInfo emit_warp_block(
     return result;
 }
 
+// A slot of 16384 tokens usually covers a standard zlib block. Double
+// the width when all dynamic candidates fit, including for cuda-zlib's
+// 32 KiB chunks. Exhausting a slot or the pool falls back to reparsing.
+constexpr u32 REPLAY_TOKENS = 16384;
+struct Replay {
+    u32* words;              // Alternate roots, free until refinement.
+    u32* next;
+    u32 slots;
+    u64* entries;            // Reuse unsorted keys for (offset << 32) | count.
+    const u64* starts;
+    const u32* candidates;
+    const u32* dynamic_count;
+
+    // Match the first exact candidate, just as in select_chain. Zero also
+    // covers stored blocks, fixed segments, empty blocks and cache misses.
+    __device__ u64 lookup(u64 start) const {
+        if (!slots) return 0;
+        u32 lo = 0, hi = *candidates;
+        while (lo < hi) {
+            u32 mid = lo + (hi - lo) / 2;
+            if (starts[mid] < start) lo = mid + 1;
+            else hi = mid;
+        }
+        return lo < *candidates && starts[lo] == start ? entries[lo] : 0;
+    }
+};
+
+// Only complete, successfully described dynamic blocks have entries.
+// Replay validates the actual prefix and declared window, both unknown to
+// the speculative parser. A token holds a literal or (distance << 16)|length.
+__device__ __noinline__ void emit_replay(
+    const u32* tokens, u32 count, u32 prefix, u32 size, u32 window,
+    u32* roots, u32* status, u32 blocks) {
+    constexpr u32 mask = 0xffffffffu;
+    const u32 lane = threadIdx.x;
+    u32 base = prefix;
+    bool external = false;
+    for (u32 t = 0; t < count; t += 32) {
+        const bool valid = t + lane < count;
+        const u32 token = valid ? tokens[t + lane] : 0;
+        const u32 distance = token >> 16;
+        const u32 length = !valid ? 0 : distance ? token & 65535u : 1;
+        u32 scan = length;
+        #pragma unroll
+        for (u32 step = 1; step < 32; step *= 2) {
+            const u32 lower = __shfl_up_sync(mask, scan, step);
+            if (lane >= step) scan += lower;
+        }
+        const u32 begin = base + scan - length;
+        const u32 end = base + __shfl_sync(mask, scan, 31);
+        if (__any_sync(mask, distance > window || distance > begin) ||
+            end > prefix + size) {
+            if (!lane) {
+                status[0] = end > prefix + size ? 12 : 6;
+                status[blocks] = 0;
+            }
+            return;
+        }
+        if (valid && !distance) {
+            roots[begin] = 0x80000000u | token;
+        } else if (distance) {
+            // Only earlier groups in this block have published their roots.
+            // Other seeds remain backward indices for global refinement.
+            // Overlapping matches repeat the seed preceding this token.
+            u32 source = begin - distance;
+            external |= source < prefix || source + min(distance, length) > base;
+            for (u32 j = 0; j < length; ++j) {
+                roots[begin + j] = source >= prefix && source < base ? roots[source] : source;
+                if (++source == begin) source -= distance;
+            }
+        }
+        __syncwarp(mask);
+        base = end;
+    }
+    external = __any_sync(mask, external);
+    if (!lane) {
+        status[0] = base == prefix + size ? 0 : 12;
+        status[blocks] = external;
+    }
+}
+
 // Metadata token counts use external; emission retains its history flag.
-template <bool Emit, bool Count = false, int Caller = 0>
+template <bool Emit, bool Count = false, int Caller = 0, bool Record = false>
 __device__ __noinline__ BlockInfo parse_block(const u8* data, u32 bytes,
                                             u64 start, u32 limit,
                                             u32 prefix, u32* roots,
                                             DecodeTables& tables,
                                             u32 window_bytes = 32768,
-                                            u32 fixed_budget = 0) {
+                                            u32 fixed_budget = 0,
+                                            u32* tokens = nullptr,
+                                            u32 capacity = 0) {
+    static_assert(!Record || Count, "recording requires token counts");
     static_assert(!Emit || !Count, "token count is metadata only");
     BitReader r = {data, u64(bytes) * 8, start, 0};
     BlockInfo result = {start, 0, 0, 0, 0};
@@ -781,6 +883,9 @@ __device__ __noinline__ BlockInfo parse_block(const u8* data, u32 bytes,
                 if (produced >= limit) { r.error = 7; break; }
                 if constexpr (Emit)
                     roots[prefix + produced] = 0x80000000u | u32(symbol);
+                if constexpr (Record) {
+                    if (result.external < capacity) tokens[result.external] = u32(symbol);
+                }
                 if constexpr (Count) ++result.external;
                 ++produced;
                 // A dynamic literal/length tree always has a primary table.
@@ -823,12 +928,21 @@ __device__ __noinline__ BlockInfo parse_block(const u8* data, u32 bytes,
                 emit_match_roots(roots, prefix, prefix + produced,
                                  distance, length);
             }
+            if constexpr (Record) {
+                if (result.external < capacity)
+                    tokens[result.external] = (distance << 16) | length;
+            }
             if constexpr (Count) ++result.external;
             produced += length;
             if constexpr (!Emit) {
                 if (type == 2 && length == 258 && distance == 1) {
-                    const u32 repeats = cached_repeats(r, tables, limit - produced, r.bits);
+                    const u32 repeats = repeat_windows(r, tables, limit - produced, r.bits);
                     produced += 258 * repeats;
+                    if constexpr (Record) {
+                        if (result.external + repeats <= capacity)
+                            for (u32 k = 0; k < repeats; ++k)
+                                tokens[result.external + k] = (1u << 16) | 258u;
+                    }
                     if constexpr (Count) result.external += repeats;
                 }
             }
@@ -1211,34 +1325,57 @@ extern "C" __global__ void validate_prefixes(const u8* data, u32 input_bytes,
         }
     }
 }
-template <bool Count = false, int Caller = 0>
+template <int Caller = 0>
 __device__ __forceinline__ void describe_candidates_impl(
     const u8* data, u32 input_bytes, const u64* starts,
     u32 expected_bytes, u64* ends, u32* sizes, u32* finals, u32* status,
     const u32* count_device, const u32* discovery_status,
-    u32* token_counts, DecodeTables& tables) {
+    u32* token_counts, DecodeTables& tables, Replay replay) {
     if (*discovery_status) return;
     if (threadIdx.x) return;
     const u32 count = *count_device;
+    const bool wide = replay.slots && *replay.dynamic_count <= replay.slots / 2;
+    const u32 capacity = wide ? 2 * REPLAY_TOKENS : REPLAY_TOKENS;
+    const u32 slots = wide ? replay.slots / 2 : replay.slots;
     for (u64 i = blockIdx.x; i < count; i += gridDim.x) {
-        BlockInfo info = parse_block<false, Count, Caller>(data, input_bytes, starts[i],
-                                     expected_bytes, 0, (u32*)0, tables,
-                                     32768, 65536);
+        // Reserve only for dynamic blocks. Claiming slots individually
+        // avoids scaling storage with the speculative candidate limit.
+        u32 slot = ~0u;
+        if (replay.slots) {
+            BitReader header = {data, u64(input_bytes) * 8, starts[i], 0};
+            if ((header.take(3) >> 1) == 2) slot = atomicAdd(replay.next, 1u);
+        }
+        BlockInfo info;
+        u64 entry = 0;
+        if (slot < slots) {
+            const u32 offset = slot * capacity;
+            info = parse_block<false, true, Caller, true>(
+                data, input_bytes, starts[i], expected_bytes, 0, nullptr,
+                tables, 32768, 65536, replay.words + offset, capacity);
+            if (!info.status && info.external && info.external <= capacity)
+                entry = (u64(offset) << 32) | info.external;
+        } else {
+            info = parse_block<false, true, Caller>(
+                data, input_bytes, starts[i], expected_bytes, 0, nullptr,
+                tables, 32768, 65536);
+        }
+        if (replay.slots) replay.entries[i] = entry;
         ends[i] = info.end;
         sizes[i] = info.size;
         finals[i] = info.final;
         status[i] = info.status;
-        if constexpr (Count) token_counts[i] = info.external;
+        if (token_counts) token_counts[i] = info.external;
     }
 }
 
 extern "C" __global__ void describe_candidates(
     const u8* data, u32 input_bytes, const u64* starts,
     u32 expected_bytes, u64* ends, u32* sizes, u32* finals, u32* status,
-    const u32* count_device, const u32* discovery_status) {
+    const u32* count_device, const u32* discovery_status, Replay replay,
+    u32* token_counts) {
     __shared__ DecodeTables tables;
     describe_candidates_impl<>(data, input_bytes, starts, expected_bytes, ends, sizes, finals, status,
-        count_device, discovery_status, nullptr, tables);
+        count_device, discovery_status, token_counts, tables, replay);
 }
 
 extern "C" __global__ void describe_candidates_counted(
@@ -1247,8 +1384,8 @@ extern "C" __global__ void describe_candidates_counted(
     const u32* count_device, const u32* discovery_status,
     u32* token_counts) {
     __shared__ DecodeTables tables;
-    describe_candidates_impl<true>(data, input_bytes, starts, expected_bytes, ends, sizes, finals, status,
-        count_device, discovery_status, token_counts, tables);
+    describe_candidates_impl<1>(data, input_bytes, starts, expected_bytes, ends, sizes, finals, status,
+        count_device, discovery_status, token_counts, tables, Replay{});
 }
 
 extern "C" __global__ void fixed_summaries(
@@ -1328,10 +1465,33 @@ __device__ __forceinline__ void select_chain_impl(
     bool has_pipeline = false, has_fallback = false;
     for (;;) {
         if (n >= max_blocks) { *chain_status = 9; return; }
+        // Exact block ends advance monotonically through sorted candidates.
+        // Adjacent entries need one load; skipped speculative starts retain
+        // logarithmic lookup and select the first duplicate at the boundary.
+        if (candidate_start < next) {
+            ++candidate;
+            candidate_start = candidate < count ? starts[candidate] : ~u64(0);
+            if (candidate_start < next) {
+                u32 lo = candidate + 1, hi = count;
+                while (lo < hi) {
+                    u32 mid = lo + (hi - lo) / 2;
+                    if (starts[mid] < next) lo = mid + 1;
+                    else hi = mid;
+                }
+                candidate = lo;
+                candidate_start = candidate < count ? starts[candidate] : ~u64(0);
+            }
+        }
         BitReader header = {data, u64(input_bytes) * 8, next, 0};
-        u32 final = header.take(1), type = header.take(2);
-        if (header.error) { *chain_status = header.error; return; }
-        if (type == 3) { *chain_status = 2; return; }
+        // A matching descriptor already checked the header. Only the
+        // pipeline decision and the fixed retry still need its type.
+        u32 final = 0, type = 0;
+        if (Count || tile_bytes || candidate_start != next) {
+            final = header.take(1);
+            type = header.take(2);
+            if (header.error) { *chain_status = header.error; return; }
+            if (type == 3) { *chain_status = 2; return; }
+        }
         if (type == 1 && tile_bytes) {
             if (!fixed_ready) {
                 u32 err = fixed_tables(tables.ll, tables.dd);
@@ -1412,23 +1572,6 @@ __device__ __forceinline__ void select_chain_impl(
                 if (carried_final < 2) final = carried_final;
             }
             continue;
-        }
-        // Exact block ends advance monotonically through sorted candidates.
-        // Adjacent entries need one load; skipped speculative starts retain
-        // logarithmic lookup and select the first duplicate at the boundary.
-        if (candidate_start < next) {
-            ++candidate;
-            candidate_start = candidate < count ? starts[candidate] : ~u64(0);
-            if (candidate_start < next) {
-                u32 lo = candidate + 1, hi = count;
-                while (lo < hi) {
-                    u32 mid = lo + (hi - lo) / 2;
-                    if (starts[mid] < next) lo = mid + 1;
-                    else hi = mid;
-                }
-                candidate = lo;
-                candidate_start = candidate < count ? starts[candidate] : ~u64(0);
-            }
         }
         BlockInfo info;
         if (candidate < count && candidate_start == next) {
@@ -1524,15 +1667,21 @@ extern "C" __global__ void emit_blocks(
     const u64* block_ends, const u32* output_prefix, const u32* block_sizes,
     u32 expected_bytes, u32* roots, u32* block_status,
     const u32* window_device, const u32* count_device,
-    const u32* chain_status) {
+    const u32* chain_status, Replay replay) {
     __shared__ DecodeTables tables;
     if (*chain_status) return;
-    if (threadIdx.x) return;
     const u32 count = *count_device;
     const u32 window_bytes = *window_device;
     for (u64 i = blockIdx.x; i < count; i += gridDim.x) {
         u32 prefix = output_prefix[i], size = block_sizes[i];
         if (use_warp_emission(size, block_starts[i], block_ends[i])) continue;
+        const u64 ticket = replay.lookup(block_starts[i]);
+        if (ticket) {
+            emit_replay(replay.words + (ticket >> 32), u32(ticket), prefix, size,
+                        window_bytes, roots, block_status + i, count);
+            continue;
+        }
+        if (threadIdx.x) continue;
         u32 err = 0, external = 0;
         if (!window_bytes || window_bytes > 32768) err = 6;
         else if (expected_bytes >= 0x80000000u ||
@@ -1569,7 +1718,7 @@ extern "C" __global__ void emit_blocks(
         }
         block_status[i] = err;
         // Separate planes preserve every error when another block requires
-        // refinement. Local history has already been flattened to literals.
+        // refinement. The parser flattened local history on this fallback path.
         block_status[count + i] = external;
     }
 }
@@ -1579,7 +1728,7 @@ extern "C" __global__ void emit_blocks_pipeline(
     const u64* block_ends, const u32* output_prefix, const u32* block_sizes,
     u32 expected_bytes, u32* roots, u32* block_status,
     const u32* window_device, const u32* count_device,
-    const u32* chain_status, const u32* block_tokens, const u32* pipeline_enabled) {
+    const u32* chain_status, const u32* block_tokens, const u32* pipeline_enabled, Replay replay) {
     __shared__ DecodeTables tables;
     __shared__ PipelineQueue queue;
     __shared__ BlockInfo terminal_result;
@@ -1597,6 +1746,13 @@ extern "C" __global__ void emit_blocks_pipeline(
                 block_status[i] = 0;
                 block_status[count + i] = 0;
             }
+            continue;
+        }
+        const u64 ticket = replay.lookup(block_starts[i]);
+        if (ticket) {
+            if (threadIdx.x < 32)
+                emit_replay(replay.words + (ticket >> 32), u32(ticket), prefix, size,
+                            window_bytes, roots, block_status + i, count);
             continue;
         }
         if (!threadIdx.x) {

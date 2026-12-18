@@ -163,6 +163,34 @@ int cached_matches(bool literal) {
                 r.cache != (bits >> (pairs * 2))) return 3;
         }
     }
+    // Refill at every alignment, stopping on changed symbols or distances.
+    // A short output budget or a segment boundary must leave the first
+    // unconsumed pair available to the ordinary decoder.
+    for (u32 offset = 0; offset < 8; ++offset) {
+        for (u32 stop = 60; stop <= 250; ++stop) {
+            u8 data[33] = {};
+            for (u32 i = 0; i < 252; ++i) {
+                u32 bit = ((pattern >> (i & 1)) & 1) ^ (i >= stop);
+                data[(offset + i) / 8] |= bit << ((offset + i) & 7);
+            }
+            for (u32 budget : {29u, 31u, 61u, 125u}) {
+                BitReader reader{data, offset + 252, offset, 0};
+                reader.peek(2);
+                const u32 n = repeat_windows(reader, tables, budget * 258, reader.bits);
+                if (n > 120 || n > budget || n > stop / 2 || reader.error ||
+                    reader.pos != offset + 2 * n) return 5;
+                if (budget == 125 && stop >= 128 && n <= 30) return 6;
+                const u32 byte = reader.pos / 8;
+                const u32 pair = (data[byte] | (u32(data[byte + 1]) << 8)) >> (reader.pos & 7);
+                if (reader.peek(2) != (pair & 3)) return 7;
+                BitReader segment{data, offset + 252, offset, 0};
+                segment.peek(2);
+                const u32 end = offset + 2 * budget - 1;
+                const u32 m = repeat_windows(segment, tables, 125 * 258, end);
+                if (m >= budget || segment.error || segment.pos != offset + 2 * m) return 8;
+            }
+        }
+    }
     // A zero prefix alone is insufficient. Its width and symbol both matter.
     BitReader r{nullptr, 64, 0, 0, pattern, 64};
     for (u16 entry : {513, 1024}) {
@@ -178,14 +206,14 @@ int main(int argc, char** argv) {
     if (argc == 2 && argv[1][0] == 'c') return cached_matches(true) || cached_matches(false);
     const bool serial = argc == 2 && argv[1][0] == 's';
     const long page = sysconf(_SC_PAGESIZE);
-    const u32 active = 16;
+    const u32 active = 40;
     void* mapping = mmap(nullptr, page * (active + 2), PROT_NONE,
                          MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
     if (mapping == MAP_FAILED) return 2;
     u32* roots = reinterpret_cast<u32*>(static_cast<char*>(mapping) + page);
     if (mprotect(roots, page * active, PROT_READ | PROT_WRITE)) return 2;
     const u32 words = u32(page * active / sizeof(u32));
-    const u32 lengths[] = {0,1,2,3,4,31,32,33,127,128,129,257,258,8191,8192,8193};
+    const u32 lengths[] = {0,1,2,3,4,31,32,33,127,128,129,257,258,8191,8192,8193,31217,31218,31219};
     const u32 seeds[] = {0,17,0x80000000u,0x800000ffu};
     for (u32 alignment = 0; alignment < 4; ++alignment) {
         for (u32 length : lengths) {
