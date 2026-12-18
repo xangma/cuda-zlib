@@ -268,10 +268,57 @@ __device__ enc_u32 enc_collect(
     const enc_u32 end = min(base + 32u, n);
     const enc_u32 previous = enc_insert_tile(data, n, base, end, last);
     const enc_u32 prior = previous - 1u;
-    bool candidate = previous && p - prior <= 32768u &&
-        data[prior] == data[p] && data[prior+1u] == data[p+1u] &&
-        data[prior+2u] == data[p+2u];
+    bool candidate = false;
+    if (previous && p - prior <= 32768u) {
+      // Compare the whole hash key without dependent byte tests.
+      candidate = ((data[prior] ^ data[p]) |
+                   (data[prior+1u] ^ data[p+1u]) |
+                   (data[prior+2u] ^ data[p+2u])) == 0;
+    }
     enc_u32 candidates = __ballot_sync(0xffffffffu, candidate);
+    if (!candidates) {
+      if (p < end) {
+        const enc_u32 literal = data[p];
+        atomicAdd(ll_freq + literal, 1u);
+        tokens[count + lane] = literal;
+      }
+      count += end - base;
+      pos = end;
+      continue;
+    }
+    // Three-byte matches can consume a whole tile in one pass. Retain
+    // starts with no candidate in the preceding two bytes. If every
+    // discarded start lies inside a retained match, this is exactly the
+    // greedy order. Longer or cross-tile matches use the ordinary loop.
+    if (__popc(candidates) > 1) {
+      const enc_u32 starts = candidates & ~((candidates << 1) | (candidates << 2));
+      const enc_u32 covered = (starts << 1) | (starts << 2);
+      const bool take = (starts >> lane) & 1u;
+      if (!(candidates & ~(starts | covered)) &&
+          !__any_sync(0xffffffffu, take && (p + 3u > end ||
+              (p + 3u < n && data[prior + 3u] == data[p + 3u])))) {
+        if (p < end && !((covered >> lane) & 1u)) {
+          enc_u32 token;
+          if (take) {
+            const enc_u32 dist = p - prior - 1u;
+            const enc_u32 de = dist < 4u ? 0u : 30u - __clz(dist);
+            const enc_u32 di = 2u * de + (dist >> de);
+            atomicAdd(d_freq + di, 1u);
+            atomicAdd(&extra_bits, de);
+            token = 0x80000000u | (di << 5) | ((dist & ((1u << de) - 1u)) << 15);
+          } else {
+            token = data[p];
+            atomicAdd(ll_freq + token, 1u);
+          }
+          tokens[count + __popc(~covered & ((1u << lane) - 1u))] = token;
+        }
+        if (!lane) ll_freq[257] += __popc(starts);
+        __syncwarp();
+        count += end - base - 2u * __popc(starts);
+        pos = end;
+        continue;
+      }
+    }
     while (pos < end) {
       const enc_u32 next = candidates ? base + __ffs(candidates) - 1u : end;
       if (p >= pos && p < next) {

@@ -57,6 +57,18 @@ def test_encoder_dictionary_collisions(cuda_device, alphabet, expected):
     check_scalar_and_batch(raw, expected, cuda_device)
 
 
+@pytest.mark.parametrize("chunk_bytes,size,expected", [
+    (32768, 65536, "6218bf0bc545ea8dc54e48391e96aa676dea3504c9554300fe32d8df09c6d2e7"),
+    (257, 8195, "311bb58e074e0de13f79a684445ba58af20430ef8043482694087ba21be633df"),
+    (65535, 65535, "e458b7eb13c89f9e6fccf4e15ec5d5ee35da3ca5cb98380894fe6022846386d9"),
+])
+def test_greedy_short_match_tiles(cuda_device, chunk_bytes, size, expected):
+    # Frozen at 0347ab3. Counters generate overlapping three-byte candidates.
+    # Odd chunks shift the starts across tile boundaries and leave short tails.
+    raw = np.arange(16384, dtype="<u4").tobytes()[:size]
+    check_scalar_and_batch(raw, expected, cuda_device, chunk_bytes)
+
+
 # Digests below come from the scalar literal scan and bit writer at b8e5e46.
 def test_same_tile_hash_predecessors(cuda_device):
     # "abc" and "zmH" both hash to slot 2017. A different triple must

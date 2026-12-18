@@ -216,6 +216,8 @@ measure pinned compression output, dynamic header validation and warp-based
 Huffman encoding independently against the profiled codec.
 [Round two](experiments/RTX4090_ROUND2.md) measures parallel code assignment,
 dynamic header filtering and small-stream decoder selection.
+[Round three](experiments/RTX4090_ROUND3.md) measures short-match encoding,
+small-stream decoding and parallel validation of stored blocks.
 
 Eligible dense serial blocks parse tokens and emit reference roots concurrently
 on XLA's stream, using a shared FIFO with two 32-token slots. A conservative
@@ -298,6 +300,12 @@ output bytes are gathered while calculating checksum partials. Large compressed
 inputs use a speculative-prefix queue of about one eighth the compressed input
 size. The queue is bounded; dense prefixes use a GPU fallback path. Allocation
 failures remain possible even within the codec bounds.
+
+For eligible 24–64 KiB outputs, the parallel path reserves eight bytes per
+output byte plus 128 KiB in a single allocation. Additional temporary buffers
+can still use the workspace pool. Long chains of stored blocks are probed in
+groups of 32. The decoder uses a group only when it connects to the verified
+chain at the exact byte offset.
 
 `CodecError` means malformed input, integrity failure, or a codec workspace limit.
 `UnsupportedStream` means an unsupported wrapper feature. `BackendUnavailable`

@@ -147,6 +147,29 @@ def test_stored_checked_jit_varied_blocks(cuda_device, monkeypatch, lengths):
     _assert_bytes(output, raw, device)
 
 
+@pytest.mark.parametrize("count", [1023, 1024, 1025])
+def test_stored_group_boundaries_and_false_headers(cuda_device, monkeypatch, count):
+    from cuda_zlib import decompress_zlib_checked
+
+    # The literal bytes just before block 32 describe a complete but
+    # disconnected group of empty blocks. Only the real chain is admissible.
+    decoy = _stored(b"", final=False) * 32
+    raw = bytearray(b"X" * (count * 512))
+    raw[32 * 512 - len(decoy):32 * 512] = decoy
+    payload, raw = _stored_stream((512,) * count, bytes(raw), padding=True)
+    assert _strict_oracle(payload) == raw
+    broken = bytearray(payload)
+    broken[2 + 32 * 517 + 3] ^= 1  # Corrupt NLEN at the actual boundary.
+    with pytest.raises(zlib.error):
+        zlib.decompress(broken)
+    with _no_cpu_codec(monkeypatch):
+        for value, status in ((payload, 0), (bytes(broken), 4), (payload, 0)):
+            data, metadata = decompress_zlib_checked(value, len(raw), cuda_device)
+            np.testing.assert_array_equal(np.asarray(metadata), [status, 0])
+            if not status:
+                _assert_bytes(data, raw, cuda_device)
+
+
 @pytest.mark.parametrize("kind", ("fixed", "dynamic"))
 def test_stored_mixed_stream_checked_fallback(cuda_device, monkeypatch, kind):
     import jax

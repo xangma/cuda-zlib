@@ -3,7 +3,7 @@
 
 // Included inside the codec's unnamed namespace after its types and statuses.
 // Host validation guarantees that each descriptor fits its packed buffers and
-// that output ranges are disjoint. Both kernels launch exactly 32 threads.
+// that output ranges are disjoint. Each file uses one warp for parsing.
 struct BatchDecodeFile {
   U32 input_offset;
   U32 input_size;
@@ -404,15 +404,30 @@ __device__ __forceinline__ U32 SmallSharedLiteralRun(
       U32(primary[U32(cache >> lane) & 511u]) : 0;
   const U32 entry_high = lane + 41 <= cached ?
       U32(primary[U32(cache >> (lane + 32)) & 511u]) : 0;
+  // Pair each entry with its successor before following the serial chain.
+  // Both halves already hold zero for offsets without nine available bits.
+  const U32 next_low = lane + (entry_low >> 9);
+  const U32 next_high = lane + (entry_high >> 9);
+  const U32 low_low = __shfl_sync(mask, entry_low, next_low & 31);
+  const U32 low_high = __shfl_sync(mask, entry_high, next_low & 31);
+  const U32 high_high = __shfl_sync(mask, entry_high, next_high & 31);
+  const U32 pair_low = entry_low | ((next_low < 32 ? low_low : low_high) << 16);
+  const U32 pair_high = entry_high | ((next_high < 32 ? high_high : 0) << 16);
   const U32 capacity = available < 32 ? available : 32;
   U32 offset = 0, count = 0, byte = 0;
   while (offset < 64 && count < capacity) {
-    const U32 entry = offset < 32 ? entry_low : entry_high;
-    const U32 current = __shfl_sync(mask, entry, offset & 31);
-    if (!current || (current & 511u) >= 256) break;
-    if (lane == count) byte = current & 511u;
-    offset += current >> 9;
-    ++count;
+    const U32 pair = __shfl_sync(mask, offset < 32 ? pair_low : pair_high, offset & 31);
+    const U32 first = pair & 0xffffu, second = pair >> 16;
+    if (!first || (first & 511u) >= 256) break;
+    if (lane == count) byte = first;
+    if (!second || (second & 511u) >= 256 || count + 1 == capacity) {
+      offset += first >> 9;
+      ++count;
+      break;
+    }
+    if (lane == count + 1) byte = second;
+    offset += (first >> 9) + (second >> 9);
+    count += 2;
   }
   if (lane < count) output[begin + lane] = U8(byte);
   consumed = offset;
@@ -421,8 +436,7 @@ __device__ __forceinline__ U32 SmallSharedLiteralRun(
 
 __device__ __noinline__ void DecodeOneFileShared(
     const U8* input, U32 input_size, SharedDecodeOutput output, U32 output_size,
-    U32 max_blocks, U32* metadata, decoder::DecodeTables& tables,
-    bool parallel_finish = false) {
+    U32 max_blocks, U32* result, decoder::DecodeTables& tables) {
   constexpr U32 mask = 0xffffffffu;
   const U32 lane = threadIdx.x;
   U32 error = 0, produced = 0, final = 0, blocks = 0;
@@ -433,14 +447,9 @@ __device__ __noinline__ void DecodeOneFileShared(
 
   if (input_size > kMaxBytes || output_size > kMaxBytes || !max_blocks ||
       max_blocks > kMaxBlocks) {
-    if (!lane) { metadata[0] = kInvalidBounds; metadata[1] = 0; }
+    if (!lane) { result[0] = kInvalidBounds; result[1] = 0; }
     return;
   }
-  // Parallel finishing requires a stream-ordered output clear before
-  // parsing and an Adler verifier afterward. Small/batch callers retain both.
-  if (!parallel_finish)
-    for (U32 i = lane; i < output_size; i += 32) output[i] = 0;
-  __syncwarp(mask);
   if (!lane) {
     if (input_size < 8) {
       error = kTruncatedZlib;
@@ -609,42 +618,51 @@ __device__ __noinline__ void DecodeOneFileShared(
     __syncwarp(mask);
   }
 
-  error = __shfl_sync(mask, error, 0);
-  if (!error && !parallel_finish) {
-    __syncwarp(mask);
-    U64 sum = 0, weighted = 0;
-    for (U32 i = lane; i < output_size; i += 32) {
-      const U32 value = output[i];
-      sum += value;
-      weighted += U64(output_size - i) * value;
-    }
-    for (U32 step = 16; step; step >>= 1) {
-      sum += __shfl_down_sync(mask, sum, step);
-      weighted += __shfl_down_sync(mask, weighted, step);
-    }
-    if (!lane) {
-      const U32 checksum = U32((weighted + output_size) % 65521) << 16 |
-                           U32((sum + 1) % 65521);
-      if (checksum != wanted_checksum) error = kAdlerMismatch;
-    }
-  }
   if (!lane) {
-    metadata[0] = error;
-    metadata[1] = 0;
+    result[0] = error;
+    result[1] = wanted_checksum;
   }
 }
 
+constexpr U32 kSmallThreads = 256;
 __global__ void SmallSharedDecodeSpecialized(
     const U8* input, U32 input_size, U8* output, U32 output_size,
     U32 max_blocks, U32* metadata, bool retry) {
   if (retry && !metadata[0]) return;
   __shared__ decoder::DecodeTables tables;
+  __shared__ U32 result[2];
   extern __shared__ U8 shared_output[];
   const SharedDecodeOutput scratch{
       U32(__cvta_generic_to_shared(shared_output))};
-  DecodeOneFileShared(input, input_size, scratch, output_size, max_blocks,
-                      metadata, tables);
-  __syncwarp(0xffffffffu);
-  for (U32 i = threadIdx.x; i < output_size; i += 32)
-    output[i] = U8(scratch[i]);
+
+  // Keep the parser in one warp. The whole block clears the history and
+  // copies it out, including initialized bytes after a malformed prefix.
+  for (U32 i = threadIdx.x; i < output_size; i += kSmallThreads) scratch[i] = 0;
+  __syncthreads();
+  if (threadIdx.x < 32)
+    DecodeOneFileShared(input, input_size, scratch, output_size, max_blocks,
+                        result, tables);
+  __syncthreads();
+
+  // Combine the output copy and Adler reduction. For at most 65536 bytes
+  // the unweighted sum fits in 24 bits and the weighted sum in 39 bits.
+  U32 sum = 0;
+  U64 weighted = 0;
+  for (U32 i = threadIdx.x; i < output_size; i += kSmallThreads) {
+    const U32 value = scratch[i];
+    output[i] = U8(value);
+    sum += value;
+    weighted += U64(output_size - i) * value;
+  }
+  using Reduce = cub::BlockReduce<U64, kSmallThreads>;
+  __shared__ typename Reduce::TempStorage storage;
+  const U64 total = Reduce(storage).Sum((weighted << 24) | sum);
+  if (!threadIdx.x) {
+    const U32 checksum = U32(((total >> 24) + output_size) % 65521) << 16 |
+                         U32(((total & 0xffffffu) + 1) % 65521);
+    U32 error = result[0];
+    if (!error && checksum != result[1]) error = kAdlerMismatch;
+    metadata[0] = error;
+    metadata[1] = 0;
+  }
 }

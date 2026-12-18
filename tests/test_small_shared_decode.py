@@ -59,6 +59,24 @@ def test_medium_dynamic_prefix_preserves_error_precedence(cuda_device, monkeypat
                 _assert_bytes(data, raw, cuda_device)
 
 
+@pytest.mark.parametrize("raw", [
+    b"\xff" * 65536,
+    bytes(range(15)) * 273 + b"\x01\x02",
+], ids=["maximum-sums", "short-and-long-codes"])
+def test_small_shared_checksum_and_tail(cuda_device, monkeypatch, raw):
+    # The maximum byte sum is close to the 24-bit packing boundary. Mixing
+    # short and long codes also ends lookahead runs in the middle of a pair.
+    payload = (_compressed(raw) if raw[0] == 255 else
+               _wrap(_bits(_dynamic_literal_fields(raw, long_codes=True)), raw))
+    assert zlib.decompress(payload) == raw
+    damaged = payload[:-1] + bytes([payload[-1] ^ 1])
+    with _no_cpu_codec(monkeypatch):
+        for value, status in ((damaged, 21), (payload, 0)):
+            data, metadata = codec.decompress_zlib_checked(value, len(raw), cuda_device)
+            np.testing.assert_array_equal(np.asarray(metadata), [status, 0])
+            _assert_bytes(data, raw, cuda_device)
+
+
 @pytest.mark.parametrize("size", [65535, 65536, 65537])
 @pytest.mark.parametrize("stored", [False, True], ids=["dynamic", "stored"])
 def test_small_decode_tail_and_queued_status_ownership(

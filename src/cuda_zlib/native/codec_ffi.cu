@@ -10,6 +10,7 @@
 #if CUDA_VERSION < 12000
 #error "CUDA byte codec workspace pools require CUDA toolkit 12.0 or newer"
 #endif
+#include <cub/block/block_reduce.cuh>
 #include <cub/device/device_radix_sort.cuh>
 #include <xla/ffi/api/ffi.h>
 
@@ -244,6 +245,16 @@ class Workspace {
 
   template <typename T>
   cudaError_t Allocate(T** result, std::size_t elements) {
+    if (remaining_) {
+      const std::size_t bytes = (std::max<std::size_t>(1, elements) * sizeof(T) + 255) &
+                                ~std::size_t(255);
+      if (bytes <= remaining_) {
+        *result = reinterpret_cast<T*>(next_);
+        next_ += bytes;
+        remaining_ -= bytes;
+        return cudaSuccess;
+      }
+    }
     if (count_ == allocations_.size()) return cudaErrorMemoryAllocation;
     void* pointer = nullptr;
     CUDA_TRY(error_);
@@ -251,6 +262,14 @@ class Workspace {
         &pointer, std::max<std::size_t>(1, elements) * sizeof(T), pool_, stream_));
     allocations_[count_++] = pointer;
     *result = static_cast<T*>(pointer);
+    return cudaSuccess;
+  }
+
+  // Suballocate small decode buffers at the pool's alignment. Extra scratch
+  // (including CUB storage that depends on the toolkit) can still use the pool.
+  cudaError_t Reserve(std::size_t bytes) {
+    CUDA_TRY(Allocate(&next_, bytes));
+    remaining_ = bytes;
     return cudaSuccess;
   }
 
@@ -272,6 +291,8 @@ class Workspace {
   cudaError_t error_ = cudaSuccess;
   std::array<void*, 32> allocations_{};
   std::size_t count_ = 0;
+  U8* next_ = nullptr;
+  std::size_t remaining_ = 0;
 };
 
 template <ffi::DataType Type>
@@ -497,9 +518,59 @@ __global__ void ClearFusedFailure(const U32* fast_metadata, U8* output, U32 size
     output[i] = 0;
 }
 
-// All-stored streams have five framing bytes per byte-aligned block. Extents
-// only admit this probe; every wrapper, header and span is validated on device.
-// Failure publishes no accepted output and defers to ordinary error precedence.
+// A stored block starts at a byte boundary in an all-stored stream.
+// The upper five header bits are padding, and need not be zero.
+__device__ __forceinline__ bool StoredHeader(const U8* input, U32 end, U32 cursor,
+                                             bool final, U32& size) {
+  if (cursor > end || end - cursor < 5 || (input[cursor] & 7u) != U32(final))
+    return false;
+  size = U32(input[cursor + 1]) | (U32(input[cursor + 2]) << 8);
+  const U32 complement = U32(input[cursor + 3]) | (U32(input[cursor + 4]) << 8);
+  return (size ^ complement) == 65535 && size <= end - cursor - 5;
+}
+
+constexpr U32 kStoredGroup = 32;
+// Both passes belong to the ProbeStoredBlocks stage in the Nsight reports.
+template <U32 GroupSize>
+__global__ void ProbeStoredBlocks(const U8* input, U32 input_size, U32 blocks,
+                                  U32* payloads, U32* prefixes, U32* lengths) {
+  // Predict one boundary per group assuming uniform blocks and a half-full
+  // final block. Scanning only one block width keeps the read cost bounded.
+  const U32 first = blockIdx.x * GroupSize, end = input_size - 4;
+  __shared__ U32 start;
+  if (!threadIdx.x) start = first ? end : 2;
+  __syncthreads();
+  if (first) {
+    const U64 body = input_size - 6;
+    const U32 left = 2 + U32(body * (2 * first - 1) / (2 * blocks - 1));
+    const U32 right = 2 + U32(body * (2 * first + 1) / (2 * blocks - 1));
+    for (U32 pos = left + threadIdx.x; pos < right; pos += blockDim.x) {
+      U32 size;
+      if (StoredHeader(input, end, pos, first + 1 == blocks, size))
+        atomicMin(&start, pos);
+    }
+  }
+  __syncthreads();
+  if (threadIdx.x) return;
+  U32 cursor = start;
+  const U32 stop = min(blocks, first + GroupSize);
+  for (U32 i = first; i < stop; ++i) {
+    U32 size;
+    if (cursor < 2 + 5 * i || !StoredHeader(input, end, cursor, i + 1 == blocks, size)) {
+      payloads[first] = 0;  // No other descriptor in this group can be used.
+      return;
+    }
+    payloads[i] = cursor + 5;
+    prefixes[i] = cursor - 2 - 5 * i;
+    lengths[i] = size;
+    cursor += 5 + size;
+  }
+}
+
+// Validate from the wrapper forward. A group is usable only if its first
+// header is exactly where the preceding chain ended. A missed prediction
+// or a convincing header inside literal bytes falls back to ordinary parsing.
+template <bool Grouped>
 __global__ void ProbeStoredBlocks(const U8* input, U32 input_size, U32 expected,
                                   U32 blocks, U32* payloads, U32* prefixes,
                                   U32* lengths, U32* metadata) {
@@ -513,6 +584,13 @@ __global__ void ProbeStoredBlocks(const U8* input, U32 input_size, U32 expected,
   const U32 end = input_size - 4;
   U32 cursor = 2, produced = 0;
   for (U32 i = 0; i < blocks; ++i) {
+    if (Grouped && i % kStoredGroup == 0 && payloads[i] == cursor + 5) {
+      i = min(blocks, i + kStoredGroup) - 1;
+      cursor = payloads[i] + lengths[i];
+      produced = prefixes[i] + lengths[i];
+      if (produced > expected) return;
+      continue;
+    }
     if (cursor > end || end - cursor < 5) return;
     const U32 header = input[cursor];
     if ((header & 6) || bool(header & 1) != (i + 1 == blocks)) return;
@@ -581,7 +659,7 @@ cudaError_t Compress(cudaStream_t stream, std::int64_t chunk_bytes,
   CUDA_TRY(workspace.Allocate(&tokens, size));
   CUDA_TRY(workspace.Allocate(&sizes, chunks));
   CUDA_TRY(workspace.Allocate(&status, chunks));
-  encoder::encode_chunks<<<chunks, 256, 0, stream>>>(
+  encoder::encode_chunks<<<chunks, 128, 0, stream>>>(
       input.typed_data(), U32(size), chunk, chunks, slot_bytes, scratch,
       sizes, status, tokens);
   CUDA_TRY(cudaGetLastError());
@@ -693,7 +771,7 @@ cudaError_t Decompress(cudaStream_t stream, std::int64_t max_candidates,
     U32 shared_limit = 0;
     CUDA_TRY(SmallSharedLimit(workspace, &shared_limit));
     if (expected <= shared_limit) {
-      SmallSharedDecodeSpecialized<<<1, 32, expected, stream>>>(
+      SmallSharedDecodeSpecialized<<<1, kSmallThreads, expected, stream>>>(
           input.typed_data(), U32(full_size), output->typed_data(), expected,
           U32(max_blocks), result, retry);
     } else {
@@ -704,6 +782,7 @@ cudaError_t Decompress(cudaStream_t stream, std::int64_t max_candidates,
     return cudaGetLastError();
   };
   if (small && !parallel_small) return decode_small(false);
+  if (parallel_small) CUDA_TRY(workspace.Reserve(8 * expected + (128 << 10)));
   if (expected) CUDA_TRY(cudaMemsetAsync(output->typed_data(), 0, expected, stream));
 
   // Default limits permit specialized routes; explicit bounds retain the
@@ -729,9 +808,21 @@ cudaError_t Decompress(cudaStream_t stream, std::int64_t max_candidates,
       CUDA_TRY(workspace.Allocate(&payloads, stored_blocks));
       CUDA_TRY(workspace.Allocate(&prefixes, stored_blocks));
       CUDA_TRY(workspace.Allocate(&lengths, stored_blocks));
-      ProbeStoredBlocks<<<1, 1, 0, stream>>>(
-          input.typed_data(), U32(full_size), expected, stored_blocks,
-          payloads, prefixes, lengths, fast_metadata);
+      // Short chains cost less to walk directly than to launch a second probe.
+      if (stored_blocks >= 1024) {
+        const U32 groups = (stored_blocks + kStoredGroup - 1) / kStoredGroup;
+        ProbeStoredBlocks<kStoredGroup><<<groups, 256, 0, stream>>>(
+            input.typed_data(), U32(full_size), stored_blocks,
+            payloads, prefixes, lengths);
+        CUDA_TRY(cudaGetLastError());
+        ProbeStoredBlocks<true><<<1, 1, 0, stream>>>(
+            input.typed_data(), U32(full_size), expected, stored_blocks,
+            payloads, prefixes, lengths, fast_metadata);
+      } else {
+        ProbeStoredBlocks<false><<<1, 1, 0, stream>>>(
+            input.typed_data(), U32(full_size), expected, stored_blocks,
+            payloads, prefixes, lengths, fast_metadata);
+      }
       CUDA_TRY(cudaGetLastError());
       CopyStoredBlocks<<<std::min<U32>(16384, stored_blocks), 256, 0, stream>>>(
           input.typed_data(), output->typed_data(), stored_blocks,
@@ -1069,7 +1160,7 @@ ffi::Error CompressBatchImpl(cudaStream_t stream, std::int64_t chunk_bytes,
     // before releasing the host vectors; there are no per-file synchronizations.
     CUDA_TRY(cudaStreamSynchronize(stream));
     CUDA_TRY(cudaMemsetAsync(output->typed_data(), 0, output_extent, stream));
-    BatchEncode<<<U32(total_chunks), 256, 0, stream>>>(
+    BatchEncode<<<U32(total_chunks), 128, 0, stream>>>(
         input.typed_data(), chunk, slot_bytes, device_files, device_chunks,
         U32(count), U32(total_chunks), scratch, sizes, status, tokens);
     CUDA_TRY(cudaGetLastError());
