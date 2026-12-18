@@ -283,7 +283,7 @@ def check_sources(report, kind):
             continue
         path = repo_path(name)
         if name in package:
-            # A published measurement can predate an encoder change. Keep
+            # A published measurement can predate a codec change. Keep
             # only the changed files from that revision in the source export.
             snapshot = repo_path(f"benchmarks/sources/{revision}/{name}")
             if snapshot.is_file():

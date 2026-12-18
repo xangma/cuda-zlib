@@ -82,6 +82,8 @@ __device__ __forceinline__ U32 SmallExtendRepeatRun(
     U32 ll_maximum, U32 ll_lookup, U32 dd_maximum, U32 dd_lookup,
     U32 length, U32 available, U32 window_bytes, U64 end) {
   // Preserve the ordinary parser's checkpoint, limit and error precedence.
+  const U32 repeats = decoder::cached_repeats(r, tables, available - length, end);
+  if (repeats) return length + 258 * repeats;
   while (length < 8192 && r.pos < end) {
     const decoder::BitReader saved = r;
     U32 next_length, next_distance;

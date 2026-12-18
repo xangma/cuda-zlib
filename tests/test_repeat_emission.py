@@ -14,7 +14,9 @@ import numpy as np
 import pytest
 
 import cuda_zlib as codec
-from test_decode import _assert_bytes, _limited_checked_decoder, _stored, _wrap, cuda_device
+from test_decode import (
+    _assert_bytes, _codes, _dynamic_header, _limited_checked_decoder, _stored, _wrap, cuda_device,
+)
 from test_regressions import (
     _DISTANCE, _FIXED, _Writer, _literals, _match, _match_block_header, _no_cpu_codec,
 )
@@ -28,6 +30,7 @@ _DRIVER = r'''
 #include <sys/mman.h>
 #include <unistd.h>
 
+#define __ffsll __builtin_ffsll
 TOKEN_SOURCE
 
 struct { u32 x; } threadIdx;
@@ -134,7 +137,45 @@ void protected_read_tail(u32* roots, u32 words, u32 page_words,
         if (roots[i] != expected[i]) std::exit(1);
 }
 
+int cached_matches(bool literal) {
+    DecodeTables tables{};
+    u8 ll[286] = {}, dd[] = {1, 1};
+    ll[285] = 1;
+    if (literal) ll[65] = ll[256] = 2;
+    else ll[256] = 1;
+    const u64 pattern = literal ? 0 : 0x5555555555555555ull;
+    if (tables.ll.build(ll, 286, 0, 1, 15) ||
+        tables.dd.build(dd, 2, 1, 1, 15)) return 1;
+    // The first differing bit can start a literal/EOB or change distance.
+    // Vary the number of valid bits independently of the cache contents.
+    for (u32 valid = 0; valid <= 64; ++valid) {
+        for (u32 stop = 0; stop <= 64; ++stop) {
+            const u64 bits = pattern ^ (stop == 64 ? 0 : ~u64(0) << stop);
+            const u32 pairs = std::min(30u, std::min(stop, valid) / 2);
+            BitReader r{nullptr, 7 + valid, 7, 0, bits, valid};
+            if (pairs) {
+                if (cached_repeats(r, tables, pairs * 258 - 1, r.bits) ||
+                    cached_repeats(r, tables, pairs * 258, 7 + pairs * 2 - 1) ||
+                    r.pos != 7 || r.cached != valid || r.cache != bits) return 2;
+            }
+            if (cached_repeats(r, tables, pairs * 258, 7 + pairs * 2) != pairs ||
+                r.error || r.pos != 7 + pairs * 2 || r.cached != valid - pairs * 2 ||
+                r.cache != (bits >> (pairs * 2))) return 3;
+        }
+    }
+    // A zero prefix alone is insufficient. Its width and symbol both matter.
+    BitReader r{nullptr, 64, 0, 0, pattern, 64};
+    for (u16 entry : {513, 1024}) {
+        tables.dd.primary[0] = entry;
+        if (cached_repeats(r, tables, 8192, 64)) return 4;
+    }
+    tables.dd.primary[0] = 512;
+    tables.ll.primary[pattern & 1] = 512 | 284;
+    return cached_repeats(r, tables, 8192, 64) != 0;
+}
+
 int main(int argc, char** argv) {
+    if (argc == 2 && argv[1][0] == 'c') return cached_matches(true) || cached_matches(false);
     const bool serial = argc == 2 && argv[1][0] == 's';
     const long page = sysconf(_SC_PAGESIZE);
     const u32 active = 16;
@@ -322,6 +363,10 @@ def repeat_helpers(tmp_path_factory):
     return executable, native.run_extend
 
 
+def test_cached_repeat_pairs_obey_code_and_buffer_bounds(repeat_helpers):
+    subprocess.run([str(repeat_helpers[0]), "cached"], check=True)
+
+
 @pytest.mark.parametrize("mode", ["warp", "serial"])
 def test_actual_match_root_writes_are_bounded(repeat_helpers, mode):
     result = subprocess.run([str(repeat_helpers[0]), mode], capture_output=True, text=True)
@@ -448,6 +493,61 @@ def test_cuda_grouped_match_seeds_through_queued_root_pipeline(cuda_device, monk
         output, metadata = decode(source)
         np.testing.assert_array_equal(np.asarray(metadata), [0, 0])
         _assert_bytes(output, raw, device)
+
+
+def _two_bit_stream(pairs):
+    # Force 00 = (length 258, distance one) without depending on a zlib
+    # version's compressor. Mix literals, a distance-two match and EOB.
+    writer = _Writer()
+    lengths = [0] * 286
+    lengths[285], lengths[65], lengths[66], lengths[256] = 1, 2, 3, 3
+    code_lengths = [2] * 4 + [0] * 15
+    writer.fields(_dynamic_header(286, 2, code_lengths, final=False))
+    codes = _codes(code_lengths)
+    writer.fields(codes[n] for n in lengths + [1, 1])
+    literals, distances = _codes(lengths), _codes([1, 1])
+    output = bytearray()
+    for count in (29, 30, 31, 32, pairs):
+        _literals(writer, b"AB" * 7, literals)
+        output.extend(b"AB" * 7)
+        _match(writer, output, 258, 2, literals, distances)
+        writer.put(0, 2 * count)
+        output.extend(b"B" * (258 * count))
+    writer.put(*literals[256])
+    # With only EOB and length 258, the latter has code 1. The first
+    # match uses the preceding block's seed, with no local literal.
+    lengths[65] = lengths[66] = 0
+    lengths[256] = 1
+    writer.fields(_dynamic_header(286, 2, code_lengths))
+    writer.fields(codes[n] for n in lengths + [1, 1])
+    writer.put(0x5555555555555555, 64)
+    output.extend(b"B" * (32 * 258))
+    writer.put(0, 1)
+    raw = bytes(output)
+    return _wrap(writer.finish(), raw), raw
+
+
+@pytest.mark.parametrize("pairs", [65, 512, 4096])
+def test_two_bit_stream_matches_stdlib(pairs):
+    payload, raw = _two_bit_stream(pairs)
+    assert zlib.decompress(payload) == raw
+
+
+@pytest.mark.parametrize("pairs", [65, 512, 4096])
+def test_cuda_two_bit_stream_bounds_and_recovery(cuda_device, monkeypatch, pairs):
+    payload, raw = _two_bit_stream(pairs)
+    size = len(raw)
+    with _no_cpu_codec(monkeypatch):
+        # Exercise small, medium and warp emission, plus the batched decoder.
+        _, error = codec.decompress_zlib_checked(payload, size - 1, cuda_device)
+        np.testing.assert_array_equal(np.asarray(error), [7, 0])
+        output, metadata = codec.decompress_zlib_checked(payload, size, cuda_device)
+        np.testing.assert_array_equal(np.asarray(metadata), [0, 0])
+        _assert_bytes(output, raw, cuda_device)
+        packed, statuses = codec.decompress_zlib_batch_checked(
+            payload * 2, (len(payload),) * 2, (size - 1, size), cuda_device)
+        np.testing.assert_array_equal(np.asarray(statuses), [[7, 0], [0, 0]])
+        assert np.asarray(packed)[size - 1:].tobytes() == raw
 
 
 def _repeat_stream(kind, bad_history=False, cycles=3):

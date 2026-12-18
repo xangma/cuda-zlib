@@ -420,12 +420,33 @@ __device__ __forceinline__ int fixed_token(
     return symbol;
 }
 
+// In some dynamic blocks both length 258 (symbol 285, no extra bits)
+// and distance one (symbol 0) have one-bit codes. The length bit can
+// be 0 or 1. Distance zero in the Huffman alphabet sorts first.
+__device__ __forceinline__ u32 cached_repeats(
+    BitReader& r, const DecodeTables& tables, u32 available, u64 end) {
+    const u32 bit = u32(r.cache) & 1u;
+    if (!tables.ll.lookup || !tables.dd.lookup ||
+        tables.ll.primary[bit] != ((1u << 9) | 285u) ||
+        tables.dd.primary[0] != (1u << 9)) return 0;
+    // Count complete pairs up to the first differing bit. The sentinel
+    // caps the run at 30 more matches so it fits the 8192-byte emitter.
+    const u64 different = r.cache ^ (bit ? 0x5555555555555555ull : 0);
+    u32 count = (__ffsll(different | (1ull << 60)) - 1) / 2;
+    if (count > r.cached / 2) count = r.cached / 2;
+    if (count * 258 > available || r.pos + count * 2 > end) return 0;
+    r.drop(count * 2);
+    return count;
+}
+
 __device__ __forceinline__ u32 extend_repeat_run(
     BitReader& r, const DecodeTables& tables, u32 length, u32 available,
     u32 window_bytes, u64 end) {
     // Consecutive distance-one matches share the same preceding seed. Keep
     // runs bounded, and leave every other token (including errors/EOB) for
     // the ordinary parser so its checks and failure precedence are preserved.
+    const u32 repeats = cached_repeats(r, tables, available - length, end);
+    if (repeats) return length + 258 * repeats;
     while (length < 8192 && r.pos < end) {
         const BitReader saved = r;
         u32 next_length, next_distance;
@@ -490,6 +511,8 @@ __device__ __forceinline__ void emit_match_roots(
     } else if (length >= 4 && distance >= length) {
         // All seeds precede this match. Read independent roots before stores
         // so their memory latency can overlap, including prefix straddles.
+        // Cover a partial tail with a full group ending at the match
+        // boundary. Repeated stores copy the same immutable seed values.
         u32 j = 0;
         for (; j + 8 <= length; j += 8) {
             const u32 source = first + j;
@@ -510,20 +533,17 @@ __device__ __forceinline__ void emit_match_roots(
             roots[begin + j + 6] = g;
             roots[begin + j + 7] = h;
         }
-        for (; j + 4 <= length; j += 4) {
-            const u32 source = first + j;
+        for (; j < length; j += 4) {
+            const u32 offset = j + 4 <= length ? j : length - 4;
+            const u32 source = first + offset;
             const u32 a = source < prefix ? source : roots[source];
             const u32 b = source + 1 < prefix ? source + 1 : roots[source + 1];
             const u32 c = source + 2 < prefix ? source + 2 : roots[source + 2];
             const u32 d = source + 3 < prefix ? source + 3 : roots[source + 3];
-            roots[begin + j] = a;
-            roots[begin + j + 1] = b;
-            roots[begin + j + 2] = c;
-            roots[begin + j + 3] = d;
-        }
-        for (; j < length; ++j) {
-            const u32 source = first + j;
-            roots[begin + j] = source < prefix ? source : roots[source];
+            roots[begin + offset] = a;
+            roots[begin + offset + 1] = b;
+            roots[begin + offset + 2] = c;
+            roots[begin + offset + 3] = d;
         }
     } else {
         u32 source = first;
@@ -732,15 +752,23 @@ __device__ __noinline__ BlockInfo parse_block(const u8* data, u32 bytes,
             }
             int symbol = ll.decode_cached(r, ll_maximum, ll_lookup);
             if (r.error) break;
-            if (symbol == 256) break;
-            if (symbol < 256) {
+            while (symbol < 256) {
                 if (produced >= limit) { r.error = 7; break; }
                 if constexpr (Emit)
                     roots[prefix + produced] = 0x80000000u | u32(symbol);
                 if constexpr (Count) ++result.external;
                 ++produced;
-                continue;
+                // A dynamic literal/length tree always has a primary table.
+                // Follow cached successors without rechecking input bounds.
+                // Fixed summaries must recheck their budget at each token.
+                if (type != 2 || r.cached < 9) break;
+                const u32 entry = ll.primary[u32(r.cache) & 511u];
+                if (!entry) break;
+                r.drop(entry >> 9);
+                symbol = int(entry & 511u);
             }
+            if (symbol < 256) continue;
+            if (symbol == 256) break;
             if (symbol < 257 || symbol > 285) { r.error = 4; break; }
             u32 index = u32(symbol - 257);
             const u32 length_extra = index < 8 || index == 28 ? 0 : (index >> 2) - 1;
@@ -772,6 +800,13 @@ __device__ __noinline__ BlockInfo parse_block(const u8* data, u32 bytes,
             }
             if constexpr (Count) ++result.external;
             produced += length;
+            if constexpr (!Emit) {
+                if (type == 2 && length == 258 && distance == 1) {
+                    const u32 repeats = cached_repeats(r, tables, limit - produced, r.bits);
+                    produced += 258 * repeats;
+                    if constexpr (Count) result.external += repeats;
+                }
+            }
         }
     }
     result.end = r.pos;
@@ -838,7 +873,14 @@ __device__ __forceinline__ void pipeline_emit_match_roots(
     u32* roots, u32 prefix, u32 begin, u32 distance, u32 length,
     u32 lane, u32 mask) {
     const u32 first = begin - distance;
-    if (distance == 1) {
+    if (distance >= length) {
+        // A non-overlapping match has one independent source per output.
+        // Keep external indices intact for refinement across block boundaries.
+        for (u32 j = lane; j < length; j += 32) {
+            const u32 source = first + j;
+            roots[begin + j] = source < prefix ? source : roots[source];
+        }
+    } else if (distance == 1) {
         u32 value = 0;
         if (!lane) value = first < prefix ? first : roots[first];
         value = __shfl_sync(mask, value, 0);
@@ -878,7 +920,7 @@ __device__ __noinline__ BlockInfo pipeline_consume(
                 while (cursor < count) {
                     const PipelineToken token = slot.tokens[cursor++];
                     if (token.code & 0x80000000u) roots[token.begin] = token.code;
-                    else if (token.length < 32)
+                    else if (token.length < 8)
                         emit_match_roots(roots, prefix, token.begin,
                                          token.code, token.length);
                     else {

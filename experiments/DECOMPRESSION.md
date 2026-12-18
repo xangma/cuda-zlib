@@ -1,5 +1,88 @@
 # Decompression experiment tracker
 
+## Cached symbols and match copies on RTX 4090, 2026-12-18
+
+The largest measured gains came from repeated bytes and literal-heavy
+streams. In dynamic blocks the parser now follows literal successors
+directly in the cached bits, taking a full nine-bit lookup only when those
+bits are valid. Table misses and short tails return to the ordinary decoder.
+Fixed blocks retain their per-token budget checks.
+
+For a length of 258 and a distance of one, some trees assign just one bit
+to each symbol. After validating the first match, the decoder checks the
+active tables and counts up to 30 more complete pairs in the buffer. Both
+length codes occur in the zeros workload. The block description retains
+the individual token count. Emission preserves the preceding seed, output
+limit and block boundary.
+
+The queued writer now uses the warp from eight bytes upwards and copies
+non-overlapping matches without computing a remainder per lane. In the
+serial writer, a final group of four can overlap earlier stores within
+the same match. The entire source precedes the destination in that path.
+
+### Completed calls
+
+Median milliseconds for baseline `4f80dbf` → optimized, using the
+[benchmark workloads](../benchmarks/benchmark.py) with seed 20261008
+and Python zlib 1.3.1 level 6. The same input was resident on the GPU for
+both builds. Each build had two warmups, then ten timed calls in alternating
+order, using separate FFI targets in one process. Each call completed both
+JIT outputs before timing stopped. The harness kept the results for each
+case and verified all bytes and statuses outside timing. These times exclude
+compilation, transfer and CPU validation.
+
+| Workload | 64 KiB | 1 MiB | 4 MiB | 64 MiB | 64 MiB speedup |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Zeros | 0.297 → 0.229 | 1.631 → 0.529 | 12.178 → 1.425 | 14.334 → 3.427 | 4.18× |
+| Text | 2.341 → 2.217 | 11.095 → 10.343 | 16.394 → 16.032 | 16.542 → 15.619 | 1.06× |
+| uint32 | 10.123 → 9.888 | 7.103 → 7.083 | 6.670 → 6.442 | 13.049 → 12.759 | 1.02× |
+| float32 | 7.715 → 7.631 | 3.854 → 2.920 | 4.388 → 3.361 | 17.555 → 15.141 | 1.16× |
+| Random | 0.223 → 0.223 | 0.348 → 0.337 | 0.352 → 0.362 | 2.048 → 2.046 | 1.00× |
+
+An independent run of the repository harness at 64 MiB, with nine samples
+per build, measured zeros at 13.295 → 2.917 ms and float32 at
+17.520 → 15.058 ms. Text was nearly even at 15.022 → 14.960 ms.
+
+The RTX 4090 was shared. Small differences varied between runs. A second
+pass with 16 pairs per case through 4 MiB reproduced the 1 MiB zeros
+(3.09×), float32 (1.36×) and text (1.07×) gains. The 4 MiB text case
+used serial emission and was close to even in both runs. Batches of 512
+independent 256-byte and 4 KiB files showed little consistent change.
+The largest batch slowdown, 0.141 → 0.151 ms for 256-byte random files,
+was absent on repeat (0.154 → 0.154 ms).
+
+### Profile and checks
+
+Separate JAX GPU traces covered one warmed call per case. For 64 MiB
+zeros, block description fell from 3.94 to 0.31 ms and warp emission from
+8.36 to 1.22 ms. For 64 MiB float32, description and emission together
+fell from 10.32 to 7.51 ms. The 64 MiB text trace showed a tradeoff.
+Queued emission fell from 7.22 to 6.70 ms while description increased
+from 3.98 to 4.63 ms. Kernel times are diagnostic. Allocation sizes
+were unchanged and both native pools ended at 576 MiB reserved. The
+serial emitter used 62 registers per thread, down from 64.
+
+The runs used driver 610.57.04, nvcc 12.1.105, Python 3.12.8,
+JAX/JAXlib 0.11.2 and NumPy 2.2.6. The native cache keys started with
+`8cd558f3ab26` and `3237ffaea1e2`. To measure a checkout separately,
+run the resident harness on each build.
+
+```sh
+PYTHONPATH=src python benchmarks/profile_resident.py \
+  --sizes 65536 1048576 4194304 67108864 --seed 20261008 \
+  --samples 10 --output resident.json
+```
+
+Both builds returned identical status codes on 960 packed and 282 single
+stream cases, including truncation, bit flips and incorrect extents.
+Successful outputs matched stdlib zlib. The [repeat tests](../tests/test_repeat_emission.py)
+exercise both one-bit length codes, mixed matches, every valid cache
+length and recovery after a short output bound. CUDA 12.1 Compute
+Sanitizer reported zero errors in targeted memory and synchronization
+checks. The 13.4 tool reported three kernel lookup errors on both builds.
+
+## Original review
+
 Reviewed 2026-10-10 against `98b756e32cdb74246a81f4d77f0d792023396430`.
 This file tracks hypotheses, controls and decisions; published performance results
 remain in [BENCHMARKS.md](../BENCHMARKS.md) and

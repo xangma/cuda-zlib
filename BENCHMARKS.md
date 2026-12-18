@@ -475,7 +475,7 @@ the actual files.
 Measurement commands above pin their recorded harnesses. To regenerate the
 published figures, use the **current checkout's renderers** and recorded JSON
 reports. The verifier checks the RTX 3090 measurements against the
-[encoder used at d323fee](benchmarks/sources/d323fee215658d2c03731c2e282b395860a27ac8/src/cuda_zlib/_encode_kernels.py)
+[encoder and decoder sources used at d323fee](benchmarks/sources/d323fee215658d2c03731c2e282b395860a27ac8/src/cuda_zlib/)
 and the unchanged runtime files in `src`. It checks their recorded hashes and
 reconstructs the native headers from those same sources.
 
