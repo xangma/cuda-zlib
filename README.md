@@ -181,10 +181,10 @@ and `BackendUnavailable` for device or native backend failures.
 ## Performance
 
 On an RTX 4090, [checked decoding](BENCHMARKS.md#resident-checked-decoding-on-rtx-4090)
-of 64 MiB of counters took **3.93 ms** for 16-bit values, **2.22 ms** for
-32-bit values and **2.37 ms** for 64-bit values. Generated text took
-**3.13 ms** and Gaussian float32 took **5.52 ms**. These are medians
-with input and output on the GPU.
+of 64 MiB of counters took **3.91 ms** for 16-bit values, **2.22 ms** for
+32-bit values and **2.34 ms** for 64-bit values. Generated text took
+**3.14 ms** and Gaussian float32 took **4.24 ms**. Medians use stdlib
+zlib level-6 streams with input and output on the GPU.
 
 For applications using host data, see the
 [CPU comparisons](BENCHMARKS.md#single-stream-results-on-rtx-4090),

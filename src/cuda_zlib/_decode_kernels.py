@@ -2013,7 +2013,26 @@ __device__ __noinline__ BlockInfo describe_dynamic_warp(
         u32 produced = 0;
         window.start(first);
         pos = first;
-        for (u32 k = 0; k < num; ++k) {
+        // Each lane owns a separate span, often hundreds of words from
+        // its neighbours. Pack aligned groups to reduce scattered stores.
+        // Replay slot bases and capacities are multiples of four words.
+        u32 k = 0;
+        for (; k < num && ((offset + k) & 3u); ++k) {
+            pos += replay_token<true>(tables, trees, window.at(pos), token, length);
+            tokens[offset + k] = token;
+            produced += length;
+        }
+        for (; k + 4 <= num; k += 4) {
+            u32 group[4];
+            #pragma unroll
+            for (u32 j = 0; j < 4; ++j) {
+                pos += replay_token<true>(tables, trees, window.at(pos), group[j], length);
+                produced += length;
+            }
+            *reinterpret_cast<uint4*>(tokens + offset + k) =
+                make_uint4(group[0], group[1], group[2], group[3]);
+        }
+        for (; k < num; ++k) {
             pos += replay_token<true>(tables, trees, window.at(pos), token, length);
             tokens[offset + k] = token;
             produced += length;
@@ -2177,6 +2196,20 @@ __device__ __forceinline__ u32 emission_mode(u32 flags) {
     return flags & NEED_WIDE ? EMIT_WIDE : EMIT_SINGLE;
 }
 
+// A non-final empty stored block can realign the next compressed chunk.
+// Check its entire extent, including the three header bits. Alignment
+// padding is unspecified. A gap can start at any bit offset.
+__device__ __forceinline__ bool empty_stored_gap(
+    const u8* data, u64 bits, u64 begin, u64 end) {
+    if (end > bits || begin >= end || end != ((begin + 10) & ~7ull) + 32)
+        return false;
+    const u32 i = u32(begin >> 3);
+    const u32 header = (u32(data[i]) | (u32(data[i + 1]) << 8)) >> (begin & 7);
+    const u8* len = data + (end >> 3) - 4;
+    return !(header & 7u) && !len[0] && !len[1] &&
+           len[2] == 255 && len[3] == 255;
+}
+
 // Accept only a contiguous prefix of exact descriptors. A mismatch inside
 // a block is a speculative start, not a new boundary. A missing boundary
 // or an error defers to the serial selector, including its retry protocol.
@@ -2192,7 +2225,7 @@ __device__ __forceinline__ bool select_chain_warp(
     const u32 lane = threadIdx.x;
     const u64 bits = u64(input_bytes) * 8;
     u64 next = 0;
-    u32 output = 0, n = 0, flags = 0;
+    u32 output = 0, n = 0, empty = 0, flags = 0;
     for (u32 i = 0; i < count;) {
         const u32 j = i + lane;
         const bool live = j < count;
@@ -2208,12 +2241,18 @@ __device__ __forceinline__ bool select_chain_warp(
             continue;
         }
         const u64 previous = __shfl_up_sync(mask, end, 1);
-        const bool bad = !live || start != (lane ? previous : next) ||
+        const u64 boundary = lane ? previous : next;
+        const bool gap = start != boundary;
+        const bool bad = !live || (gap && !empty_stored_gap(data, bits, boundary, start)) ||
                          end <= start || end > bits || status[j];
         // Stop before the first bad boundary or just after BFINAL.
         const u32 stop = __ballot_sync(mask, bad) | (__ballot_sync(mask, final) << 1);
         const u32 take = stop ? __ffs(stop) - 1 : 32;
-        if (!take || take > max_blocks - n) return false;
+        if (!take) return false;
+        // Empty separators consume a block slot but have no output, tokens
+        // or history. Only count gaps leading to accepted descriptors.
+        empty += __popc(__ballot_sync(mask, gap && lane < take));
+        if (n + take + empty > max_blocks) return false;
 
         u64 sum = size;
         #pragma unroll

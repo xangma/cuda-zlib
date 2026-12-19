@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "source_report": "benchmarks/results/resident-checked-rtx4090-20261219-0f7249b.json",
-  "source_report_sha256": "d48c3ca66f323f048340fa8024df727d87173ecc67d5550613ca5537d2391e91",
+  "source_report": "benchmarks/results/resident-checked-rtx4090-20261219-fd4a826.json",
+  "source_report_sha256": "6056d83f62a40a34be42d37e35ec2b39dd97a47b064f800cac183043a434be85",
   "publication": {
     "kind": "portable_measurement",
-    "private_evidence_sha256": "72dce4eab24812beed7bda2fac41f4166a90b46a953e465b332afda1f6b46c29",
+    "private_evidence_sha256": "83082772f8937665d18776efcb8a94ea82354b5e57c24bcce1a0a4441facd3c9",
     "schema_version": 1
   },
   "plotter_sha256": "6d3c96d86a9819528016e078c440a2c7226cb29f4a5728e1105b21cee99c28f1",
@@ -14,11 +14,11 @@
     "backend": "Agg"
   },
   "measurement_source": {
-    "revision": "0f7249bfbd5749c557213dbab8d77a5653f804a9",
+    "revision": "fd4a82651a141c68f8af13748b01c79900952a26",
     "sha256": {
       "__init__.py": "fea564d9148b94a2cd4287510e0fddee28ad0410406955ad7cd9a1890c04be5b",
       "_codec.py": "4f7f02d923cdbca3b0bbdf869e728de08dacf7df04ddaa6ded6386dcdba6588a",
-      "_decode_kernels.py": "343956a134af87ec0bb43b0d353d19b2ad20358dc0f34c2bb64a141b4a9787ab",
+      "_decode_kernels.py": "48c43b31f614bff03eca6b094a841cb84c011aaf5a9159fa64fa985f8a45f4da",
       "_encode_kernels.py": "47dbe3723e68a9862794a70dc1fed5a9c205365e8c70cb1bef9c08f89f6531f7",
       "_errors.py": "2d2efd6cc4ad849873a6a1b6c020c6d5e60459c0cb92860165615a53452a3b75",
       "_ffi.py": "287f9fd239048713ca3c3e119ecc1568e2efa04613a83e5fbd8b0abc5f02eaee",
@@ -34,10 +34,10 @@
     "backend": "JAX typed CUDA FFI",
     "cuda_platform": "cuda 12090",
     "gpu_after": [
-      "NVIDIA GeForce RTX 4090, 610.57.04, 2076, 24564, 14, 53"
+      "NVIDIA GeForce RTX 4090, 610.57.04, 23111, 24564, 47, 49"
     ],
     "gpu_before": [
-      "NVIDIA GeForce RTX 4090, 610.57.04, 976, 24564, 0, 49"
+      "NVIDIA GeForce RTX 4090, 610.57.04, 21659, 24564, 1, 47"
     ],
     "jax": "0.11.2",
     "jaxlib": "0.11.2",
@@ -52,8 +52,8 @@
     "zlib_runtime": "1.3.1"
   },
   "native_build": {
-    "build_sha256": "82fb35a59c96c63e17e3047d62f9d81bea8cd73e2dcefed2fc0c0798d33992bf",
-    "cache_key": "233c894e233e79429502d8203ce8e6f7f8b5dda51f5eb60edb77e9fb9ada95f6",
+    "build_sha256": "036a74192fd3c4a13eb3aa87e50345795bae4c2dd02c92c8ae212dd8fda6e467",
+    "cache_key": "e89f09e85bfb21969ec512804eea0f1e21efc707b93511c930f5137de0f50c83",
     "ffi_targets": [
       "cuda_zlib_compress_sm_89",
       "cuda_zlib_decompress_sm_89",
@@ -86,12 +86,12 @@
         "batch_decode.cuh": "94a0db9ba27351ab7ee898b6c2771ca9b475996f2b5532cfe9c31daf7d32c5b3",
         "batch_encode.cuh": "9f162b5e1674d980fdae982cdcca8f6fd4e810df305d8defea69ec6168664289",
         "codec_ffi.cu": "0c7c61780264988fcce2731deaea72612669062455a47e5bdd8a6c50daffee49",
-        "decoder.cuh": "845e6ae4a01a57d0e3faf91447e5f9e84f1bfff29429bd3a580c05b5294520ff",
+        "decoder.cuh": "a9aa95d8f6c669466074df28f38390a92dad10e70e60cc509e8b22c6522ee5de",
         "encoder.cuh": "9a69872dfd46bd0b8abc66508a8aa5010c84f3cfc7d1be00f5ae16b435238af7",
         "postprocess.cuh": "d0555b596cd18858bf049193b99a8451d820837d8375cf3f1d975741f6042f6f"
       }
     },
-    "library_sha256": "267707c8a79e4800590a8a29baa562c1475375e6b179abf1fd98b0e3832bbd2b"
+    "library_sha256": "e5e81ae3edb5a245ed5b023f0b3ff950eebe2b3b5806f615ae3be9ccfaca751f"
   },
   "arguments": {
     "cuda_profiler_range": false,
@@ -148,8 +148,8 @@
     }
   },
   "exports": {
-    "resident-checked.png": "1993f687ba60cdcdeaf6b974268e25048125ac88ea1c6b1fcbf8255e9f3a003b",
-    "resident-checked.svg": "2b577d80457e5e854d2be7aa6f5296634b7315fe3bef21039811c07c091972d3",
-    "resident-checked.pdf": "1ab620c59a0c0f5f2eb910d9aa90b95acefba14570650d8a1ca18c66bc69bcdf"
+    "resident-checked.png": "d1e6f5d21d90cf772a1bc4e8f0ceba028a18b33e66265b99efdc94a720b3a55a",
+    "resident-checked.svg": "ed944caf7db881a13b9b0277c1c90c8790cce2f1a2dfe9245e2ec7c2cf92c1ca",
+    "resident-checked.pdf": "661b90d89551c1c153364aa8d9bb6c660c33a6e9913500a1b653feb6211c2821"
   }
 }

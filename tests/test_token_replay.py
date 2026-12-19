@@ -331,6 +331,23 @@ def test_checked_replay_counters(width, size, cuda_device, monkeypatch):
         _assert_bytes(result, raw, cuda_device)
 
 
+@pytest.mark.parametrize("tail", range(4))
+def test_checked_replay_float32(tail, cuda_device, monkeypatch):
+    import cuda_zlib
+
+    # Variable-width literals and occasional matches give each lane a
+    # different starting alignment. Also vary the last group's length.
+    rng = np.random.default_rng(20261008)
+    raw = rng.standard_normal(32768).astype("<f4").tobytes() + bytes(tail)
+    own = cuda_zlib.compress_zlib(raw, cuda_device)
+    stream = zlib.compress(raw, 6)
+    with _no_cpu_codec(monkeypatch):
+        for payload in (stream, own):
+            result, status = cuda_zlib.decompress_zlib_checked(payload, len(raw), cuda_device)
+            np.testing.assert_array_equal(np.asarray(status), [0, 0])
+            _assert_bytes(result, raw, cuda_device)
+
+
 def _literal_pairs(count, irregular=False):
     # Complete tree with short and nine-bit literals, a ten-bit escape,
     # and an eleven-bit end marker and length-three match.
@@ -649,6 +666,57 @@ def test_checked_chain_boundaries(blocks, kind, cuda_device, monkeypatch):
     with _no_cpu_codec(monkeypatch):
         for fn, data, expected in [(limited, stream, 9), (decode, extra, 12),
                                    (decode, stream, 0)]:
+            result, status = fn(jax.device_put(np.frombuffer(data, np.uint8), device))
+            np.testing.assert_array_equal(np.asarray(status), [expected, 0])
+            if not expected:
+                _assert_bytes(result, raw, device)
+
+
+def _aligned_chunks(dense):
+    writer = _Writer()
+    raw = bytearray()
+    gaps = []
+    for i in range(34):
+        last = i == 33
+        ll, dd = _match_block_header(writer, "dynamic", final=last)
+        # The second literal has a nine-bit code. Vary its count so the
+        # stored header visits all eight bit offsets before a warp boundary.
+        literals = b"a" * (1 if dense else 2048) + b"\xff" * (i % 8)
+        _literals(writer, literals, ll)
+        raw.extend(literals)
+        if dense:
+            for _ in range(8):
+                _match(writer, raw, 258, 1, ll, dd)
+        writer.put(*ll[256])
+        if not last:
+            gaps.append(writer.bits)
+            writer.put(0, 3)
+            padding = -writer.width % 8
+            writer.put((1 << padding) - 1, padding)
+            writer.aligned(b"\0\0\xff\xff")
+    return _wrap(writer.finish(), raw), bytes(raw), gaps
+
+
+@pytest.mark.parametrize("dense", [False, True])
+def test_aligned_chunk_separators(dense, cuda_device, monkeypatch):
+    import jax
+
+    stream, raw, gaps = _aligned_chunks(dense)
+    assert {pos % 8 for pos in gaps} == set(range(8))
+    assert (len(raw) >= 4 * (len(stream) - 6)) == dense
+    assert zlib.decompress(stream) == raw
+    device = jax.devices("gpu")[cuda_device]
+    blocks = 2 * len(gaps) + 1
+    decode = _limited_checked_decoder(device, len(raw), blocks=blocks)
+    short = _limited_checked_decoder(device, len(raw), blocks=blocks - 1)
+    start = gaps[31]  # Between two groups of 32 candidate descriptors.
+    final = bytearray(stream)
+    final[2 + start // 8] ^= 1 << (start % 8)
+    damaged = bytearray(stream)
+    damaged[2 + (start + 10) // 8 + 2] ^= 1  # Invalid NLEN.
+    with _no_cpu_codec(monkeypatch):
+        for fn, data, expected in [(short, stream, 9), (decode, damaged, 4),
+                                   (decode, final, 11), (decode, stream, 0)]:
             result, status = fn(jax.device_put(np.frombuffer(data, np.uint8), device))
             np.testing.assert_array_equal(np.asarray(status), [expected, 0])
             if not expected:

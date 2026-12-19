@@ -5,23 +5,27 @@ call times without the profiler, see the [benchmarks](BENCHMARKS.md).
 
 ## Kernel time by stage
 
-In the 2026-12-19 profile of [package tree `0f7249b`](src/cuda_zlib),
-block discovery accounted for **34.6%** of GPU kernel time on 16-bit
-counters, **16.1%** on 32-bit counters and **17.5%** on 64-bit counters.
+In the 2026-12-19 profile of [package tree `fd4a826`](src/cuda_zlib),
+block discovery for stdlib zlib streams accounted for **34.5%** of GPU kernel time on 16-bit
+counters, **16.1%** on 32-bit counters and **17.6%** on 64-bit counters.
 
-The table gives mean **milliseconds per call** for five traced checked
-decodes, including two warmups, on each GPU-resident zlib level-6 stream.
-The final column includes every kernel, including framing, sorting,
+The table gives mean **milliseconds per call** for five traced GPU-resident
+checked decodes, including two warmups. The producers used stdlib zlib
+level 6 or cuda-zlib with 32 KiB chunks. Totals include framing, sorting,
 checksums and status checks. Transfers and gaps between kernels are excluded.
 
-| 64 MiB output | Discover | Parse | Select chain | Emit | Refine | All kernels |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Zeros | 0.007 | 0.232 | 0.004 | 0.978 | 0.139 | 1.785 |
-| Generated text | 0.190 | 0.823 | 0.012 | 0.882 | 0.498 | 2.838 |
-| 16-bit counters | 1.244 | 0.861 | 0.100 | 0.804 | 0.143 | 3.592 |
-| 32-bit counters | 0.312 | 0.422 | 0.043 | 0.576 | 0.153 | 1.940 |
-| 64-bit counters | 0.365 | 0.296 | 0.046 | 0.528 | 0.417 | 2.081 |
-| Gaussian float32 | 1.050 | 2.568 | 0.207 | 0.824 | 0.140 | 5.230 |
+| Producer | 64 MiB output | Discover | Parse | Select chain | Emit | Refine | All kernels |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| zlib | Zeros | 0.007 | 0.232 | 0.004 | 0.984 | 0.139 | 1.790 |
+| zlib | Generated text | 0.192 | 0.801 | 0.012 | 0.882 | 0.485 | 2.805 |
+| zlib | 16-bit counters | 1.238 | 0.858 | 0.107 | 0.805 | 0.142 | 3.589 |
+| zlib | 32-bit counters | 0.311 | 0.421 | 0.047 | 0.563 | 0.153 | 1.927 |
+| zlib | 64-bit counters | 0.364 | 0.295 | 0.046 | 0.520 | 0.414 | 2.068 |
+| zlib | Gaussian float32 | 1.043 | 1.265 | 0.226 | 0.823 | 0.140 | 3.939 |
+| cuda-zlib | Zeros | 0.018 | 0.212 | 0.080 | 0.506 | 0.035 | 1.289 |
+| cuda-zlib | Generated text | 0.224 | 0.686 | 0.220 | 1.020 | 1.316 | 3.900 |
+| cuda-zlib | 32-bit counters | 0.321 | 0.437 | 0.077 | 0.567 | 0.138 | 1.974 |
+| cuda-zlib | Gaussian float32 | 1.049 | 1.067 | 0.231 | 0.884 | 0.143 | 3.805 |
 
 Discovery tests eight possible block starts per byte. The scanner reads
 aligned words inside the stream and individual bytes near the ends.
@@ -31,8 +35,13 @@ prefix with all code-length boundaries in parallel.
 A warp can decode up to 32 pairs of Huffman tokens at a time. On 16-bit
 counters it often finds two literals with different code lengths. On wider
 counters it often finds a literal followed by a match. The parser checks
-each predicted pair and resumes at the first change. Chain selection checks
-up to 32 consecutive block boundaries and computes their output offsets.
+each predicted pair and resumes at the first change. For streams with
+variable token widths, each lane writes aligned groups of four tokens.
+
+Chain selection checks up to 32 consecutive block boundaries at once.
+When an empty stored block aligns the next chunk, the warp checks its
+header, length and complement. It counts the block against the stream
+limit without scheduling an output write.
 
 During emission, a warp can reuse the same source bytes across groups of
 16 pairs when each literal alternates with a three-byte match at distance
@@ -40,7 +49,7 @@ four or a seven-byte match at distance eight. A change in the pattern
 ends reuse. Longer matches can use multiple warps. Refinement follows
 remaining references before the checksum is verified.
 
-[Kernel measurements](benchmarks/results/nsight/rtx4090-kernels-0f7249b.csv) ·
+[Kernel measurements](benchmarks/results/nsight/rtx4090-kernels-fd4a826.csv) ·
 [Completed call timings](BENCHMARKS.md#resident-checked-decoding-on-rtx-4090)
 
 ## Synchronized workflow timelines

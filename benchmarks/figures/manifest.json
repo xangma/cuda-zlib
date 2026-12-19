@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "source": "benchmarks/results/rtx4090-20261219-0f7249b.json",
-  "source_sha256": "7db011e19ac0f8d5b23c6f4d7ed6fbb14a502927420d39d1eeb8f25cfab4a0c2",
+  "source": "benchmarks/results/rtx4090-20261219-fd4a826.json",
+  "source_sha256": "760b448e1b4c6545cab08351fe4b365bf17a32cea54ccd3853e1d5f77d81ab93",
   "publication": {
     "kind": "portable_measurement",
-    "private_evidence_sha256": "ee0bb042da435668bd82c7995a914a7212edcb111b6dd8a9dd7403c5c92eaa62",
+    "private_evidence_sha256": "28a2f43b4b4512b51a1de3667f807eb1ec6a13327fa5354a088f291704249916",
     "schema_version": 1
   },
   "script_sha256": "aa7e34864b3396b6ea3fcd77a1dbdee35bec99c7cb3d0bb37e12d22abf22ebb8",
@@ -14,12 +14,12 @@
     "backend": "Agg"
   },
   "measurement_source": {
-    "revision": "0f7249bfbd5749c557213dbab8d77a5653f804a9",
+    "revision": "fd4a82651a141c68f8af13748b01c79900952a26",
     "harness_sha256": "a542c79b14b3380a81fea08e33db9d3f566599c0349f5c1ca1add8d558022f7e",
     "sha256": {
       "__init__.py": "fea564d9148b94a2cd4287510e0fddee28ad0410406955ad7cd9a1890c04be5b",
       "_codec.py": "4f7f02d923cdbca3b0bbdf869e728de08dacf7df04ddaa6ded6386dcdba6588a",
-      "_decode_kernels.py": "343956a134af87ec0bb43b0d353d19b2ad20358dc0f34c2bb64a141b4a9787ab",
+      "_decode_kernels.py": "48c43b31f614bff03eca6b094a841cb84c011aaf5a9159fa64fa985f8a45f4da",
       "_encode_kernels.py": "47dbe3723e68a9862794a70dc1fed5a9c205365e8c70cb1bef9c08f89f6531f7",
       "_errors.py": "2d2efd6cc4ad849873a6a1b6c020c6d5e60459c0cb92860165615a53452a3b75",
       "_ffi.py": "287f9fd239048713ca3c3e119ecc1568e2efa04613a83e5fbd8b0abc5f02eaee",
@@ -35,7 +35,7 @@
     "codec_sha256": {
       "__init__.py": "fea564d9148b94a2cd4287510e0fddee28ad0410406955ad7cd9a1890c04be5b",
       "_codec.py": "4f7f02d923cdbca3b0bbdf869e728de08dacf7df04ddaa6ded6386dcdba6588a",
-      "_decode_kernels.py": "343956a134af87ec0bb43b0d353d19b2ad20358dc0f34c2bb64a141b4a9787ab",
+      "_decode_kernels.py": "48c43b31f614bff03eca6b094a841cb84c011aaf5a9159fa64fa985f8a45f4da",
       "_encode_kernels.py": "47dbe3723e68a9862794a70dc1fed5a9c205365e8c70cb1bef9c08f89f6531f7",
       "_errors.py": "2d2efd6cc4ad849873a6a1b6c020c6d5e60459c0cb92860165615a53452a3b75",
       "_ffi.py": "287f9fd239048713ca3c3e119ecc1568e2efa04613a83e5fbd8b0abc5f02eaee",
@@ -50,17 +50,17 @@
     "cuda_zlib": "0.1.0a1",
     "gpu": "NVIDIA GeForce RTX 4090",
     "gpu_snapshot_after": [
-      "NVIDIA GeForce RTX 4090, 610.57.04, 23105, 24564, 13, 46"
+      "NVIDIA GeForce RTX 4090, 610.57.04, 2098, 24564, 0, 47"
     ],
     "gpu_snapshot_before": [
-      "NVIDIA GeForce RTX 4090, 610.57.04, 21985, 24564, 0, 48"
+      "NVIDIA GeForce RTX 4090, 610.57.04, 978, 24564, 0, 49"
     ],
     "jax": "0.11.2",
     "jaxlib": "0.11.2",
     "machine": "x86_64",
     "native_build": {
-      "build_sha256": "82fb35a59c96c63e17e3047d62f9d81bea8cd73e2dcefed2fc0c0798d33992bf",
-      "cache_key": "233c894e233e79429502d8203ce8e6f7f8b5dda51f5eb60edb77e9fb9ada95f6",
+      "build_sha256": "036a74192fd3c4a13eb3aa87e50345795bae4c2dd02c92c8ae212dd8fda6e467",
+      "cache_key": "e89f09e85bfb21969ec512804eea0f1e21efc707b93511c930f5137de0f50c83",
       "ffi_targets": [
         "cuda_zlib_compress_sm_89",
         "cuda_zlib_decompress_sm_89",
@@ -93,12 +93,12 @@
           "batch_decode.cuh": "94a0db9ba27351ab7ee898b6c2771ca9b475996f2b5532cfe9c31daf7d32c5b3",
           "batch_encode.cuh": "9f162b5e1674d980fdae982cdcca8f6fd4e810df305d8defea69ec6168664289",
           "codec_ffi.cu": "0c7c61780264988fcce2731deaea72612669062455a47e5bdd8a6c50daffee49",
-          "decoder.cuh": "845e6ae4a01a57d0e3faf91447e5f9e84f1bfff29429bd3a580c05b5294520ff",
+          "decoder.cuh": "a9aa95d8f6c669466074df28f38390a92dad10e70e60cc509e8b22c6522ee5de",
           "encoder.cuh": "9a69872dfd46bd0b8abc66508a8aa5010c84f3cfc7d1be00f5ae16b435238af7",
           "postprocess.cuh": "d0555b596cd18858bf049193b99a8451d820837d8375cf3f1d975741f6042f6f"
         }
       },
-      "library_sha256": "267707c8a79e4800590a8a29baa562c1475375e6b179abf1fd98b0e3832bbd2b"
+      "library_sha256": "e5e81ae3edb5a245ed5b023f0b3ff950eebe2b3b5806f615ae3be9ccfaca751f"
     },
     "native_builds": [
       {
@@ -127,7 +127,7 @@
           "batch_decode.cuh": "94a0db9ba27351ab7ee898b6c2771ca9b475996f2b5532cfe9c31daf7d32c5b3",
           "batch_encode.cuh": "9f162b5e1674d980fdae982cdcca8f6fd4e810df305d8defea69ec6168664289",
           "codec_ffi.cu": "0c7c61780264988fcce2731deaea72612669062455a47e5bdd8a6c50daffee49",
-          "decoder.cuh": "845e6ae4a01a57d0e3faf91447e5f9e84f1bfff29429bd3a580c05b5294520ff",
+          "decoder.cuh": "a9aa95d8f6c669466074df28f38390a92dad10e70e60cc509e8b22c6522ee5de",
           "encoder.cuh": "9a69872dfd46bd0b8abc66508a8aa5010c84f3cfc7d1be00f5ae16b435238af7",
           "postprocess.cuh": "d0555b596cd18858bf049193b99a8451d820837d8375cf3f1d975741f6042f6f"
         }
@@ -169,7 +169,7 @@
       "random"
     ]
   },
-  "source_created_utc": "2026-12-19T14:21:40.090590+00:00",
+  "source_created_utc": "2026-12-19T15:15:36.568539+00:00",
   "validated_cases": 15,
   "validated_timing_keys": [
     "cpu_compress_level1",
@@ -207,9 +207,9 @@
   "figures": {
     "compression-throughput": {
       "exports_sha256": {
-        "compression-throughput.png": "c8e94f55aec4b2e85005f1fea4cf26b4048b15bc6d0a4558232eaa6220846f14",
-        "compression-throughput.svg": "558af4d0b6f8f0c4e5d9c9b153e8f7536ae95b6a7c3f05be6bc1710002841286",
-        "compression-throughput.pdf": "ae9e1eab3c14b9452e6a1f99bc7e75fbf9403aa4821ceb0222b7c755bd348743"
+        "compression-throughput.png": "3bff70ea07f7fec572e079dcc81949b732eebd556677eca73ce9e650e8e7d970",
+        "compression-throughput.svg": "0ffba8efe2c12487c2be9737dbb323a8fa426c5c87d2ef13de01d9e8f9cc8288",
+        "compression-throughput.pdf": "041c322d84f1c4a3954a324f2247b631ff123f544416bc43984dec01377426c7"
       },
       "workloads": [
         "zeros",
@@ -281,9 +281,9 @@
     },
     "decompression-throughput": {
       "exports_sha256": {
-        "decompression-throughput.png": "212a57d3ea1a17a4e743c68a58c63a922031c6f9d4562b44b52648192d5b0275",
-        "decompression-throughput.svg": "88a0f775c150c7154978c8d41ab746900bdb853155f4c3131aafcf3e72bdd3d3",
-        "decompression-throughput.pdf": "272fe27250554f97104f1ffe1d6d9b276a8b405624795de440894a67d9ab23c0"
+        "decompression-throughput.png": "61d3e8d94ba40d9d5ad18c606d804f2c2d4040e4e61428fc120c23fc50cedf4f",
+        "decompression-throughput.svg": "9f768ad67a26119bc0ba750149c4d50429ef8bde75941dbdeada57dcf670d1fb",
+        "decompression-throughput.pdf": "5c8e45b74136044d7070b8a84be163dd991b6323d5c4f87d7eba909935bae00a"
       },
       "workloads": [
         "zeros",
@@ -321,9 +321,9 @@
     },
     "decode-stream-layout": {
       "exports_sha256": {
-        "decode-stream-layout.png": "b27772d98155ba5efeeaef0b609fd4b34d4df7d841f170e5a44e3c501a72df8b",
-        "decode-stream-layout.svg": "79ecf9ea38d24113ac4d7f338bdc3e1c302697acf6c51bcdd4b2c60bb45ab79d",
-        "decode-stream-layout.pdf": "68c2a8d049b0f00f96a93d79060c87e85b88be355d75f70e48998d4b35a5fe29"
+        "decode-stream-layout.png": "9df88d22461193cbdb74880920cb7a4a16dab2d9607bf03a0719bdcbd3598b8b",
+        "decode-stream-layout.svg": "945bc538910b400bb27795ff93422fd698c46fbb48268b40756224aa9d31ad69",
+        "decode-stream-layout.pdf": "803d00821b3a53e417f4219ecc9eaa38cc8909b76c381fbd600667e8489bc6ff"
       },
       "workloads": [
         "zeros",
@@ -359,9 +359,9 @@
     },
     "cpu-speedup": {
       "exports_sha256": {
-        "cpu-speedup.png": "906f4932de67108ac9e90f98326bc5794f00ec1439d516cf3edb2614ad316311",
-        "cpu-speedup.svg": "5e2b0100dcb4e55c0e13722bec8d4b28eceb891656263202f4ec3fc5f0234fbf",
-        "cpu-speedup.pdf": "b964ee0710ab718bd546f5949f205b8bf56208c651e4be5e6353fdb1c64c3cce"
+        "cpu-speedup.png": "176828db9eb47b56405426ba25b18900b81a4045926fa41f7593c22a21b69f80",
+        "cpu-speedup.svg": "6c05dfa4792d28e66b2c09da87d20891012643a3040548a4cdd4801cf780a082",
+        "cpu-speedup.pdf": "bbe503cd03795d31dd9eddcc42b3350176ce9584eae0f38f0631bac742c0abbf"
       },
       "workloads": [
         "zeros",
