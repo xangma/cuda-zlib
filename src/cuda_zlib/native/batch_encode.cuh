@@ -39,7 +39,7 @@ __global__ void BatchEncode(
 __device__ __forceinline__ void FinishEncodedFile(
     const U8* input, BatchEncodeFile file, U32 total_chunks, U32 slot_bytes,
     const U8* scratch, const U32* sizes, const U32* status, U8* output,
-    U32* metadata) {
+    U32* metadata, U32 chunk_bytes = 0) {
   __shared__ U64 a[256], b[256];
   __shared__ U32 extent, error;
   if (!threadIdx.x) {
@@ -60,7 +60,9 @@ __device__ __forceinline__ void FinishEncodedFile(
           break;
         }
         total += sizes[chunk];
+        if (chunk_bytes && i + 1 < file.chunks) metadata[3 + i] = U32(total - 4);
       }
+      if (chunk_bytes) metadata[2] = chunk_bytes;
       if (!error) extent = U32(total);
     }
     if (error) metadata[1] = error;
@@ -124,9 +126,9 @@ __global__ void BatchFinish(
 __global__ void SmallFinish(
     const U8* input, U32 input_size, U32 chunks, U32 slot_bytes,
     const U8* scratch, const U32* sizes, const U32* status, U8* output,
-    U32 capacity, U32* metadata) {
+    U32 capacity, U32* metadata, U32 chunk_bytes) {
   if (blockIdx.x) return;
   BatchEncodeFile file = {0, input_size, 0, capacity, 0, chunks};
   FinishEncodedFile(input, file, chunks, slot_bytes, scratch, sizes, status,
-                    output, metadata);
+                    output, metadata, chunk_bytes);
 }

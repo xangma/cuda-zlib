@@ -334,7 +334,7 @@ __device__ __forceinline__ u32 length_count(u32 mask) {
 }
 
 __device__ __forceinline__ bool valid_code_lengths(
-    u64 low, u32 high, u32 bit, u64 available_bits) {
+    u64 low, u32 high, u32 bit, u32 available_bits) {
     u32 nc = u32((low >> (bit + 13)) & 15u) + 4;
     if (bit + 17 + 3 * nc > available_bits) return false;
     // At most 19 three-bit lengths fit in one word after the header.
@@ -955,7 +955,7 @@ struct ReplayRun {
 // Only complete, successfully described dynamic blocks have entries.
 // Replay validates the actual prefix and declared window, both unknown to
 // the speculative parser. A token holds a literal or (distance << 16)|length.
-template <u32 Width, bool Mark, bool Fold = false>
+template <u32 Width, bool Mark, bool Fold = false, bool Independent = false>
 __device__ __noinline__ void replay_tokens(
     const u32* tokens, u32 count, u32 prefix, u32 size, u32 window,
     u32* roots, u32* status, u32 blocks, u32* groups, bool sparse) {
@@ -973,7 +973,9 @@ __device__ __noinline__ void replay_tokens(
         u32 length = !valid ? 0 : distance ? token & 65535u : 1;
         if constexpr (Fold) {
             static_assert(Width == 1);
-            if (t + 32 <= count) {
+            // A folded group can reach eight bytes back. For independent
+            // chunks, use the ordinary distance checks near the boundary.
+            if (t + 32 <= count && (!Independent || base - prefix >= 8)) {
                 const u32 bytes = run.emit(token, base, prefix, prefix + size,
                                            window, roots, groups, external);
                 if (bytes) {
@@ -991,7 +993,7 @@ __device__ __noinline__ void replay_tokens(
         }
         u32 begin = base + scan - length;
         const u32 end = base + __shfl_sync(mask, scan, 31);
-        if (__any_sync(mask, distance > window || distance > begin) ||
+        if (__any_sync(mask, distance > window || distance > (Independent ? begin - prefix : begin)) ||
             end > prefix + size) {
             if (!threadIdx.x) {
                 status[0] = end > prefix + size ? 12 : 6;
@@ -1562,7 +1564,7 @@ __device__ __noinline__ BlockInfo pipeline_parse_block(const u8* data, u32 bytes
 // Eight header positions need at most 81 bits. Use aligned loads only
 // when all four words, including the rounded-down start, fit in the body.
 __device__ __forceinline__ void scan_window(
-    const u8* data, u64 byte, u64 available, u64& low, u32& high) {
+    const u8* data, u32 byte, u32 available, u64& low, u32& high) {
     if (byte >= 3 && available >= 16) {
         const u8* p = data + byte;
         const u32 offset = u32(reinterpret_cast<uintptr_t>(p)) & 3u;
@@ -1641,10 +1643,12 @@ extern "C" __global__ void scan_prefixes(const u8* data, u32 input_bytes,
     u64* prefixes, u32* prefix_count, u32 prefix_capacity,
     const u32* frame_status = nullptr) {
     if (frame_status && *frame_status) return;
-    u64 stride = u64(blockDim.x) * gridDim.x;
-    for (u64 byte = u64(blockIdx.x) * blockDim.x + threadIdx.x;
+    // The body is bounded to 2^28 bytes and the launch stride to 2^21.
+    // Only packed (byte << 8) entries require widening before the shift.
+    const u32 stride = blockDim.x * gridDim.x;
+    for (u32 byte = blockIdx.x * blockDim.x + threadIdx.x;
          byte < input_bytes; byte += stride) {
-        const u64 available_bytes = input_bytes - byte;
+        const u32 available_bytes = input_bytes - byte;
         u64 low;
         u32 high;
         scan_window(data, byte, available_bytes, low, high);
@@ -1657,7 +1661,7 @@ extern "C" __global__ void scan_prefixes(const u8* data, u32 input_bytes,
             u32 n = u32(low) & 65535u;
             u32 complement = u32(low >> 16) & 65535u;
             if ((n ^ complement) == 65535u &&
-                u64(n) + 4 < available_bytes) {
+                n + 4 < available_bytes) {
                 u32 before = u32(data[byte - 1]) << 8;
                 if (byte >= 2) before |= u32(data[byte - 2]);
                 bool possible_stored = false;
@@ -1666,7 +1670,7 @@ extern "C" __global__ void scan_prefixes(const u8* data, u32 input_bytes,
                     if (byte * 8 >= gap &&
                         ((before >> (17 - gap)) & 3u) == 0)
                         possible_stored = true;
-                u64 endpoint = byte + 4 + n;
+                u32 endpoint = byte + 4 + n;
                 if (possible_stored && ((data[endpoint] >> 1) & 3u) == 1) {
                     u32 slot = atomicAdd(count, 1u);
                     if (slot < max_candidates) starts[slot] = endpoint * 8;
@@ -1686,7 +1690,7 @@ extern "C" __global__ void scan_prefixes(const u8* data, u32 input_bytes,
         }
         if (mask) {
             u32 slot = atomicAdd(prefix_count, 1u);
-            if (slot < prefix_capacity) prefixes[slot] = (byte << 8) | mask;
+            if (slot < prefix_capacity) prefixes[slot] = (u64(byte) << 8) | mask;
         }
     }
 }

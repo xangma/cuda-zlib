@@ -1,0 +1,7170 @@
+{
+  "revision": "5c2ca567a3926548e59f647912419098d408fc89",
+  "gpu": [
+    "NVIDIA GeForce RTX 4090, 610.57.04, 976, 24564, 0, 57"
+  ],
+  "jax": "0.11.2",
+  "numpy": "2.2.6",
+  "python": "3.12.8",
+  "seed": 20261008,
+  "chunk_bytes": 32768,
+  "warmups": 2,
+  "pairs": 24,
+  "unit": "ms",
+  "cases": [
+    {
+      "workload": "uint32",
+      "size": 1048576,
+      "stream_bytes": 363025,
+      "index_bytes": 136,
+      "sha256": "e4ec30e814d297285e424bb499878dd59f74a0b30780804f92fc17448231a3bd",
+      "encode": {
+        "median_ms": {
+          "standard": 1.1908824999999998,
+          "indexed": 1.1907925000000001
+        },
+        "peak_bytes": {
+          "indexed": 5379076,
+          "standard": 5379076
+        },
+        "samples": [
+          {
+            "method": "standard",
+            "pair": 0,
+            "ms": 1.212914
+          },
+          {
+            "method": "indexed",
+            "pair": 0,
+            "ms": 1.19483
+          },
+          {
+            "method": "indexed",
+            "pair": 1,
+            "ms": 1.203907
+          },
+          {
+            "method": "standard",
+            "pair": 1,
+            "ms": 1.215759
+          },
+          {
+            "method": "standard",
+            "pair": 2,
+            "ms": 1.204508
+          },
+          {
+            "method": "indexed",
+            "pair": 2,
+            "ms": 1.193016
+          },
+          {
+            "method": "indexed",
+            "pair": 3,
+            "ms": 1.205981
+          },
+          {
+            "method": "standard",
+            "pair": 3,
+            "ms": 1.190972
+          },
+          {
+            "method": "standard",
+            "pair": 4,
+            "ms": 1.213385
+          },
+          {
+            "method": "indexed",
+            "pair": 4,
+            "ms": 1.189911
+          },
+          {
+            "method": "indexed",
+            "pair": 5,
+            "ms": 1.21083
+          },
+          {
+            "method": "standard",
+            "pair": 5,
+            "ms": 1.190793
+          },
+          {
+            "method": "standard",
+            "pair": 6,
+            "ms": 1.202945
+          },
+          {
+            "method": "indexed",
+            "pair": 6,
+            "ms": 1.193708
+          },
+          {
+            "method": "indexed",
+            "pair": 7,
+            "ms": 1.204859
+          },
+          {
+            "method": "standard",
+            "pair": 7,
+            "ms": 1.192144
+          },
+          {
+            "method": "standard",
+            "pair": 8,
+            "ms": 1.201752
+          },
+          {
+            "method": "indexed",
+            "pair": 8,
+            "ms": 1.190552
+          },
+          {
+            "method": "indexed",
+            "pair": 9,
+            "ms": 1.211622
+          },
+          {
+            "method": "standard",
+            "pair": 9,
+            "ms": 1.192346
+          },
+          {
+            "method": "standard",
+            "pair": 10,
+            "ms": 1.201532
+          },
+          {
+            "method": "indexed",
+            "pair": 10,
+            "ms": 1.191033
+          },
+          {
+            "method": "indexed",
+            "pair": 11,
+            "ms": 1.203326
+          },
+          {
+            "method": "standard",
+            "pair": 11,
+            "ms": 1.190602
+          },
+          {
+            "method": "standard",
+            "pair": 12,
+            "ms": 1.213636
+          },
+          {
+            "method": "indexed",
+            "pair": 12,
+            "ms": 1.19526
+          },
+          {
+            "method": "indexed",
+            "pair": 13,
+            "ms": 1.204498
+          },
+          {
+            "method": "standard",
+            "pair": 13,
+            "ms": 1.166486
+          },
+          {
+            "method": "standard",
+            "pair": 14,
+            "ms": 1.170814
+          },
+          {
+            "method": "indexed",
+            "pair": 14,
+            "ms": 1.171496
+          },
+          {
+            "method": "indexed",
+            "pair": 15,
+            "ms": 1.178029
+          },
+          {
+            "method": "standard",
+            "pair": 15,
+            "ms": 1.172798
+          },
+          {
+            "method": "standard",
+            "pair": 16,
+            "ms": 1.177868
+          },
+          {
+            "method": "indexed",
+            "pair": 16,
+            "ms": 1.165455
+          },
+          {
+            "method": "indexed",
+            "pair": 17,
+            "ms": 1.187185
+          },
+          {
+            "method": "standard",
+            "pair": 17,
+            "ms": 1.1792
+          },
+          {
+            "method": "standard",
+            "pair": 18,
+            "ms": 1.175944
+          },
+          {
+            "method": "indexed",
+            "pair": 18,
+            "ms": 1.169331
+          },
+          {
+            "method": "indexed",
+            "pair": 19,
+            "ms": 1.180062
+          },
+          {
+            "method": "standard",
+            "pair": 19,
+            "ms": 1.172969
+          },
+          {
+            "method": "standard",
+            "pair": 20,
+            "ms": 1.191163
+          },
+          {
+            "method": "indexed",
+            "pair": 20,
+            "ms": 1.16812
+          },
+          {
+            "method": "indexed",
+            "pair": 21,
+            "ms": 1.175313
+          },
+          {
+            "method": "standard",
+            "pair": 21,
+            "ms": 1.169953
+          },
+          {
+            "method": "standard",
+            "pair": 22,
+            "ms": 1.176165
+          },
+          {
+            "method": "indexed",
+            "pair": 22,
+            "ms": 1.16338
+          },
+          {
+            "method": "indexed",
+            "pair": 23,
+            "ms": 1.181755
+          },
+          {
+            "method": "standard",
+            "pair": 23,
+            "ms": 1.173149
+          }
+        ]
+      },
+      "decode": {
+        "median_ms": {
+          "standard": 0.690045,
+          "indexed": 0.5828825
+        },
+        "peak_bytes": {
+          "indexed": 8397604,
+          "standard": 28573255
+        },
+        "samples": [
+          {
+            "method": "standard",
+            "pair": 0,
+            "ms": 0.694984
+          },
+          {
+            "method": "indexed",
+            "pair": 0,
+            "ms": 0.575679
+          },
+          {
+            "method": "indexed",
+            "pair": 1,
+            "ms": 0.588884
+          },
+          {
+            "method": "standard",
+            "pair": 1,
+            "ms": 0.687531
+          },
+          {
+            "method": "standard",
+            "pair": 2,
+            "ms": 0.690787
+          },
+          {
+            "method": "indexed",
+            "pair": 2,
+            "ms": 0.589004
+          },
+          {
+            "method": "indexed",
+            "pair": 3,
+            "ms": 0.601157
+          },
+          {
+            "method": "standard",
+            "pair": 3,
+            "ms": 0.686078
+          },
+          {
+            "method": "standard",
+            "pair": 4,
+            "ms": 0.693772
+          },
+          {
+            "method": "indexed",
+            "pair": 4,
+            "ms": 0.580769
+          },
+          {
+            "method": "indexed",
+            "pair": 5,
+            "ms": 0.587321
+          },
+          {
+            "method": "standard",
+            "pair": 5,
+            "ms": 0.684555
+          },
+          {
+            "method": "standard",
+            "pair": 6,
+            "ms": 0.692049
+          },
+          {
+            "method": "indexed",
+            "pair": 6,
+            "ms": 0.582722
+          },
+          {
+            "method": "indexed",
+            "pair": 7,
+            "ms": 0.583433
+          },
+          {
+            "method": "standard",
+            "pair": 7,
+            "ms": 0.688141
+          },
+          {
+            "method": "standard",
+            "pair": 8,
+            "ms": 0.694795
+          },
+          {
+            "method": "indexed",
+            "pair": 8,
+            "ms": 0.580347
+          },
+          {
+            "method": "indexed",
+            "pair": 9,
+            "ms": 0.583454
+          },
+          {
+            "method": "standard",
+            "pair": 9,
+            "ms": 0.68735
+          },
+          {
+            "method": "standard",
+            "pair": 10,
+            "ms": 0.694834
+          },
+          {
+            "method": "indexed",
+            "pair": 10,
+            "ms": 0.582863
+          },
+          {
+            "method": "indexed",
+            "pair": 11,
+            "ms": 0.590187
+          },
+          {
+            "method": "standard",
+            "pair": 11,
+            "ms": 0.688753
+          },
+          {
+            "method": "standard",
+            "pair": 12,
+            "ms": 0.691558
+          },
+          {
+            "method": "indexed",
+            "pair": 12,
+            "ms": 0.573565
+          },
+          {
+            "method": "indexed",
+            "pair": 13,
+            "ms": 0.583454
+          },
+          {
+            "method": "standard",
+            "pair": 13,
+            "ms": 0.685978
+          },
+          {
+            "method": "standard",
+            "pair": 14,
+            "ms": 0.700535
+          },
+          {
+            "method": "indexed",
+            "pair": 14,
+            "ms": 0.57632
+          },
+          {
+            "method": "indexed",
+            "pair": 15,
+            "ms": 0.582111
+          },
+          {
+            "method": "standard",
+            "pair": 15,
+            "ms": 0.684695
+          },
+          {
+            "method": "standard",
+            "pair": 16,
+            "ms": 0.691809
+          },
+          {
+            "method": "indexed",
+            "pair": 16,
+            "ms": 0.58171
+          },
+          {
+            "method": "indexed",
+            "pair": 17,
+            "ms": 0.582902
+          },
+          {
+            "method": "standard",
+            "pair": 17,
+            "ms": 0.685446
+          },
+          {
+            "method": "standard",
+            "pair": 18,
+            "ms": 0.69297
+          },
+          {
+            "method": "indexed",
+            "pair": 18,
+            "ms": 0.58131
+          },
+          {
+            "method": "indexed",
+            "pair": 19,
+            "ms": 0.585137
+          },
+          {
+            "method": "standard",
+            "pair": 19,
+            "ms": 0.689303
+          },
+          {
+            "method": "standard",
+            "pair": 20,
+            "ms": 0.69792
+          },
+          {
+            "method": "indexed",
+            "pair": 20,
+            "ms": 0.573935
+          },
+          {
+            "method": "indexed",
+            "pair": 21,
+            "ms": 0.585908
+          },
+          {
+            "method": "standard",
+            "pair": 21,
+            "ms": 0.684725
+          },
+          {
+            "method": "standard",
+            "pair": 22,
+            "ms": 0.701156
+          },
+          {
+            "method": "indexed",
+            "pair": 22,
+            "ms": 0.574787
+          },
+          {
+            "method": "indexed",
+            "pair": 23,
+            "ms": 0.583133
+          },
+          {
+            "method": "standard",
+            "pair": 23,
+            "ms": 0.686268
+          }
+        ]
+      }
+    },
+    {
+      "workload": "float32",
+      "size": 1048576,
+      "stream_bytes": 971095,
+      "index_bytes": 136,
+      "sha256": "5bd551ca7101e3348cfd5b2668ae600e4861a71ca147d88c72b0d7599cbb89a4",
+      "encode": {
+        "median_ms": {
+          "standard": 1.186023,
+          "indexed": 1.1824265
+        },
+        "peak_bytes": {
+          "indexed": 5379076,
+          "standard": 5379076
+        },
+        "samples": [
+          {
+            "method": "standard",
+            "pair": 0,
+            "ms": 1.191935
+          },
+          {
+            "method": "indexed",
+            "pair": 0,
+            "ms": 1.179881
+          },
+          {
+            "method": "indexed",
+            "pair": 1,
+            "ms": 1.190853
+          },
+          {
+            "method": "standard",
+            "pair": 1,
+            "ms": 1.173169
+          },
+          {
+            "method": "standard",
+            "pair": 2,
+            "ms": 1.2002
+          },
+          {
+            "method": "indexed",
+            "pair": 2,
+            "ms": 1.172137
+          },
+          {
+            "method": "indexed",
+            "pair": 3,
+            "ms": 1.187436
+          },
+          {
+            "method": "standard",
+            "pair": 3,
+            "ms": 1.16856
+          },
+          {
+            "method": "standard",
+            "pair": 4,
+            "ms": 1.186324
+          },
+          {
+            "method": "indexed",
+            "pair": 4,
+            "ms": 1.171345
+          },
+          {
+            "method": "indexed",
+            "pair": 5,
+            "ms": 1.193778
+          },
+          {
+            "method": "standard",
+            "pair": 5,
+            "ms": 1.214407
+          },
+          {
+            "method": "standard",
+            "pair": 6,
+            "ms": 1.188528
+          },
+          {
+            "method": "indexed",
+            "pair": 6,
+            "ms": 1.174241
+          },
+          {
+            "method": "indexed",
+            "pair": 7,
+            "ms": 1.19992
+          },
+          {
+            "method": "standard",
+            "pair": 7,
+            "ms": 1.171556
+          },
+          {
+            "method": "standard",
+            "pair": 8,
+            "ms": 1.185722
+          },
+          {
+            "method": "indexed",
+            "pair": 8,
+            "ms": 1.182747
+          },
+          {
+            "method": "indexed",
+            "pair": 9,
+            "ms": 1.192436
+          },
+          {
+            "method": "standard",
+            "pair": 9,
+            "ms": 1.172458
+          },
+          {
+            "method": "standard",
+            "pair": 10,
+            "ms": 1.18398
+          },
+          {
+            "method": "indexed",
+            "pair": 10,
+            "ms": 1.17901
+          },
+          {
+            "method": "indexed",
+            "pair": 11,
+            "ms": 1.191654
+          },
+          {
+            "method": "standard",
+            "pair": 11,
+            "ms": 1.175373
+          },
+          {
+            "method": "standard",
+            "pair": 12,
+            "ms": 1.195702
+          },
+          {
+            "method": "indexed",
+            "pair": 12,
+            "ms": 1.17358
+          },
+          {
+            "method": "indexed",
+            "pair": 13,
+            "ms": 1.183097
+          },
+          {
+            "method": "standard",
+            "pair": 13,
+            "ms": 1.169722
+          },
+          {
+            "method": "standard",
+            "pair": 14,
+            "ms": 1.187677
+          },
+          {
+            "method": "indexed",
+            "pair": 14,
+            "ms": 1.173459
+          },
+          {
+            "method": "indexed",
+            "pair": 15,
+            "ms": 1.182106
+          },
+          {
+            "method": "standard",
+            "pair": 15,
+            "ms": 1.174641
+          },
+          {
+            "method": "standard",
+            "pair": 16,
+            "ms": 1.194008
+          },
+          {
+            "method": "indexed",
+            "pair": 16,
+            "ms": 1.177197
+          },
+          {
+            "method": "indexed",
+            "pair": 17,
+            "ms": 1.192395
+          },
+          {
+            "method": "standard",
+            "pair": 17,
+            "ms": 1.172678
+          },
+          {
+            "method": "standard",
+            "pair": 18,
+            "ms": 1.187285
+          },
+          {
+            "method": "indexed",
+            "pair": 18,
+            "ms": 1.173459
+          },
+          {
+            "method": "indexed",
+            "pair": 19,
+            "ms": 1.18946
+          },
+          {
+            "method": "standard",
+            "pair": 19,
+            "ms": 1.170303
+          },
+          {
+            "method": "standard",
+            "pair": 20,
+            "ms": 1.196463
+          },
+          {
+            "method": "indexed",
+            "pair": 20,
+            "ms": 1.172808
+          },
+          {
+            "method": "indexed",
+            "pair": 21,
+            "ms": 1.185653
+          },
+          {
+            "method": "standard",
+            "pair": 21,
+            "ms": 1.195121
+          },
+          {
+            "method": "standard",
+            "pair": 22,
+            "ms": 1.19466
+          },
+          {
+            "method": "indexed",
+            "pair": 22,
+            "ms": 1.172708
+          },
+          {
+            "method": "indexed",
+            "pair": 23,
+            "ms": 1.186524
+          },
+          {
+            "method": "standard",
+            "pair": 23,
+            "ms": 1.171657
+          }
+        ]
+      },
+      "decode": {
+        "median_ms": {
+          "standard": 1.105506,
+          "indexed": 0.8962155
+        },
+        "peak_bytes": {
+          "indexed": 8397604,
+          "standard": 28877383
+        },
+        "samples": [
+          {
+            "method": "standard",
+            "pair": 0,
+            "ms": 1.119527
+          },
+          {
+            "method": "indexed",
+            "pair": 0,
+            "ms": 0.896536
+          },
+          {
+            "method": "indexed",
+            "pair": 1,
+            "ms": 0.907356
+          },
+          {
+            "method": "standard",
+            "pair": 1,
+            "ms": 1.107985
+          },
+          {
+            "method": "standard",
+            "pair": 2,
+            "ms": 1.116873
+          },
+          {
+            "method": "indexed",
+            "pair": 2,
+            "ms": 0.901084
+          },
+          {
+            "method": "indexed",
+            "pair": 3,
+            "ms": 0.906184
+          },
+          {
+            "method": "standard",
+            "pair": 3,
+            "ms": 1.122844
+          },
+          {
+            "method": "standard",
+            "pair": 4,
+            "ms": 1.120048
+          },
+          {
+            "method": "indexed",
+            "pair": 4,
+            "ms": 0.900142
+          },
+          {
+            "method": "indexed",
+            "pair": 5,
+            "ms": 0.919779
+          },
+          {
+            "method": "standard",
+            "pair": 5,
+            "ms": 1.133364
+          },
+          {
+            "method": "standard",
+            "pair": 6,
+            "ms": 1.112945
+          },
+          {
+            "method": "indexed",
+            "pair": 6,
+            "ms": 0.897948
+          },
+          {
+            "method": "indexed",
+            "pair": 7,
+            "ms": 0.912255
+          },
+          {
+            "method": "standard",
+            "pair": 7,
+            "ms": 1.103207
+          },
+          {
+            "method": "standard",
+            "pair": 8,
+            "ms": 1.12615
+          },
+          {
+            "method": "indexed",
+            "pair": 8,
+            "ms": 0.900774
+          },
+          {
+            "method": "indexed",
+            "pair": 9,
+            "ms": 0.913167
+          },
+          {
+            "method": "standard",
+            "pair": 9,
+            "ms": 1.107805
+          },
+          {
+            "method": "standard",
+            "pair": 10,
+            "ms": 1.120038
+          },
+          {
+            "method": "indexed",
+            "pair": 10,
+            "ms": 0.895895
+          },
+          {
+            "method": "indexed",
+            "pair": 11,
+            "ms": 0.919068
+          },
+          {
+            "method": "standard",
+            "pair": 11,
+            "ms": 1.117173
+          },
+          {
+            "method": "standard",
+            "pair": 12,
+            "ms": 1.12642
+          },
+          {
+            "method": "indexed",
+            "pair": 12,
+            "ms": 0.876027
+          },
+          {
+            "method": "indexed",
+            "pair": 13,
+            "ms": 0.894471
+          },
+          {
+            "method": "standard",
+            "pair": 13,
+            "ms": 1.086816
+          },
+          {
+            "method": "standard",
+            "pair": 14,
+            "ms": 1.101464
+          },
+          {
+            "method": "indexed",
+            "pair": 14,
+            "ms": 0.888771
+          },
+          {
+            "method": "indexed",
+            "pair": 15,
+            "ms": 0.906084
+          },
+          {
+            "method": "standard",
+            "pair": 15,
+            "ms": 1.093929
+          },
+          {
+            "method": "standard",
+            "pair": 16,
+            "ms": 1.065255
+          },
+          {
+            "method": "indexed",
+            "pair": 16,
+            "ms": 0.853374
+          },
+          {
+            "method": "indexed",
+            "pair": 17,
+            "ms": 0.873973
+          },
+          {
+            "method": "standard",
+            "pair": 17,
+            "ms": 1.07884
+          },
+          {
+            "method": "standard",
+            "pair": 18,
+            "ms": 1.066357
+          },
+          {
+            "method": "indexed",
+            "pair": 18,
+            "ms": 0.870617
+          },
+          {
+            "method": "indexed",
+            "pair": 19,
+            "ms": 0.874544
+          },
+          {
+            "method": "standard",
+            "pair": 19,
+            "ms": 1.05751
+          },
+          {
+            "method": "standard",
+            "pair": 20,
+            "ms": 1.072378
+          },
+          {
+            "method": "indexed",
+            "pair": 20,
+            "ms": 0.860988
+          },
+          {
+            "method": "indexed",
+            "pair": 21,
+            "ms": 0.871739
+          },
+          {
+            "method": "standard",
+            "pair": 21,
+            "ms": 1.060846
+          },
+          {
+            "method": "standard",
+            "pair": 22,
+            "ms": 1.072619
+          },
+          {
+            "method": "indexed",
+            "pair": 22,
+            "ms": 0.863292
+          },
+          {
+            "method": "indexed",
+            "pair": 23,
+            "ms": 0.873782
+          },
+          {
+            "method": "standard",
+            "pair": 23,
+            "ms": 1.061508
+          }
+        ]
+      }
+    },
+    {
+      "workload": "uint16",
+      "size": 1048576,
+      "stream_bytes": 996754,
+      "index_bytes": 136,
+      "sha256": "8d998ebf9ba9f4c760eb63766d25e10a5807ebc8c6a83c3d3cd542fe86a3895d",
+      "encode": {
+        "median_ms": {
+          "standard": 1.0771570000000001,
+          "indexed": 1.0758495
+        },
+        "peak_bytes": {
+          "indexed": 5379076,
+          "standard": 5379076
+        },
+        "samples": [
+          {
+            "method": "standard",
+            "pair": 0,
+            "ms": 1.098257
+          },
+          {
+            "method": "indexed",
+            "pair": 0,
+            "ms": 1.074702
+          },
+          {
+            "method": "indexed",
+            "pair": 1,
+            "ms": 1.081144
+          },
+          {
+            "method": "standard",
+            "pair": 1,
+            "ms": 1.064082
+          },
+          {
+            "method": "standard",
+            "pair": 2,
+            "ms": 1.092717
+          },
+          {
+            "method": "indexed",
+            "pair": 2,
+            "ms": 1.070394
+          },
+          {
+            "method": "indexed",
+            "pair": 3,
+            "ms": 1.084381
+          },
+          {
+            "method": "standard",
+            "pair": 3,
+            "ms": 1.075855
+          },
+          {
+            "method": "standard",
+            "pair": 4,
+            "ms": 1.08358
+          },
+          {
+            "method": "indexed",
+            "pair": 4,
+            "ms": 1.065355
+          },
+          {
+            "method": "indexed",
+            "pair": 5,
+            "ms": 1.08413
+          },
+          {
+            "method": "standard",
+            "pair": 5,
+            "ms": 1.064934
+          },
+          {
+            "method": "standard",
+            "pair": 6,
+            "ms": 1.081686
+          },
+          {
+            "method": "indexed",
+            "pair": 6,
+            "ms": 1.066858
+          },
+          {
+            "method": "indexed",
+            "pair": 7,
+            "ms": 1.088329
+          },
+          {
+            "method": "standard",
+            "pair": 7,
+            "ms": 1.062689
+          },
+          {
+            "method": "standard",
+            "pair": 8,
+            "ms": 1.083359
+          },
+          {
+            "method": "indexed",
+            "pair": 8,
+            "ms": 1.068221
+          },
+          {
+            "method": "indexed",
+            "pair": 9,
+            "ms": 1.081465
+          },
+          {
+            "method": "standard",
+            "pair": 9,
+            "ms": 1.0681
+          },
+          {
+            "method": "standard",
+            "pair": 10,
+            "ms": 1.082718
+          },
+          {
+            "method": "indexed",
+            "pair": 10,
+            "ms": 1.067348
+          },
+          {
+            "method": "indexed",
+            "pair": 11,
+            "ms": 1.081946
+          },
+          {
+            "method": "standard",
+            "pair": 11,
+            "ms": 1.067488
+          },
+          {
+            "method": "standard",
+            "pair": 12,
+            "ms": 1.085733
+          },
+          {
+            "method": "indexed",
+            "pair": 12,
+            "ms": 1.071487
+          },
+          {
+            "method": "indexed",
+            "pair": 13,
+            "ms": 1.080533
+          },
+          {
+            "method": "standard",
+            "pair": 13,
+            "ms": 1.076877
+          },
+          {
+            "method": "standard",
+            "pair": 14,
+            "ms": 1.097887
+          },
+          {
+            "method": "indexed",
+            "pair": 14,
+            "ms": 1.065926
+          },
+          {
+            "method": "indexed",
+            "pair": 15,
+            "ms": 1.081716
+          },
+          {
+            "method": "standard",
+            "pair": 15,
+            "ms": 1.064112
+          },
+          {
+            "method": "standard",
+            "pair": 16,
+            "ms": 1.080754
+          },
+          {
+            "method": "indexed",
+            "pair": 16,
+            "ms": 1.067138
+          },
+          {
+            "method": "indexed",
+            "pair": 17,
+            "ms": 1.077598
+          },
+          {
+            "method": "standard",
+            "pair": 17,
+            "ms": 1.065516
+          },
+          {
+            "method": "standard",
+            "pair": 18,
+            "ms": 1.07898
+          },
+          {
+            "method": "indexed",
+            "pair": 18,
+            "ms": 1.064113
+          },
+          {
+            "method": "indexed",
+            "pair": 19,
+            "ms": 1.076997
+          },
+          {
+            "method": "standard",
+            "pair": 19,
+            "ms": 1.075023
+          },
+          {
+            "method": "standard",
+            "pair": 20,
+            "ms": 1.080784
+          },
+          {
+            "method": "indexed",
+            "pair": 20,
+            "ms": 1.066206
+          },
+          {
+            "method": "indexed",
+            "pair": 21,
+            "ms": 1.081395
+          },
+          {
+            "method": "standard",
+            "pair": 21,
+            "ms": 1.071386
+          },
+          {
+            "method": "standard",
+            "pair": 22,
+            "ms": 1.077437
+          },
+          {
+            "method": "indexed",
+            "pair": 22,
+            "ms": 1.064132
+          },
+          {
+            "method": "indexed",
+            "pair": 23,
+            "ms": 1.080473
+          },
+          {
+            "method": "standard",
+            "pair": 23,
+            "ms": 1.064714
+          }
+        ]
+      },
+      "decode": {
+        "median_ms": {
+          "standard": 1.78979,
+          "indexed": 1.5561135
+        },
+        "peak_bytes": {
+          "indexed": 8397604,
+          "standard": 28889671
+        },
+        "samples": [
+          {
+            "method": "standard",
+            "pair": 0,
+            "ms": 1.78208
+          },
+          {
+            "method": "indexed",
+            "pair": 0,
+            "ms": 1.536486
+          },
+          {
+            "method": "indexed",
+            "pair": 1,
+            "ms": 1.545683
+          },
+          {
+            "method": "standard",
+            "pair": 1,
+            "ms": 1.770789
+          },
+          {
+            "method": "standard",
+            "pair": 2,
+            "ms": 1.777672
+          },
+          {
+            "method": "indexed",
+            "pair": 2,
+            "ms": 1.541024
+          },
+          {
+            "method": "indexed",
+            "pair": 3,
+            "ms": 1.54916
+          },
+          {
+            "method": "standard",
+            "pair": 3,
+            "ms": 1.776209
+          },
+          {
+            "method": "standard",
+            "pair": 4,
+            "ms": 1.786679
+          },
+          {
+            "method": "indexed",
+            "pair": 4,
+            "ms": 1.545683
+          },
+          {
+            "method": "indexed",
+            "pair": 5,
+            "ms": 1.54417
+          },
+          {
+            "method": "standard",
+            "pair": 5,
+            "ms": 1.769748
+          },
+          {
+            "method": "standard",
+            "pair": 6,
+            "ms": 1.779947
+          },
+          {
+            "method": "indexed",
+            "pair": 6,
+            "ms": 1.540023
+          },
+          {
+            "method": "indexed",
+            "pair": 7,
+            "ms": 1.552877
+          },
+          {
+            "method": "standard",
+            "pair": 7,
+            "ms": 1.797249
+          },
+          {
+            "method": "standard",
+            "pair": 8,
+            "ms": 1.794464
+          },
+          {
+            "method": "indexed",
+            "pair": 8,
+            "ms": 1.550953
+          },
+          {
+            "method": "indexed",
+            "pair": 9,
+            "ms": 1.56471
+          },
+          {
+            "method": "standard",
+            "pair": 9,
+            "ms": 1.785607
+          },
+          {
+            "method": "standard",
+            "pair": 10,
+            "ms": 1.814592
+          },
+          {
+            "method": "indexed",
+            "pair": 10,
+            "ms": 1.556204
+          },
+          {
+            "method": "indexed",
+            "pair": 11,
+            "ms": 1.566633
+          },
+          {
+            "method": "standard",
+            "pair": 11,
+            "ms": 1.79781
+          },
+          {
+            "method": "standard",
+            "pair": 12,
+            "ms": 1.800355
+          },
+          {
+            "method": "indexed",
+            "pair": 12,
+            "ms": 1.55927
+          },
+          {
+            "method": "indexed",
+            "pair": 13,
+            "ms": 1.569218
+          },
+          {
+            "method": "standard",
+            "pair": 13,
+            "ms": 1.791679
+          },
+          {
+            "method": "standard",
+            "pair": 14,
+            "ms": 1.808621
+          },
+          {
+            "method": "indexed",
+            "pair": 14,
+            "ms": 1.555131
+          },
+          {
+            "method": "indexed",
+            "pair": 15,
+            "ms": 1.567244
+          },
+          {
+            "method": "standard",
+            "pair": 15,
+            "ms": 1.790747
+          },
+          {
+            "method": "standard",
+            "pair": 16,
+            "ms": 1.800596
+          },
+          {
+            "method": "indexed",
+            "pair": 16,
+            "ms": 1.551685
+          },
+          {
+            "method": "indexed",
+            "pair": 17,
+            "ms": 1.566232
+          },
+          {
+            "method": "standard",
+            "pair": 17,
+            "ms": 1.785958
+          },
+          {
+            "method": "standard",
+            "pair": 18,
+            "ms": 1.79785
+          },
+          {
+            "method": "indexed",
+            "pair": 18,
+            "ms": 1.597742
+          },
+          {
+            "method": "indexed",
+            "pair": 19,
+            "ms": 1.561884
+          },
+          {
+            "method": "standard",
+            "pair": 19,
+            "ms": 1.788833
+          },
+          {
+            "method": "standard",
+            "pair": 20,
+            "ms": 1.807629
+          },
+          {
+            "method": "indexed",
+            "pair": 20,
+            "ms": 1.557275
+          },
+          {
+            "method": "indexed",
+            "pair": 21,
+            "ms": 1.562505
+          },
+          {
+            "method": "standard",
+            "pair": 21,
+            "ms": 1.784435
+          },
+          {
+            "method": "standard",
+            "pair": 22,
+            "ms": 1.79799
+          },
+          {
+            "method": "indexed",
+            "pair": 22,
+            "ms": 1.556023
+          },
+          {
+            "method": "indexed",
+            "pair": 23,
+            "ms": 1.562375
+          },
+          {
+            "method": "standard",
+            "pair": 23,
+            "ms": 1.78666
+          }
+        ]
+      }
+    },
+    {
+      "workload": "uint64",
+      "size": 1048576,
+      "stream_bytes": 200158,
+      "index_bytes": 136,
+      "sha256": "bae102e7c49e781952f6268a8bf9917c3ccb7f466334b9b55de6518e8b6caecf",
+      "encode": {
+        "median_ms": {
+          "standard": 1.8086255,
+          "indexed": 1.8085559999999998
+        },
+        "peak_bytes": {
+          "indexed": 5379076,
+          "standard": 5379076
+        },
+        "samples": [
+          {
+            "method": "standard",
+            "pair": 0,
+            "ms": 1.826314
+          },
+          {
+            "method": "indexed",
+            "pair": 0,
+            "ms": 1.822697
+          },
+          {
+            "method": "indexed",
+            "pair": 1,
+            "ms": 1.81383
+          },
+          {
+            "method": "standard",
+            "pair": 1,
+            "ms": 1.816014
+          },
+          {
+            "method": "standard",
+            "pair": 2,
+            "ms": 1.809633
+          },
+          {
+            "method": "indexed",
+            "pair": 2,
+            "ms": 1.796046
+          },
+          {
+            "method": "indexed",
+            "pair": 3,
+            "ms": 1.819351
+          },
+          {
+            "method": "standard",
+            "pair": 3,
+            "ms": 1.80292
+          },
+          {
+            "method": "standard",
+            "pair": 4,
+            "ms": 1.815935
+          },
+          {
+            "method": "indexed",
+            "pair": 4,
+            "ms": 1.799644
+          },
+          {
+            "method": "indexed",
+            "pair": 5,
+            "ms": 1.819381
+          },
+          {
+            "method": "standard",
+            "pair": 5,
+            "ms": 1.809502
+          },
+          {
+            "method": "standard",
+            "pair": 6,
+            "ms": 1.8083
+          },
+          {
+            "method": "indexed",
+            "pair": 6,
+            "ms": 1.806226
+          },
+          {
+            "method": "indexed",
+            "pair": 7,
+            "ms": 1.824521
+          },
+          {
+            "method": "standard",
+            "pair": 7,
+            "ms": 1.796057
+          },
+          {
+            "method": "standard",
+            "pair": 8,
+            "ms": 1.81873
+          },
+          {
+            "method": "indexed",
+            "pair": 8,
+            "ms": 1.806357
+          },
+          {
+            "method": "indexed",
+            "pair": 9,
+            "ms": 1.820083
+          },
+          {
+            "method": "standard",
+            "pair": 9,
+            "ms": 1.813801
+          },
+          {
+            "method": "standard",
+            "pair": 10,
+            "ms": 1.807779
+          },
+          {
+            "method": "indexed",
+            "pair": 10,
+            "ms": 1.807408
+          },
+          {
+            "method": "indexed",
+            "pair": 11,
+            "ms": 1.809632
+          },
+          {
+            "method": "standard",
+            "pair": 11,
+            "ms": 1.796828
+          },
+          {
+            "method": "standard",
+            "pair": 12,
+            "ms": 1.810514
+          },
+          {
+            "method": "indexed",
+            "pair": 12,
+            "ms": 1.797319
+          },
+          {
+            "method": "indexed",
+            "pair": 13,
+            "ms": 1.809032
+          },
+          {
+            "method": "standard",
+            "pair": 13,
+            "ms": 1.806507
+          },
+          {
+            "method": "standard",
+            "pair": 14,
+            "ms": 1.822286
+          },
+          {
+            "method": "indexed",
+            "pair": 14,
+            "ms": 1.804964
+          },
+          {
+            "method": "indexed",
+            "pair": 15,
+            "ms": 1.80808
+          },
+          {
+            "method": "standard",
+            "pair": 15,
+            "ms": 1.795346
+          },
+          {
+            "method": "standard",
+            "pair": 16,
+            "ms": 1.808951
+          },
+          {
+            "method": "indexed",
+            "pair": 16,
+            "ms": 1.803471
+          },
+          {
+            "method": "indexed",
+            "pair": 17,
+            "ms": 1.806857
+          },
+          {
+            "method": "standard",
+            "pair": 17,
+            "ms": 1.804052
+          },
+          {
+            "method": "standard",
+            "pair": 18,
+            "ms": 1.815604
+          },
+          {
+            "method": "indexed",
+            "pair": 18,
+            "ms": 1.811466
+          },
+          {
+            "method": "indexed",
+            "pair": 19,
+            "ms": 1.807479
+          },
+          {
+            "method": "standard",
+            "pair": 19,
+            "ms": 1.793392
+          },
+          {
+            "method": "standard",
+            "pair": 20,
+            "ms": 1.81323
+          },
+          {
+            "method": "indexed",
+            "pair": 20,
+            "ms": 1.805415
+          },
+          {
+            "method": "indexed",
+            "pair": 21,
+            "ms": 1.812258
+          },
+          {
+            "method": "standard",
+            "pair": 21,
+            "ms": 1.796497
+          },
+          {
+            "method": "standard",
+            "pair": 22,
+            "ms": 1.806537
+          },
+          {
+            "method": "indexed",
+            "pair": 22,
+            "ms": 1.820643
+          },
+          {
+            "method": "indexed",
+            "pair": 23,
+            "ms": 1.81863
+          },
+          {
+            "method": "standard",
+            "pair": 23,
+            "ms": 1.794043
+          }
+        ]
+      },
+      "decode": {
+        "median_ms": {
+          "standard": 0.7686935,
+          "indexed": 0.6095634999999999
+        },
+        "peak_bytes": {
+          "indexed": 8397604,
+          "standard": 30588491
+        },
+        "samples": [
+          {
+            "method": "standard",
+            "pair": 0,
+            "ms": 0.773663
+          },
+          {
+            "method": "indexed",
+            "pair": 0,
+            "ms": 0.602369
+          },
+          {
+            "method": "indexed",
+            "pair": 1,
+            "ms": 0.611847
+          },
+          {
+            "method": "standard",
+            "pair": 1,
+            "ms": 0.756841
+          },
+          {
+            "method": "standard",
+            "pair": 2,
+            "ms": 0.770217
+          },
+          {
+            "method": "indexed",
+            "pair": 2,
+            "ms": 0.602559
+          },
+          {
+            "method": "indexed",
+            "pair": 3,
+            "ms": 0.609153
+          },
+          {
+            "method": "standard",
+            "pair": 3,
+            "ms": 0.768804
+          },
+          {
+            "method": "standard",
+            "pair": 4,
+            "ms": 0.778673
+          },
+          {
+            "method": "indexed",
+            "pair": 4,
+            "ms": 0.60258
+          },
+          {
+            "method": "indexed",
+            "pair": 5,
+            "ms": 0.612669
+          },
+          {
+            "method": "standard",
+            "pair": 5,
+            "ms": 0.763194
+          },
+          {
+            "method": "standard",
+            "pair": 6,
+            "ms": 0.77233
+          },
+          {
+            "method": "indexed",
+            "pair": 6,
+            "ms": 0.637215
+          },
+          {
+            "method": "indexed",
+            "pair": 7,
+            "ms": 0.611817
+          },
+          {
+            "method": "standard",
+            "pair": 7,
+            "ms": 0.763414
+          },
+          {
+            "method": "standard",
+            "pair": 8,
+            "ms": 0.772722
+          },
+          {
+            "method": "indexed",
+            "pair": 8,
+            "ms": 0.598893
+          },
+          {
+            "method": "indexed",
+            "pair": 9,
+            "ms": 0.609974
+          },
+          {
+            "method": "standard",
+            "pair": 9,
+            "ms": 0.760689
+          },
+          {
+            "method": "standard",
+            "pair": 10,
+            "ms": 0.767912
+          },
+          {
+            "method": "indexed",
+            "pair": 10,
+            "ms": 0.60298
+          },
+          {
+            "method": "indexed",
+            "pair": 11,
+            "ms": 0.610996
+          },
+          {
+            "method": "standard",
+            "pair": 11,
+            "ms": 0.768583
+          },
+          {
+            "method": "standard",
+            "pair": 12,
+            "ms": 0.780757
+          },
+          {
+            "method": "indexed",
+            "pair": 12,
+            "ms": 0.599784
+          },
+          {
+            "method": "indexed",
+            "pair": 13,
+            "ms": 0.612158
+          },
+          {
+            "method": "standard",
+            "pair": 13,
+            "ms": 0.76146
+          },
+          {
+            "method": "standard",
+            "pair": 14,
+            "ms": 0.772481
+          },
+          {
+            "method": "indexed",
+            "pair": 14,
+            "ms": 0.608821
+          },
+          {
+            "method": "indexed",
+            "pair": 15,
+            "ms": 0.611867
+          },
+          {
+            "method": "standard",
+            "pair": 15,
+            "ms": 0.761831
+          },
+          {
+            "method": "standard",
+            "pair": 16,
+            "ms": 0.770437
+          },
+          {
+            "method": "indexed",
+            "pair": 16,
+            "ms": 0.599784
+          },
+          {
+            "method": "indexed",
+            "pair": 17,
+            "ms": 0.62437
+          },
+          {
+            "method": "standard",
+            "pair": 17,
+            "ms": 0.768824
+          },
+          {
+            "method": "standard",
+            "pair": 18,
+            "ms": 0.771649
+          },
+          {
+            "method": "indexed",
+            "pair": 18,
+            "ms": 0.6029
+          },
+          {
+            "method": "indexed",
+            "pair": 19,
+            "ms": 0.613791
+          },
+          {
+            "method": "standard",
+            "pair": 19,
+            "ms": 0.759206
+          },
+          {
+            "method": "standard",
+            "pair": 20,
+            "ms": 0.767421
+          },
+          {
+            "method": "indexed",
+            "pair": 20,
+            "ms": 0.603
+          },
+          {
+            "method": "indexed",
+            "pair": 21,
+            "ms": 0.614793
+          },
+          {
+            "method": "standard",
+            "pair": 21,
+            "ms": 0.757102
+          },
+          {
+            "method": "standard",
+            "pair": 22,
+            "ms": 0.775576
+          },
+          {
+            "method": "indexed",
+            "pair": 22,
+            "ms": 0.603621
+          },
+          {
+            "method": "indexed",
+            "pair": 23,
+            "ms": 0.610034
+          },
+          {
+            "method": "standard",
+            "pair": 23,
+            "ms": 0.765387
+          }
+        ]
+      }
+    },
+    {
+      "workload": "text",
+      "size": 1048576,
+      "stream_bytes": 138343,
+      "index_bytes": 136,
+      "sha256": "6b4af526e647b6c98aecb01ecd231224098fa76ce8d90755ddbcb4c6d9190685",
+      "encode": {
+        "median_ms": {
+          "standard": 1.213931,
+          "indexed": 1.2145869999999999
+        },
+        "peak_bytes": {
+          "indexed": 5379076,
+          "standard": 5379076
+        },
+        "samples": [
+          {
+            "method": "standard",
+            "pair": 0,
+            "ms": 1.220558
+          },
+          {
+            "method": "indexed",
+            "pair": 0,
+            "ms": 1.208415
+          },
+          {
+            "method": "indexed",
+            "pair": 1,
+            "ms": 1.228814
+          },
+          {
+            "method": "standard",
+            "pair": 1,
+            "ms": 1.205991
+          },
+          {
+            "method": "standard",
+            "pair": 2,
+            "ms": 1.217623
+          },
+          {
+            "method": "indexed",
+            "pair": 2,
+            "ms": 1.207554
+          },
+          {
+            "method": "indexed",
+            "pair": 3,
+            "ms": 1.231288
+          },
+          {
+            "method": "standard",
+            "pair": 3,
+            "ms": 1.209498
+          },
+          {
+            "method": "standard",
+            "pair": 4,
+            "ms": 1.219046
+          },
+          {
+            "method": "indexed",
+            "pair": 4,
+            "ms": 1.206913
+          },
+          {
+            "method": "indexed",
+            "pair": 5,
+            "ms": 1.235026
+          },
+          {
+            "method": "standard",
+            "pair": 5,
+            "ms": 1.20546
+          },
+          {
+            "method": "standard",
+            "pair": 6,
+            "ms": 1.228153
+          },
+          {
+            "method": "indexed",
+            "pair": 6,
+            "ms": 1.206321
+          },
+          {
+            "method": "indexed",
+            "pair": 7,
+            "ms": 1.223123
+          },
+          {
+            "method": "standard",
+            "pair": 7,
+            "ms": 1.194098
+          },
+          {
+            "method": "standard",
+            "pair": 8,
+            "ms": 1.215389
+          },
+          {
+            "method": "indexed",
+            "pair": 8,
+            "ms": 1.200782
+          },
+          {
+            "method": "indexed",
+            "pair": 9,
+            "ms": 1.233874
+          },
+          {
+            "method": "standard",
+            "pair": 9,
+            "ms": 1.211361
+          },
+          {
+            "method": "standard",
+            "pair": 10,
+            "ms": 1.217603
+          },
+          {
+            "method": "indexed",
+            "pair": 10,
+            "ms": 1.202654
+          },
+          {
+            "method": "indexed",
+            "pair": 11,
+            "ms": 1.225949
+          },
+          {
+            "method": "standard",
+            "pair": 11,
+            "ms": 1.212072
+          },
+          {
+            "method": "standard",
+            "pair": 12,
+            "ms": 1.214367
+          },
+          {
+            "method": "indexed",
+            "pair": 12,
+            "ms": 1.204237
+          },
+          {
+            "method": "indexed",
+            "pair": 13,
+            "ms": 1.218995
+          },
+          {
+            "method": "standard",
+            "pair": 13,
+            "ms": 1.208455
+          },
+          {
+            "method": "standard",
+            "pair": 14,
+            "ms": 1.218855
+          },
+          {
+            "method": "indexed",
+            "pair": 14,
+            "ms": 1.223414
+          },
+          {
+            "method": "indexed",
+            "pair": 15,
+            "ms": 1.214667
+          },
+          {
+            "method": "standard",
+            "pair": 15,
+            "ms": 1.207032
+          },
+          {
+            "method": "standard",
+            "pair": 16,
+            "ms": 1.218234
+          },
+          {
+            "method": "indexed",
+            "pair": 16,
+            "ms": 1.203296
+          },
+          {
+            "method": "indexed",
+            "pair": 17,
+            "ms": 1.219276
+          },
+          {
+            "method": "standard",
+            "pair": 17,
+            "ms": 1.211812
+          },
+          {
+            "method": "standard",
+            "pair": 18,
+            "ms": 1.217422
+          },
+          {
+            "method": "indexed",
+            "pair": 18,
+            "ms": 1.206712
+          },
+          {
+            "method": "indexed",
+            "pair": 19,
+            "ms": 1.217924
+          },
+          {
+            "method": "standard",
+            "pair": 19,
+            "ms": 1.208756
+          },
+          {
+            "method": "standard",
+            "pair": 20,
+            "ms": 1.216611
+          },
+          {
+            "method": "indexed",
+            "pair": 20,
+            "ms": 1.213485
+          },
+          {
+            "method": "indexed",
+            "pair": 21,
+            "ms": 1.217322
+          },
+          {
+            "method": "standard",
+            "pair": 21,
+            "ms": 1.210309
+          },
+          {
+            "method": "standard",
+            "pair": 22,
+            "ms": 1.220909
+          },
+          {
+            "method": "indexed",
+            "pair": 22,
+            "ms": 1.204788
+          },
+          {
+            "method": "indexed",
+            "pair": 23,
+            "ms": 1.214507
+          },
+          {
+            "method": "standard",
+            "pair": 23,
+            "ms": 1.213495
+          }
+        ]
+      },
+      "decode": {
+        "median_ms": {
+          "standard": 0.541284,
+          "indexed": 0.41766000000000003
+        },
+        "peak_bytes": {
+          "indexed": 8397604,
+          "standard": 30557771
+        },
+        "samples": [
+          {
+            "method": "standard",
+            "pair": 0,
+            "ms": 0.545562
+          },
+          {
+            "method": "indexed",
+            "pair": 0,
+            "ms": 0.429132
+          },
+          {
+            "method": "indexed",
+            "pair": 1,
+            "ms": 0.420545
+          },
+          {
+            "method": "standard",
+            "pair": 1,
+            "ms": 0.53415
+          },
+          {
+            "method": "standard",
+            "pair": 2,
+            "ms": 0.543708
+          },
+          {
+            "method": "indexed",
+            "pair": 2,
+            "ms": 0.40716
+          },
+          {
+            "method": "indexed",
+            "pair": 3,
+            "ms": 0.429192
+          },
+          {
+            "method": "standard",
+            "pair": 3,
+            "ms": 0.532758
+          },
+          {
+            "method": "standard",
+            "pair": 4,
+            "ms": 0.542606
+          },
+          {
+            "method": "indexed",
+            "pair": 4,
+            "ms": 0.414013
+          },
+          {
+            "method": "indexed",
+            "pair": 5,
+            "ms": 0.41771
+          },
+          {
+            "method": "standard",
+            "pair": 5,
+            "ms": 0.531836
+          },
+          {
+            "method": "standard",
+            "pair": 6,
+            "ms": 0.548216
+          },
+          {
+            "method": "indexed",
+            "pair": 6,
+            "ms": 0.409755
+          },
+          {
+            "method": "indexed",
+            "pair": 7,
+            "ms": 0.41761
+          },
+          {
+            "method": "standard",
+            "pair": 7,
+            "ms": 0.535082
+          },
+          {
+            "method": "standard",
+            "pair": 8,
+            "ms": 0.544229
+          },
+          {
+            "method": "indexed",
+            "pair": 8,
+            "ms": 0.409294
+          },
+          {
+            "method": "indexed",
+            "pair": 9,
+            "ms": 0.422099
+          },
+          {
+            "method": "standard",
+            "pair": 9,
+            "ms": 0.548408
+          },
+          {
+            "method": "standard",
+            "pair": 10,
+            "ms": 0.543478
+          },
+          {
+            "method": "indexed",
+            "pair": 10,
+            "ms": 0.410797
+          },
+          {
+            "method": "indexed",
+            "pair": 11,
+            "ms": 0.419583
+          },
+          {
+            "method": "standard",
+            "pair": 11,
+            "ms": 0.533218
+          },
+          {
+            "method": "standard",
+            "pair": 12,
+            "ms": 0.54455
+          },
+          {
+            "method": "indexed",
+            "pair": 12,
+            "ms": 0.409715
+          },
+          {
+            "method": "indexed",
+            "pair": 13,
+            "ms": 0.422059
+          },
+          {
+            "method": "standard",
+            "pair": 13,
+            "ms": 0.530213
+          },
+          {
+            "method": "standard",
+            "pair": 14,
+            "ms": 0.541063
+          },
+          {
+            "method": "indexed",
+            "pair": 14,
+            "ms": 0.403082
+          },
+          {
+            "method": "indexed",
+            "pair": 15,
+            "ms": 0.419934
+          },
+          {
+            "method": "standard",
+            "pair": 15,
+            "ms": 0.533058
+          },
+          {
+            "method": "standard",
+            "pair": 16,
+            "ms": 0.540823
+          },
+          {
+            "method": "indexed",
+            "pair": 16,
+            "ms": 0.411498
+          },
+          {
+            "method": "indexed",
+            "pair": 17,
+            "ms": 0.419344
+          },
+          {
+            "method": "standard",
+            "pair": 17,
+            "ms": 0.543548
+          },
+          {
+            "method": "standard",
+            "pair": 18,
+            "ms": 0.542356
+          },
+          {
+            "method": "indexed",
+            "pair": 18,
+            "ms": 0.411078
+          },
+          {
+            "method": "indexed",
+            "pair": 19,
+            "ms": 0.421197
+          },
+          {
+            "method": "standard",
+            "pair": 19,
+            "ms": 0.534621
+          },
+          {
+            "method": "standard",
+            "pair": 20,
+            "ms": 0.542225
+          },
+          {
+            "method": "indexed",
+            "pair": 20,
+            "ms": 0.405577
+          },
+          {
+            "method": "indexed",
+            "pair": 21,
+            "ms": 0.417991
+          },
+          {
+            "method": "standard",
+            "pair": 21,
+            "ms": 0.53426
+          },
+          {
+            "method": "standard",
+            "pair": 22,
+            "ms": 0.541505
+          },
+          {
+            "method": "indexed",
+            "pair": 22,
+            "ms": 0.416729
+          },
+          {
+            "method": "indexed",
+            "pair": 23,
+            "ms": 0.425174
+          },
+          {
+            "method": "standard",
+            "pair": 23,
+            "ms": 0.533038
+          }
+        ]
+      }
+    },
+    {
+      "workload": "zeros",
+      "size": 1048576,
+      "stream_bytes": 1602,
+      "index_bytes": 136,
+      "sha256": "76dbb9ae45c184eddfcb43d40ede365b60554b60ee50384a1b08ffde89d321b4",
+      "encode": {
+        "median_ms": {
+          "standard": 0.2386815,
+          "indexed": 0.232765
+        },
+        "peak_bytes": {
+          "indexed": 5379076,
+          "standard": 5379076
+        },
+        "samples": [
+          {
+            "method": "standard",
+            "pair": 0,
+            "ms": 0.241777
+          },
+          {
+            "method": "indexed",
+            "pair": 0,
+            "ms": 0.232059
+          },
+          {
+            "method": "indexed",
+            "pair": 1,
+            "ms": 0.249712
+          },
+          {
+            "method": "standard",
+            "pair": 1,
+            "ms": 0.242639
+          },
+          {
+            "method": "standard",
+            "pair": 2,
+            "ms": 0.237309
+          },
+          {
+            "method": "indexed",
+            "pair": 2,
+            "ms": 0.232299
+          },
+          {
+            "method": "indexed",
+            "pair": 3,
+            "ms": 0.255974
+          },
+          {
+            "method": "standard",
+            "pair": 3,
+            "ms": 0.230395
+          },
+          {
+            "method": "standard",
+            "pair": 4,
+            "ms": 0.22232
+          },
+          {
+            "method": "indexed",
+            "pair": 4,
+            "ms": 0.225847
+          },
+          {
+            "method": "indexed",
+            "pair": 5,
+            "ms": 0.253841
+          },
+          {
+            "method": "standard",
+            "pair": 5,
+            "ms": 0.229895
+          },
+          {
+            "method": "standard",
+            "pair": 6,
+            "ms": 0.243831
+          },
+          {
+            "method": "indexed",
+            "pair": 6,
+            "ms": 0.228112
+          },
+          {
+            "method": "indexed",
+            "pair": 7,
+            "ms": 0.256064
+          },
+          {
+            "method": "standard",
+            "pair": 7,
+            "ms": 0.229274
+          },
+          {
+            "method": "standard",
+            "pair": 8,
+            "ms": 0.242559
+          },
+          {
+            "method": "indexed",
+            "pair": 8,
+            "ms": 0.229845
+          },
+          {
+            "method": "indexed",
+            "pair": 9,
+            "ms": 0.236287
+          },
+          {
+            "method": "standard",
+            "pair": 9,
+            "ms": 0.242318
+          },
+          {
+            "method": "standard",
+            "pair": 10,
+            "ms": 0.244392
+          },
+          {
+            "method": "indexed",
+            "pair": 10,
+            "ms": 0.228973
+          },
+          {
+            "method": "indexed",
+            "pair": 11,
+            "ms": 0.245535
+          },
+          {
+            "method": "standard",
+            "pair": 11,
+            "ms": 0.231938
+          },
+          {
+            "method": "standard",
+            "pair": 12,
+            "ms": 0.245233
+          },
+          {
+            "method": "indexed",
+            "pair": 12,
+            "ms": 0.228703
+          },
+          {
+            "method": "indexed",
+            "pair": 13,
+            "ms": 0.224946
+          },
+          {
+            "method": "standard",
+            "pair": 13,
+            "ms": 0.22743
+          },
+          {
+            "method": "standard",
+            "pair": 14,
+            "ms": 0.244342
+          },
+          {
+            "method": "indexed",
+            "pair": 14,
+            "ms": 0.231748
+          },
+          {
+            "method": "indexed",
+            "pair": 15,
+            "ms": 0.242509
+          },
+          {
+            "method": "standard",
+            "pair": 15,
+            "ms": 0.239974
+          },
+          {
+            "method": "standard",
+            "pair": 16,
+            "ms": 0.238942
+          },
+          {
+            "method": "indexed",
+            "pair": 16,
+            "ms": 0.230356
+          },
+          {
+            "method": "indexed",
+            "pair": 17,
+            "ms": 0.245024
+          },
+          {
+            "method": "standard",
+            "pair": 17,
+            "ms": 0.227891
+          },
+          {
+            "method": "standard",
+            "pair": 18,
+            "ms": 0.238421
+          },
+          {
+            "method": "indexed",
+            "pair": 18,
+            "ms": 0.238381
+          },
+          {
+            "method": "indexed",
+            "pair": 19,
+            "ms": 0.233512
+          },
+          {
+            "method": "standard",
+            "pair": 19,
+            "ms": 0.227901
+          },
+          {
+            "method": "standard",
+            "pair": 20,
+            "ms": 0.246586
+          },
+          {
+            "method": "indexed",
+            "pair": 20,
+            "ms": 0.229704
+          },
+          {
+            "method": "indexed",
+            "pair": 21,
+            "ms": 0.245434
+          },
+          {
+            "method": "standard",
+            "pair": 21,
+            "ms": 0.224886
+          },
+          {
+            "method": "standard",
+            "pair": 22,
+            "ms": 0.246897
+          },
+          {
+            "method": "indexed",
+            "pair": 22,
+            "ms": 0.233231
+          },
+          {
+            "method": "indexed",
+            "pair": 23,
+            "ms": 0.229784
+          },
+          {
+            "method": "standard",
+            "pair": 23,
+            "ms": 0.222731
+          }
+        ]
+      },
+      "decode": {
+        "median_ms": {
+          "standard": 1.8331825,
+          "indexed": 0.278682
+        },
+        "peak_bytes": {
+          "indexed": 8397604,
+          "standard": 18533343
+        },
+        "samples": [
+          {
+            "method": "standard",
+            "pair": 0,
+            "ms": 1.830171
+          },
+          {
+            "method": "indexed",
+            "pair": 0,
+            "ms": 0.26977
+          },
+          {
+            "method": "indexed",
+            "pair": 1,
+            "ms": 0.275181
+          },
+          {
+            "method": "standard",
+            "pair": 1,
+            "ms": 1.834479
+          },
+          {
+            "method": "standard",
+            "pair": 2,
+            "ms": 1.832566
+          },
+          {
+            "method": "indexed",
+            "pair": 2,
+            "ms": 0.266684
+          },
+          {
+            "method": "indexed",
+            "pair": 3,
+            "ms": 0.278767
+          },
+          {
+            "method": "standard",
+            "pair": 3,
+            "ms": 1.815343
+          },
+          {
+            "method": "standard",
+            "pair": 4,
+            "ms": 1.828298
+          },
+          {
+            "method": "indexed",
+            "pair": 4,
+            "ms": 0.272786
+          },
+          {
+            "method": "indexed",
+            "pair": 5,
+            "ms": 0.275561
+          },
+          {
+            "method": "standard",
+            "pair": 5,
+            "ms": 1.821265
+          },
+          {
+            "method": "standard",
+            "pair": 6,
+            "ms": 1.818269
+          },
+          {
+            "method": "indexed",
+            "pair": 6,
+            "ms": 0.272045
+          },
+          {
+            "method": "indexed",
+            "pair": 7,
+            "ms": 0.279479
+          },
+          {
+            "method": "standard",
+            "pair": 7,
+            "ms": 1.816416
+          },
+          {
+            "method": "standard",
+            "pair": 8,
+            "ms": 1.835301
+          },
+          {
+            "method": "indexed",
+            "pair": 8,
+            "ms": 0.271634
+          },
+          {
+            "method": "indexed",
+            "pair": 9,
+            "ms": 0.2754
+          },
+          {
+            "method": "standard",
+            "pair": 9,
+            "ms": 1.842725
+          },
+          {
+            "method": "standard",
+            "pair": 10,
+            "ms": 1.837085
+          },
+          {
+            "method": "indexed",
+            "pair": 10,
+            "ms": 0.268658
+          },
+          {
+            "method": "indexed",
+            "pair": 11,
+            "ms": 0.276603
+          },
+          {
+            "method": "standard",
+            "pair": 11,
+            "ms": 1.829119
+          },
+          {
+            "method": "standard",
+            "pair": 12,
+            "ms": 1.833799
+          },
+          {
+            "method": "indexed",
+            "pair": 12,
+            "ms": 0.278597
+          },
+          {
+            "method": "indexed",
+            "pair": 13,
+            "ms": 0.286271
+          },
+          {
+            "method": "standard",
+            "pair": 13,
+            "ms": 1.824661
+          },
+          {
+            "method": "standard",
+            "pair": 14,
+            "ms": 1.852604
+          },
+          {
+            "method": "indexed",
+            "pair": 14,
+            "ms": 0.276763
+          },
+          {
+            "method": "indexed",
+            "pair": 15,
+            "ms": 0.294637
+          },
+          {
+            "method": "standard",
+            "pair": 15,
+            "ms": 1.851562
+          },
+          {
+            "method": "standard",
+            "pair": 16,
+            "ms": 1.859888
+          },
+          {
+            "method": "indexed",
+            "pair": 16,
+            "ms": 0.287173
+          },
+          {
+            "method": "indexed",
+            "pair": 17,
+            "ms": 0.296621
+          },
+          {
+            "method": "standard",
+            "pair": 17,
+            "ms": 1.830753
+          },
+          {
+            "method": "standard",
+            "pair": 18,
+            "ms": 1.848295
+          },
+          {
+            "method": "indexed",
+            "pair": 18,
+            "ms": 0.287413
+          },
+          {
+            "method": "indexed",
+            "pair": 19,
+            "ms": 0.29594
+          },
+          {
+            "method": "standard",
+            "pair": 19,
+            "ms": 1.850781
+          },
+          {
+            "method": "standard",
+            "pair": 20,
+            "ms": 1.84531
+          },
+          {
+            "method": "indexed",
+            "pair": 20,
+            "ms": 0.286282
+          },
+          {
+            "method": "indexed",
+            "pair": 21,
+            "ms": 0.296551
+          },
+          {
+            "method": "standard",
+            "pair": 21,
+            "ms": 1.832135
+          },
+          {
+            "method": "standard",
+            "pair": 22,
+            "ms": 1.849287
+          },
+          {
+            "method": "indexed",
+            "pair": 22,
+            "ms": 0.286632
+          },
+          {
+            "method": "indexed",
+            "pair": 23,
+            "ms": 0.299967
+          },
+          {
+            "method": "standard",
+            "pair": 23,
+            "ms": 1.832326
+          }
+        ]
+      }
+    },
+    {
+      "workload": "random",
+      "size": 1048576,
+      "stream_bytes": 1048742,
+      "index_bytes": 136,
+      "sha256": "96d168e9959a76b395ae5980e36cf175a402a6bdf22adf5080ef6e510d592f47",
+      "encode": {
+        "median_ms": {
+          "standard": 0.731318,
+          "indexed": 0.7307975
+        },
+        "peak_bytes": {
+          "indexed": 5379076,
+          "standard": 5379076
+        },
+        "samples": [
+          {
+            "method": "standard",
+            "pair": 0,
+            "ms": 0.735822
+          },
+          {
+            "method": "indexed",
+            "pair": 0,
+            "ms": 0.728518
+          },
+          {
+            "method": "indexed",
+            "pair": 1,
+            "ms": 0.738597
+          },
+          {
+            "method": "standard",
+            "pair": 1,
+            "ms": 0.716885
+          },
+          {
+            "method": "standard",
+            "pair": 2,
+            "ms": 0.736834
+          },
+          {
+            "method": "indexed",
+            "pair": 2,
+            "ms": 0.71878
+          },
+          {
+            "method": "indexed",
+            "pair": 3,
+            "ms": 0.737665
+          },
+          {
+            "method": "standard",
+            "pair": 3,
+            "ms": 0.723418
+          },
+          {
+            "method": "standard",
+            "pair": 4,
+            "ms": 0.731724
+          },
+          {
+            "method": "indexed",
+            "pair": 4,
+            "ms": 0.744028
+          },
+          {
+            "method": "indexed",
+            "pair": 5,
+            "ms": 0.741512
+          },
+          {
+            "method": "standard",
+            "pair": 5,
+            "ms": 0.719831
+          },
+          {
+            "method": "standard",
+            "pair": 6,
+            "ms": 0.732385
+          },
+          {
+            "method": "indexed",
+            "pair": 6,
+            "ms": 0.738827
+          },
+          {
+            "method": "indexed",
+            "pair": 7,
+            "ms": 0.737926
+          },
+          {
+            "method": "standard",
+            "pair": 7,
+            "ms": 0.717577
+          },
+          {
+            "method": "standard",
+            "pair": 8,
+            "ms": 0.735571
+          },
+          {
+            "method": "indexed",
+            "pair": 8,
+            "ms": 0.725522
+          },
+          {
+            "method": "indexed",
+            "pair": 9,
+            "ms": 0.747173
+          },
+          {
+            "method": "standard",
+            "pair": 9,
+            "ms": 0.724109
+          },
+          {
+            "method": "standard",
+            "pair": 10,
+            "ms": 0.734359
+          },
+          {
+            "method": "indexed",
+            "pair": 10,
+            "ms": 0.716265
+          },
+          {
+            "method": "indexed",
+            "pair": 11,
+            "ms": 0.74579
+          },
+          {
+            "method": "standard",
+            "pair": 11,
+            "ms": 0.723689
+          },
+          {
+            "method": "standard",
+            "pair": 12,
+            "ms": 0.737595
+          },
+          {
+            "method": "indexed",
+            "pair": 12,
+            "ms": 0.722958
+          },
+          {
+            "method": "indexed",
+            "pair": 13,
+            "ms": 0.733408
+          },
+          {
+            "method": "standard",
+            "pair": 13,
+            "ms": 0.729219
+          },
+          {
+            "method": "standard",
+            "pair": 14,
+            "ms": 0.751722
+          },
+          {
+            "method": "indexed",
+            "pair": 14,
+            "ms": 0.719672
+          },
+          {
+            "method": "indexed",
+            "pair": 15,
+            "ms": 0.735682
+          },
+          {
+            "method": "standard",
+            "pair": 15,
+            "ms": 0.721544
+          },
+          {
+            "method": "standard",
+            "pair": 16,
+            "ms": 0.736613
+          },
+          {
+            "method": "indexed",
+            "pair": 16,
+            "ms": 0.728278
+          },
+          {
+            "method": "indexed",
+            "pair": 17,
+            "ms": 0.746462
+          },
+          {
+            "method": "standard",
+            "pair": 17,
+            "ms": 0.719551
+          },
+          {
+            "method": "standard",
+            "pair": 18,
+            "ms": 0.730912
+          },
+          {
+            "method": "indexed",
+            "pair": 18,
+            "ms": 0.716686
+          },
+          {
+            "method": "indexed",
+            "pair": 19,
+            "ms": 0.732065
+          },
+          {
+            "method": "standard",
+            "pair": 19,
+            "ms": 0.722477
+          },
+          {
+            "method": "standard",
+            "pair": 20,
+            "ms": 0.737465
+          },
+          {
+            "method": "indexed",
+            "pair": 20,
+            "ms": 0.728177
+          },
+          {
+            "method": "indexed",
+            "pair": 21,
+            "ms": 0.717296
+          },
+          {
+            "method": "standard",
+            "pair": 21,
+            "ms": 0.747134
+          },
+          {
+            "method": "standard",
+            "pair": 22,
+            "ms": 0.739188
+          },
+          {
+            "method": "indexed",
+            "pair": 22,
+            "ms": 0.729309
+          },
+          {
+            "method": "indexed",
+            "pair": 23,
+            "ms": 0.72953
+          },
+          {
+            "method": "standard",
+            "pair": 23,
+            "ms": 0.724079
+          }
+        ]
+      },
+      "decode": {
+        "median_ms": {
+          "standard": 0.3715585,
+          "indexed": 0.21565299999999998
+        },
+        "peak_bytes": {
+          "indexed": 8397604,
+          "standard": 29051883
+        },
+        "samples": [
+          {
+            "method": "standard",
+            "pair": 0,
+            "ms": 0.373397
+          },
+          {
+            "method": "indexed",
+            "pair": 0,
+            "ms": 0.199468
+          },
+          {
+            "method": "indexed",
+            "pair": 1,
+            "ms": 0.221589
+          },
+          {
+            "method": "standard",
+            "pair": 1,
+            "ms": 0.368406
+          },
+          {
+            "method": "standard",
+            "pair": 2,
+            "ms": 0.389637
+          },
+          {
+            "method": "indexed",
+            "pair": 2,
+            "ms": 0.202183
+          },
+          {
+            "method": "indexed",
+            "pair": 3,
+            "ms": 0.215448
+          },
+          {
+            "method": "standard",
+            "pair": 3,
+            "ms": 0.422299
+          },
+          {
+            "method": "standard",
+            "pair": 4,
+            "ms": 0.377273
+          },
+          {
+            "method": "indexed",
+            "pair": 4,
+            "ms": 0.215858
+          },
+          {
+            "method": "indexed",
+            "pair": 5,
+            "ms": 0.217452
+          },
+          {
+            "method": "standard",
+            "pair": 5,
+            "ms": 0.362075
+          },
+          {
+            "method": "standard",
+            "pair": 6,
+            "ms": 0.376352
+          },
+          {
+            "method": "indexed",
+            "pair": 6,
+            "ms": 0.202273
+          },
+          {
+            "method": "indexed",
+            "pair": 7,
+            "ms": 0.216099
+          },
+          {
+            "method": "standard",
+            "pair": 7,
+            "ms": 0.365011
+          },
+          {
+            "method": "standard",
+            "pair": 8,
+            "ms": 0.374969
+          },
+          {
+            "method": "indexed",
+            "pair": 8,
+            "ms": 0.198285
+          },
+          {
+            "method": "indexed",
+            "pair": 9,
+            "ms": 0.216019
+          },
+          {
+            "method": "standard",
+            "pair": 9,
+            "ms": 0.35957
+          },
+          {
+            "method": "standard",
+            "pair": 10,
+            "ms": 0.372976
+          },
+          {
+            "method": "indexed",
+            "pair": 10,
+            "ms": 0.201611
+          },
+          {
+            "method": "indexed",
+            "pair": 11,
+            "ms": 0.21676
+          },
+          {
+            "method": "standard",
+            "pair": 11,
+            "ms": 0.355883
+          },
+          {
+            "method": "standard",
+            "pair": 12,
+            "ms": 0.378375
+          },
+          {
+            "method": "indexed",
+            "pair": 12,
+            "ms": 0.21159
+          },
+          {
+            "method": "indexed",
+            "pair": 13,
+            "ms": 0.214987
+          },
+          {
+            "method": "standard",
+            "pair": 13,
+            "ms": 0.353899
+          },
+          {
+            "method": "standard",
+            "pair": 14,
+            "ms": 0.400688
+          },
+          {
+            "method": "indexed",
+            "pair": 14,
+            "ms": 0.237248
+          },
+          {
+            "method": "indexed",
+            "pair": 15,
+            "ms": 0.217802
+          },
+          {
+            "method": "standard",
+            "pair": 15,
+            "ms": 0.355202
+          },
+          {
+            "method": "standard",
+            "pair": 16,
+            "ms": 0.376732
+          },
+          {
+            "method": "indexed",
+            "pair": 16,
+            "ms": 0.211399
+          },
+          {
+            "method": "indexed",
+            "pair": 17,
+            "ms": 0.225105
+          },
+          {
+            "method": "standard",
+            "pair": 17,
+            "ms": 0.358178
+          },
+          {
+            "method": "standard",
+            "pair": 18,
+            "ms": 0.370141
+          },
+          {
+            "method": "indexed",
+            "pair": 18,
+            "ms": 0.197494
+          },
+          {
+            "method": "indexed",
+            "pair": 19,
+            "ms": 0.218593
+          },
+          {
+            "method": "standard",
+            "pair": 19,
+            "ms": 0.366884
+          },
+          {
+            "method": "standard",
+            "pair": 20,
+            "ms": 0.374188
+          },
+          {
+            "method": "indexed",
+            "pair": 20,
+            "ms": 0.209646
+          },
+          {
+            "method": "indexed",
+            "pair": 21,
+            "ms": 0.215878
+          },
+          {
+            "method": "standard",
+            "pair": 21,
+            "ms": 0.353809
+          },
+          {
+            "method": "standard",
+            "pair": 22,
+            "ms": 0.40185
+          },
+          {
+            "method": "indexed",
+            "pair": 22,
+            "ms": 0.198786
+          },
+          {
+            "method": "indexed",
+            "pair": 23,
+            "ms": 0.216109
+          },
+          {
+            "method": "standard",
+            "pair": 23,
+            "ms": 0.366133
+          }
+        ]
+      }
+    },
+    {
+      "workload": "uint32",
+      "size": 67108864,
+      "stream_bytes": 23233621,
+      "index_bytes": 8200,
+      "sha256": "b9a773e07a84a228107ca985eec60852a2ec11b9e2d1d4518e7eaafea89f068f",
+      "encode": {
+        "median_ms": {
+          "standard": 5.138393499999999,
+          "indexed": 5.153447
+        },
+        "peak_bytes": {
+          "indexed": 344260612,
+          "standard": 344260612
+        },
+        "samples": [
+          {
+            "method": "standard",
+            "pair": 0,
+            "ms": 5.216527
+          },
+          {
+            "method": "indexed",
+            "pair": 0,
+            "ms": 5.111097
+          },
+          {
+            "method": "indexed",
+            "pair": 1,
+            "ms": 5.213791
+          },
+          {
+            "method": "standard",
+            "pair": 1,
+            "ms": 5.077072
+          },
+          {
+            "method": "standard",
+            "pair": 2,
+            "ms": 5.20242
+          },
+          {
+            "method": "indexed",
+            "pair": 2,
+            "ms": 5.091509
+          },
+          {
+            "method": "indexed",
+            "pair": 3,
+            "ms": 5.209964
+          },
+          {
+            "method": "standard",
+            "pair": 3,
+            "ms": 5.08633
+          },
+          {
+            "method": "standard",
+            "pair": 4,
+            "ms": 5.188293
+          },
+          {
+            "method": "indexed",
+            "pair": 4,
+            "ms": 5.087943
+          },
+          {
+            "method": "indexed",
+            "pair": 5,
+            "ms": 5.195797
+          },
+          {
+            "method": "standard",
+            "pair": 5,
+            "ms": 5.073075
+          },
+          {
+            "method": "standard",
+            "pair": 6,
+            "ms": 5.198823
+          },
+          {
+            "method": "indexed",
+            "pair": 6,
+            "ms": 5.094345
+          },
+          {
+            "method": "indexed",
+            "pair": 7,
+            "ms": 5.21315
+          },
+          {
+            "method": "standard",
+            "pair": 7,
+            "ms": 5.081271
+          },
+          {
+            "method": "standard",
+            "pair": 8,
+            "ms": 5.208
+          },
+          {
+            "method": "indexed",
+            "pair": 8,
+            "ms": 5.085208
+          },
+          {
+            "method": "indexed",
+            "pair": 9,
+            "ms": 5.220274
+          },
+          {
+            "method": "standard",
+            "pair": 9,
+            "ms": 5.084918
+          },
+          {
+            "method": "standard",
+            "pair": 10,
+            "ms": 5.198432
+          },
+          {
+            "method": "indexed",
+            "pair": 10,
+            "ms": 5.088965
+          },
+          {
+            "method": "indexed",
+            "pair": 11,
+            "ms": 5.212168
+          },
+          {
+            "method": "standard",
+            "pair": 11,
+            "ms": 5.073686
+          },
+          {
+            "method": "standard",
+            "pair": 12,
+            "ms": 5.205145
+          },
+          {
+            "method": "indexed",
+            "pair": 12,
+            "ms": 5.087382
+          },
+          {
+            "method": "indexed",
+            "pair": 13,
+            "ms": 5.211777
+          },
+          {
+            "method": "standard",
+            "pair": 13,
+            "ms": 5.078035
+          },
+          {
+            "method": "standard",
+            "pair": 14,
+            "ms": 5.216827
+          },
+          {
+            "method": "indexed",
+            "pair": 14,
+            "ms": 5.095558
+          },
+          {
+            "method": "indexed",
+            "pair": 15,
+            "ms": 5.21871
+          },
+          {
+            "method": "standard",
+            "pair": 15,
+            "ms": 5.088494
+          },
+          {
+            "method": "standard",
+            "pair": 16,
+            "ms": 5.205746
+          },
+          {
+            "method": "indexed",
+            "pair": 16,
+            "ms": 5.085328
+          },
+          {
+            "method": "indexed",
+            "pair": 17,
+            "ms": 5.208782
+          },
+          {
+            "method": "standard",
+            "pair": 17,
+            "ms": 5.071282
+          },
+          {
+            "method": "standard",
+            "pair": 18,
+            "ms": 5.209823
+          },
+          {
+            "method": "indexed",
+            "pair": 18,
+            "ms": 5.089907
+          },
+          {
+            "method": "indexed",
+            "pair": 19,
+            "ms": 5.201959
+          },
+          {
+            "method": "standard",
+            "pair": 19,
+            "ms": 5.081421
+          },
+          {
+            "method": "standard",
+            "pair": 20,
+            "ms": 5.206888
+          },
+          {
+            "method": "indexed",
+            "pair": 20,
+            "ms": 5.082222
+          },
+          {
+            "method": "indexed",
+            "pair": 21,
+            "ms": 5.216446
+          },
+          {
+            "method": "standard",
+            "pair": 21,
+            "ms": 5.074197
+          },
+          {
+            "method": "standard",
+            "pair": 22,
+            "ms": 5.197551
+          },
+          {
+            "method": "indexed",
+            "pair": 22,
+            "ms": 5.101419
+          },
+          {
+            "method": "indexed",
+            "pair": 23,
+            "ms": 5.209764
+          },
+          {
+            "method": "standard",
+            "pair": 23,
+            "ms": 5.087693
+          }
+        ]
+      },
+      "decode": {
+        "median_ms": {
+          "standard": 2.2914485,
+          "indexed": 1.8834819999999999
+        },
+        "peak_bytes": {
+          "indexed": 537444388,
+          "standard": 571652823
+        },
+        "samples": [
+          {
+            "method": "standard",
+            "pair": 0,
+            "ms": 2.357719
+          },
+          {
+            "method": "indexed",
+            "pair": 0,
+            "ms": 1.819822
+          },
+          {
+            "method": "indexed",
+            "pair": 1,
+            "ms": 1.941112
+          },
+          {
+            "method": "standard",
+            "pair": 1,
+            "ms": 2.227724
+          },
+          {
+            "method": "standard",
+            "pair": 2,
+            "ms": 2.353571
+          },
+          {
+            "method": "indexed",
+            "pair": 2,
+            "ms": 1.804583
+          },
+          {
+            "method": "indexed",
+            "pair": 3,
+            "ms": 1.938025
+          },
+          {
+            "method": "standard",
+            "pair": 3,
+            "ms": 2.22092
+          },
+          {
+            "method": "standard",
+            "pair": 4,
+            "ms": 2.347731
+          },
+          {
+            "method": "indexed",
+            "pair": 4,
+            "ms": 1.806887
+          },
+          {
+            "method": "indexed",
+            "pair": 5,
+            "ms": 1.941342
+          },
+          {
+            "method": "standard",
+            "pair": 5,
+            "ms": 2.253722
+          },
+          {
+            "method": "standard",
+            "pair": 6,
+            "ms": 2.344454
+          },
+          {
+            "method": "indexed",
+            "pair": 6,
+            "ms": 1.816816
+          },
+          {
+            "method": "indexed",
+            "pair": 7,
+            "ms": 1.946832
+          },
+          {
+            "method": "standard",
+            "pair": 7,
+            "ms": 2.207335
+          },
+          {
+            "method": "standard",
+            "pair": 8,
+            "ms": 2.340717
+          },
+          {
+            "method": "indexed",
+            "pair": 8,
+            "ms": 1.80331
+          },
+          {
+            "method": "indexed",
+            "pair": 9,
+            "ms": 1.937936
+          },
+          {
+            "method": "standard",
+            "pair": 9,
+            "ms": 2.230138
+          },
+          {
+            "method": "standard",
+            "pair": 10,
+            "ms": 2.332722
+          },
+          {
+            "method": "indexed",
+            "pair": 10,
+            "ms": 1.803381
+          },
+          {
+            "method": "indexed",
+            "pair": 11,
+            "ms": 1.931152
+          },
+          {
+            "method": "standard",
+            "pair": 11,
+            "ms": 2.222303
+          },
+          {
+            "method": "standard",
+            "pair": 12,
+            "ms": 2.350345
+          },
+          {
+            "method": "indexed",
+            "pair": 12,
+            "ms": 1.813721
+          },
+          {
+            "method": "indexed",
+            "pair": 13,
+            "ms": 1.934118
+          },
+          {
+            "method": "standard",
+            "pair": 13,
+            "ms": 2.224066
+          },
+          {
+            "method": "standard",
+            "pair": 14,
+            "ms": 2.336839
+          },
+          {
+            "method": "indexed",
+            "pair": 14,
+            "ms": 1.815233
+          },
+          {
+            "method": "indexed",
+            "pair": 15,
+            "ms": 1.947463
+          },
+          {
+            "method": "standard",
+            "pair": 15,
+            "ms": 2.228475
+          },
+          {
+            "method": "standard",
+            "pair": 16,
+            "ms": 2.329175
+          },
+          {
+            "method": "indexed",
+            "pair": 16,
+            "ms": 1.817377
+          },
+          {
+            "method": "indexed",
+            "pair": 17,
+            "ms": 1.941271
+          },
+          {
+            "method": "standard",
+            "pair": 17,
+            "ms": 2.217174
+          },
+          {
+            "method": "standard",
+            "pair": 18,
+            "ms": 2.332361
+          },
+          {
+            "method": "indexed",
+            "pair": 18,
+            "ms": 1.812087
+          },
+          {
+            "method": "indexed",
+            "pair": 19,
+            "ms": 1.945589
+          },
+          {
+            "method": "standard",
+            "pair": 19,
+            "ms": 2.226962
+          },
+          {
+            "method": "standard",
+            "pair": 20,
+            "ms": 2.337601
+          },
+          {
+            "method": "indexed",
+            "pair": 20,
+            "ms": 1.835812
+          },
+          {
+            "method": "indexed",
+            "pair": 21,
+            "ms": 1.93495
+          },
+          {
+            "method": "standard",
+            "pair": 21,
+            "ms": 2.208497
+          },
+          {
+            "method": "standard",
+            "pair": 22,
+            "ms": 2.3476
+          },
+          {
+            "method": "indexed",
+            "pair": 22,
+            "ms": 1.814251
+          },
+          {
+            "method": "indexed",
+            "pair": 23,
+            "ms": 1.94527
+          },
+          {
+            "method": "standard",
+            "pair": 23,
+            "ms": 2.217975
+          }
+        ]
+      }
+    },
+    {
+      "workload": "float32",
+      "size": 67108864,
+      "stream_bytes": 62162219,
+      "index_bytes": 8200,
+      "sha256": "76fc05b97603509146acffcfd00329a6abf176a47ae9ed2ad93e8dca46580d58",
+      "encode": {
+        "median_ms": {
+          "standard": 6.2127705,
+          "indexed": 6.2306035
+        },
+        "peak_bytes": {
+          "indexed": 344260612,
+          "standard": 344260612
+        },
+        "samples": [
+          {
+            "method": "standard",
+            "pair": 0,
+            "ms": 6.287422
+          },
+          {
+            "method": "indexed",
+            "pair": 0,
+            "ms": 6.165692
+          },
+          {
+            "method": "indexed",
+            "pair": 1,
+            "ms": 6.29175
+          },
+          {
+            "method": "standard",
+            "pair": 1,
+            "ms": 6.158428
+          },
+          {
+            "method": "standard",
+            "pair": 2,
+            "ms": 6.319903
+          },
+          {
+            "method": "indexed",
+            "pair": 2,
+            "ms": 6.182663
+          },
+          {
+            "method": "indexed",
+            "pair": 3,
+            "ms": 6.303131
+          },
+          {
+            "method": "standard",
+            "pair": 3,
+            "ms": 6.165952
+          },
+          {
+            "method": "standard",
+            "pair": 4,
+            "ms": 6.288503
+          },
+          {
+            "method": "indexed",
+            "pair": 4,
+            "ms": 6.177644
+          },
+          {
+            "method": "indexed",
+            "pair": 5,
+            "ms": 6.343438
+          },
+          {
+            "method": "standard",
+            "pair": 5,
+            "ms": 6.156674
+          },
+          {
+            "method": "standard",
+            "pair": 6,
+            "ms": 6.54596
+          },
+          {
+            "method": "indexed",
+            "pair": 6,
+            "ms": 6.16988
+          },
+          {
+            "method": "indexed",
+            "pair": 7,
+            "ms": 6.305847
+          },
+          {
+            "method": "standard",
+            "pair": 7,
+            "ms": 6.168847
+          },
+          {
+            "method": "standard",
+            "pair": 8,
+            "ms": 6.281971
+          },
+          {
+            "method": "indexed",
+            "pair": 8,
+            "ms": 6.158528
+          },
+          {
+            "method": "indexed",
+            "pair": 9,
+            "ms": 6.296499
+          },
+          {
+            "method": "standard",
+            "pair": 9,
+            "ms": 6.158357
+          },
+          {
+            "method": "standard",
+            "pair": 10,
+            "ms": 6.283725
+          },
+          {
+            "method": "indexed",
+            "pair": 10,
+            "ms": 6.162636
+          },
+          {
+            "method": "indexed",
+            "pair": 11,
+            "ms": 6.295046
+          },
+          {
+            "method": "standard",
+            "pair": 11,
+            "ms": 6.156634
+          },
+          {
+            "method": "standard",
+            "pair": 12,
+            "ms": 6.277082
+          },
+          {
+            "method": "indexed",
+            "pair": 12,
+            "ms": 6.177424
+          },
+          {
+            "method": "indexed",
+            "pair": 13,
+            "ms": 6.302721
+          },
+          {
+            "method": "standard",
+            "pair": 13,
+            "ms": 6.157296
+          },
+          {
+            "method": "standard",
+            "pair": 14,
+            "ms": 6.296669
+          },
+          {
+            "method": "indexed",
+            "pair": 14,
+            "ms": 6.151003
+          },
+          {
+            "method": "indexed",
+            "pair": 15,
+            "ms": 6.281811
+          },
+          {
+            "method": "standard",
+            "pair": 15,
+            "ms": 6.135264
+          },
+          {
+            "method": "standard",
+            "pair": 16,
+            "ms": 6.263637
+          },
+          {
+            "method": "indexed",
+            "pair": 16,
+            "ms": 6.15427
+          },
+          {
+            "method": "indexed",
+            "pair": 17,
+            "ms": 6.287993
+          },
+          {
+            "method": "standard",
+            "pair": 17,
+            "ms": 6.138941
+          },
+          {
+            "method": "standard",
+            "pair": 18,
+            "ms": 6.256694
+          },
+          {
+            "method": "indexed",
+            "pair": 18,
+            "ms": 6.140724
+          },
+          {
+            "method": "indexed",
+            "pair": 19,
+            "ms": 6.280047
+          },
+          {
+            "method": "standard",
+            "pair": 19,
+            "ms": 6.146755
+          },
+          {
+            "method": "standard",
+            "pair": 20,
+            "ms": 6.273706
+          },
+          {
+            "method": "indexed",
+            "pair": 20,
+            "ms": 6.159409
+          },
+          {
+            "method": "indexed",
+            "pair": 21,
+            "ms": 6.278544
+          },
+          {
+            "method": "standard",
+            "pair": 21,
+            "ms": 6.140534
+          },
+          {
+            "method": "standard",
+            "pair": 22,
+            "ms": 6.268636
+          },
+          {
+            "method": "indexed",
+            "pair": 22,
+            "ms": 6.148589
+          },
+          {
+            "method": "indexed",
+            "pair": 23,
+            "ms": 6.284476
+          },
+          {
+            "method": "standard",
+            "pair": 23,
+            "ms": 6.155061
+          }
+        ]
+      },
+      "decode": {
+        "median_ms": {
+          "standard": 4.118880000000001,
+          "indexed": 2.7881335
+        },
+        "peak_bytes": {
+          "indexed": 537444388,
+          "standard": 595983087
+        },
+        "samples": [
+          {
+            "method": "standard",
+            "pair": 0,
+            "ms": 4.185386
+          },
+          {
+            "method": "indexed",
+            "pair": 0,
+            "ms": 2.735654
+          },
+          {
+            "method": "indexed",
+            "pair": 1,
+            "ms": 2.849058
+          },
+          {
+            "method": "standard",
+            "pair": 1,
+            "ms": 4.068615
+          },
+          {
+            "method": "standard",
+            "pair": 2,
+            "ms": 4.186799
+          },
+          {
+            "method": "indexed",
+            "pair": 2,
+            "ms": 2.740202
+          },
+          {
+            "method": "indexed",
+            "pair": 3,
+            "ms": 2.857104
+          },
+          {
+            "method": "standard",
+            "pair": 3,
+            "ms": 4.058456
+          },
+          {
+            "method": "standard",
+            "pair": 4,
+            "ms": 4.169145
+          },
+          {
+            "method": "indexed",
+            "pair": 4,
+            "ms": 2.736605
+          },
+          {
+            "method": "indexed",
+            "pair": 5,
+            "ms": 2.835533
+          },
+          {
+            "method": "standard",
+            "pair": 5,
+            "ms": 4.051873
+          },
+          {
+            "method": "standard",
+            "pair": 6,
+            "ms": 4.187439
+          },
+          {
+            "method": "indexed",
+            "pair": 6,
+            "ms": 2.731657
+          },
+          {
+            "method": "indexed",
+            "pair": 7,
+            "ms": 2.848658
+          },
+          {
+            "method": "standard",
+            "pair": 7,
+            "ms": 4.060069
+          },
+          {
+            "method": "standard",
+            "pair": 8,
+            "ms": 4.179295
+          },
+          {
+            "method": "indexed",
+            "pair": 8,
+            "ms": 2.730845
+          },
+          {
+            "method": "indexed",
+            "pair": 9,
+            "ms": 2.863906
+          },
+          {
+            "method": "standard",
+            "pair": 9,
+            "ms": 4.063456
+          },
+          {
+            "method": "standard",
+            "pair": 10,
+            "ms": 4.195876
+          },
+          {
+            "method": "indexed",
+            "pair": 10,
+            "ms": 2.731977
+          },
+          {
+            "method": "indexed",
+            "pair": 11,
+            "ms": 2.869256
+          },
+          {
+            "method": "standard",
+            "pair": 11,
+            "ms": 4.056021
+          },
+          {
+            "method": "standard",
+            "pair": 12,
+            "ms": 4.184995
+          },
+          {
+            "method": "indexed",
+            "pair": 12,
+            "ms": 2.740734
+          },
+          {
+            "method": "indexed",
+            "pair": 13,
+            "ms": 2.849489
+          },
+          {
+            "method": "standard",
+            "pair": 13,
+            "ms": 4.047576
+          },
+          {
+            "method": "standard",
+            "pair": 14,
+            "ms": 4.181489
+          },
+          {
+            "method": "indexed",
+            "pair": 14,
+            "ms": 2.730233
+          },
+          {
+            "method": "indexed",
+            "pair": 15,
+            "ms": 2.852865
+          },
+          {
+            "method": "standard",
+            "pair": 15,
+            "ms": 4.040983
+          },
+          {
+            "method": "standard",
+            "pair": 16,
+            "ms": 4.171359
+          },
+          {
+            "method": "indexed",
+            "pair": 16,
+            "ms": 2.718482
+          },
+          {
+            "method": "indexed",
+            "pair": 17,
+            "ms": 2.868204
+          },
+          {
+            "method": "standard",
+            "pair": 17,
+            "ms": 4.04471
+          },
+          {
+            "method": "standard",
+            "pair": 18,
+            "ms": 4.179405
+          },
+          {
+            "method": "indexed",
+            "pair": 18,
+            "ms": 2.717269
+          },
+          {
+            "method": "indexed",
+            "pair": 19,
+            "ms": 2.842035
+          },
+          {
+            "method": "standard",
+            "pair": 19,
+            "ms": 4.059087
+          },
+          {
+            "method": "standard",
+            "pair": 20,
+            "ms": 4.190245
+          },
+          {
+            "method": "indexed",
+            "pair": 20,
+            "ms": 2.708763
+          },
+          {
+            "method": "indexed",
+            "pair": 21,
+            "ms": 2.842166
+          },
+          {
+            "method": "standard",
+            "pair": 21,
+            "ms": 4.04449
+          },
+          {
+            "method": "standard",
+            "pair": 22,
+            "ms": 4.195094
+          },
+          {
+            "method": "indexed",
+            "pair": 22,
+            "ms": 2.726687
+          },
+          {
+            "method": "indexed",
+            "pair": 23,
+            "ms": 2.837447
+          },
+          {
+            "method": "standard",
+            "pair": 23,
+            "ms": 4.044379
+          }
+        ]
+      }
+    },
+    {
+      "workload": "uint16",
+      "size": 67108864,
+      "stream_bytes": 63792130,
+      "index_bytes": 8200,
+      "sha256": "fe519b6c793173ddbd5861cff59a11b23db1d4522336125832f1da1f8fff0123",
+      "encode": {
+        "median_ms": {
+          "standard": 5.8670565,
+          "indexed": 5.874916
+        },
+        "peak_bytes": {
+          "indexed": 344260612,
+          "standard": 344260612
+        },
+        "samples": [
+          {
+            "method": "standard",
+            "pair": 0,
+            "ms": 5.929856
+          },
+          {
+            "method": "indexed",
+            "pair": 0,
+            "ms": 5.806282
+          },
+          {
+            "method": "indexed",
+            "pair": 1,
+            "ms": 5.929855
+          },
+          {
+            "method": "standard",
+            "pair": 1,
+            "ms": 5.805721
+          },
+          {
+            "method": "standard",
+            "pair": 2,
+            "ms": 5.930156
+          },
+          {
+            "method": "indexed",
+            "pair": 2,
+            "ms": 5.807364
+          },
+          {
+            "method": "indexed",
+            "pair": 3,
+            "ms": 5.935365
+          },
+          {
+            "method": "standard",
+            "pair": 3,
+            "ms": 5.797515
+          },
+          {
+            "method": "standard",
+            "pair": 4,
+            "ms": 5.928182
+          },
+          {
+            "method": "indexed",
+            "pair": 4,
+            "ms": 5.804117
+          },
+          {
+            "method": "indexed",
+            "pair": 5,
+            "ms": 5.952007
+          },
+          {
+            "method": "standard",
+            "pair": 5,
+            "ms": 5.80056
+          },
+          {
+            "method": "standard",
+            "pair": 6,
+            "ms": 5.931538
+          },
+          {
+            "method": "indexed",
+            "pair": 6,
+            "ms": 5.789991
+          },
+          {
+            "method": "indexed",
+            "pair": 7,
+            "ms": 5.943682
+          },
+          {
+            "method": "standard",
+            "pair": 7,
+            "ms": 5.812784
+          },
+          {
+            "method": "standard",
+            "pair": 8,
+            "ms": 5.920247
+          },
+          {
+            "method": "indexed",
+            "pair": 8,
+            "ms": 5.809738
+          },
+          {
+            "method": "indexed",
+            "pair": 9,
+            "ms": 5.939544
+          },
+          {
+            "method": "standard",
+            "pair": 9,
+            "ms": 5.812985
+          },
+          {
+            "method": "standard",
+            "pair": 10,
+            "ms": 5.92155
+          },
+          {
+            "method": "indexed",
+            "pair": 10,
+            "ms": 5.816601
+          },
+          {
+            "method": "indexed",
+            "pair": 11,
+            "ms": 5.954021
+          },
+          {
+            "method": "standard",
+            "pair": 11,
+            "ms": 5.808666
+          },
+          {
+            "method": "standard",
+            "pair": 12,
+            "ms": 5.938922
+          },
+          {
+            "method": "indexed",
+            "pair": 12,
+            "ms": 5.805821
+          },
+          {
+            "method": "indexed",
+            "pair": 13,
+            "ms": 5.94789
+          },
+          {
+            "method": "standard",
+            "pair": 13,
+            "ms": 5.8004
+          },
+          {
+            "method": "standard",
+            "pair": 14,
+            "ms": 5.931258
+          },
+          {
+            "method": "indexed",
+            "pair": 14,
+            "ms": 5.819977
+          },
+          {
+            "method": "indexed",
+            "pair": 15,
+            "ms": 5.94284
+          },
+          {
+            "method": "standard",
+            "pair": 15,
+            "ms": 5.800741
+          },
+          {
+            "method": "standard",
+            "pair": 16,
+            "ms": 5.925638
+          },
+          {
+            "method": "indexed",
+            "pair": 16,
+            "ms": 5.817342
+          },
+          {
+            "method": "indexed",
+            "pair": 17,
+            "ms": 5.932861
+          },
+          {
+            "method": "standard",
+            "pair": 17,
+            "ms": 5.813866
+          },
+          {
+            "method": "standard",
+            "pair": 18,
+            "ms": 5.930036
+          },
+          {
+            "method": "indexed",
+            "pair": 18,
+            "ms": 5.81072
+          },
+          {
+            "method": "indexed",
+            "pair": 19,
+            "ms": 5.930716
+          },
+          {
+            "method": "standard",
+            "pair": 19,
+            "ms": 5.803376
+          },
+          {
+            "method": "standard",
+            "pair": 20,
+            "ms": 5.947448
+          },
+          {
+            "method": "indexed",
+            "pair": 20,
+            "ms": 5.812152
+          },
+          {
+            "method": "indexed",
+            "pair": 21,
+            "ms": 5.942749
+          },
+          {
+            "method": "standard",
+            "pair": 21,
+            "ms": 5.81075
+          },
+          {
+            "method": "standard",
+            "pair": 22,
+            "ms": 5.929044
+          },
+          {
+            "method": "indexed",
+            "pair": 22,
+            "ms": 5.81607
+          },
+          {
+            "method": "indexed",
+            "pair": 23,
+            "ms": 5.936648
+          },
+          {
+            "method": "standard",
+            "pair": 23,
+            "ms": 5.802183
+          }
+        ]
+      },
+      "decode": {
+        "median_ms": {
+          "standard": 4.705154,
+          "indexed": 3.3926119999999997
+        },
+        "peak_bytes": {
+          "indexed": 537444388,
+          "standard": 597001927
+        },
+        "samples": [
+          {
+            "method": "standard",
+            "pair": 0,
+            "ms": 4.753821
+          },
+          {
+            "method": "indexed",
+            "pair": 0,
+            "ms": 3.32042
+          },
+          {
+            "method": "indexed",
+            "pair": 1,
+            "ms": 3.429377
+          },
+          {
+            "method": "standard",
+            "pair": 1,
+            "ms": 4.611762
+          },
+          {
+            "method": "standard",
+            "pair": 2,
+            "ms": 4.74271
+          },
+          {
+            "method": "indexed",
+            "pair": 2,
+            "ms": 3.325389
+          },
+          {
+            "method": "indexed",
+            "pair": 3,
+            "ms": 3.449865
+          },
+          {
+            "method": "standard",
+            "pair": 3,
+            "ms": 4.604108
+          },
+          {
+            "method": "standard",
+            "pair": 4,
+            "ms": 4.737019
+          },
+          {
+            "method": "indexed",
+            "pair": 4,
+            "ms": 3.321091
+          },
+          {
+            "method": "indexed",
+            "pair": 5,
+            "ms": 3.443403
+          },
+          {
+            "method": "standard",
+            "pair": 5,
+            "ms": 4.618575
+          },
+          {
+            "method": "standard",
+            "pair": 6,
+            "ms": 4.735326
+          },
+          {
+            "method": "indexed",
+            "pair": 6,
+            "ms": 3.327884
+          },
+          {
+            "method": "indexed",
+            "pair": 7,
+            "ms": 3.444143
+          },
+          {
+            "method": "standard",
+            "pair": 7,
+            "ms": 4.627742
+          },
+          {
+            "method": "standard",
+            "pair": 8,
+            "ms": 4.746817
+          },
+          {
+            "method": "indexed",
+            "pair": 8,
+            "ms": 3.307285
+          },
+          {
+            "method": "indexed",
+            "pair": 9,
+            "ms": 3.462007
+          },
+          {
+            "method": "standard",
+            "pair": 9,
+            "ms": 4.646508
+          },
+          {
+            "method": "standard",
+            "pair": 10,
+            "ms": 4.757929
+          },
+          {
+            "method": "indexed",
+            "pair": 10,
+            "ms": 3.349365
+          },
+          {
+            "method": "indexed",
+            "pair": 11,
+            "ms": 3.514577
+          },
+          {
+            "method": "standard",
+            "pair": 11,
+            "ms": 4.643763
+          },
+          {
+            "method": "standard",
+            "pair": 12,
+            "ms": 4.783367
+          },
+          {
+            "method": "indexed",
+            "pair": 12,
+            "ms": 3.350296
+          },
+          {
+            "method": "indexed",
+            "pair": 13,
+            "ms": 3.481054
+          },
+          {
+            "method": "standard",
+            "pair": 13,
+            "ms": 4.647059
+          },
+          {
+            "method": "standard",
+            "pair": 14,
+            "ms": 4.786823
+          },
+          {
+            "method": "indexed",
+            "pair": 14,
+            "ms": 3.348683
+          },
+          {
+            "method": "indexed",
+            "pair": 15,
+            "ms": 3.483378
+          },
+          {
+            "method": "standard",
+            "pair": 15,
+            "ms": 4.635297
+          },
+          {
+            "method": "standard",
+            "pair": 16,
+            "ms": 4.780802
+          },
+          {
+            "method": "indexed",
+            "pair": 16,
+            "ms": 3.355847
+          },
+          {
+            "method": "indexed",
+            "pair": 17,
+            "ms": 3.467689
+          },
+          {
+            "method": "standard",
+            "pair": 17,
+            "ms": 4.640126
+          },
+          {
+            "method": "standard",
+            "pair": 18,
+            "ms": 4.760143
+          },
+          {
+            "method": "indexed",
+            "pair": 18,
+            "ms": 3.350827
+          },
+          {
+            "method": "indexed",
+            "pair": 19,
+            "ms": 3.464542
+          },
+          {
+            "method": "standard",
+            "pair": 19,
+            "ms": 4.674982
+          },
+          {
+            "method": "standard",
+            "pair": 20,
+            "ms": 4.772035
+          },
+          {
+            "method": "indexed",
+            "pair": 20,
+            "ms": 3.336229
+          },
+          {
+            "method": "indexed",
+            "pair": 21,
+            "ms": 3.475193
+          },
+          {
+            "method": "standard",
+            "pair": 21,
+            "ms": 4.646989
+          },
+          {
+            "method": "standard",
+            "pair": 22,
+            "ms": 4.761996
+          },
+          {
+            "method": "indexed",
+            "pair": 22,
+            "ms": 3.345848
+          },
+          {
+            "method": "indexed",
+            "pair": 23,
+            "ms": 3.471236
+          },
+          {
+            "method": "standard",
+            "pair": 23,
+            "ms": 4.650776
+          }
+        ]
+      }
+    },
+    {
+      "workload": "uint64",
+      "size": 67108864,
+      "stream_bytes": 12760959,
+      "index_bytes": 8200,
+      "sha256": "3783fa6bc1db7cb93aa81f661225c028cca1d4f5b1769d5167c027ccc863e7a4",
+      "encode": {
+        "median_ms": {
+          "standard": 7.291043999999999,
+          "indexed": 7.2921815
+        },
+        "peak_bytes": {
+          "indexed": 344260612,
+          "standard": 344260612
+        },
+        "samples": [
+          {
+            "method": "standard",
+            "pair": 0,
+            "ms": 7.6088
+          },
+          {
+            "method": "indexed",
+            "pair": 0,
+            "ms": 7.483213
+          },
+          {
+            "method": "indexed",
+            "pair": 1,
+            "ms": 7.617497
+          },
+          {
+            "method": "standard",
+            "pair": 1,
+            "ms": 7.469257
+          },
+          {
+            "method": "standard",
+            "pair": 2,
+            "ms": 7.600004
+          },
+          {
+            "method": "indexed",
+            "pair": 2,
+            "ms": 7.491258
+          },
+          {
+            "method": "indexed",
+            "pair": 3,
+            "ms": 7.574736
+          },
+          {
+            "method": "standard",
+            "pair": 3,
+            "ms": 7.454429
+          },
+          {
+            "method": "standard",
+            "pair": 4,
+            "ms": 7.584174
+          },
+          {
+            "method": "indexed",
+            "pair": 4,
+            "ms": 7.467434
+          },
+          {
+            "method": "indexed",
+            "pair": 5,
+            "ms": 7.589284
+          },
+          {
+            "method": "standard",
+            "pair": 5,
+            "ms": 7.457224
+          },
+          {
+            "method": "standard",
+            "pair": 6,
+            "ms": 7.583603
+          },
+          {
+            "method": "indexed",
+            "pair": 6,
+            "ms": 7.467383
+          },
+          {
+            "method": "indexed",
+            "pair": 7,
+            "ms": 7.588312
+          },
+          {
+            "method": "standard",
+            "pair": 7,
+            "ms": 7.450721
+          },
+          {
+            "method": "standard",
+            "pair": 8,
+            "ms": 7.410034
+          },
+          {
+            "method": "indexed",
+            "pair": 8,
+            "ms": 7.172135
+          },
+          {
+            "method": "indexed",
+            "pair": 9,
+            "ms": 7.292632
+          },
+          {
+            "method": "standard",
+            "pair": 9,
+            "ms": 7.167756
+          },
+          {
+            "method": "standard",
+            "pair": 10,
+            "ms": 7.292522
+          },
+          {
+            "method": "indexed",
+            "pair": 10,
+            "ms": 7.173848
+          },
+          {
+            "method": "indexed",
+            "pair": 11,
+            "ms": 7.291731
+          },
+          {
+            "method": "standard",
+            "pair": 11,
+            "ms": 7.172215
+          },
+          {
+            "method": "standard",
+            "pair": 12,
+            "ms": 7.294707
+          },
+          {
+            "method": "indexed",
+            "pair": 12,
+            "ms": 7.166815
+          },
+          {
+            "method": "indexed",
+            "pair": 13,
+            "ms": 7.289016
+          },
+          {
+            "method": "standard",
+            "pair": 13,
+            "ms": 7.167747
+          },
+          {
+            "method": "standard",
+            "pair": 14,
+            "ms": 7.283185
+          },
+          {
+            "method": "indexed",
+            "pair": 14,
+            "ms": 7.162035
+          },
+          {
+            "method": "indexed",
+            "pair": 15,
+            "ms": 7.303764
+          },
+          {
+            "method": "standard",
+            "pair": 15,
+            "ms": 7.173938
+          },
+          {
+            "method": "standard",
+            "pair": 16,
+            "ms": 7.287232
+          },
+          {
+            "method": "indexed",
+            "pair": 16,
+            "ms": 7.172876
+          },
+          {
+            "method": "indexed",
+            "pair": 17,
+            "ms": 7.282002
+          },
+          {
+            "method": "standard",
+            "pair": 17,
+            "ms": 7.165111
+          },
+          {
+            "method": "standard",
+            "pair": 18,
+            "ms": 7.273195
+          },
+          {
+            "method": "indexed",
+            "pair": 18,
+            "ms": 7.175391
+          },
+          {
+            "method": "indexed",
+            "pair": 19,
+            "ms": 7.290708
+          },
+          {
+            "method": "standard",
+            "pair": 19,
+            "ms": 7.169209
+          },
+          {
+            "method": "standard",
+            "pair": 20,
+            "ms": 7.289566
+          },
+          {
+            "method": "indexed",
+            "pair": 20,
+            "ms": 7.179278
+          },
+          {
+            "method": "indexed",
+            "pair": 21,
+            "ms": 7.30203
+          },
+          {
+            "method": "standard",
+            "pair": 21,
+            "ms": 7.168568
+          },
+          {
+            "method": "standard",
+            "pair": 22,
+            "ms": 7.29663
+          },
+          {
+            "method": "indexed",
+            "pair": 22,
+            "ms": 7.182594
+          },
+          {
+            "method": "indexed",
+            "pair": 23,
+            "ms": 7.29653
+          },
+          {
+            "method": "standard",
+            "pair": 23,
+            "ms": 7.161414
+          }
+        ]
+      },
+      "decode": {
+        "median_ms": {
+          "standard": 3.2997360000000002,
+          "indexed": 2.8013779999999997
+        },
+        "peak_bytes": {
+          "indexed": 537444388,
+          "standard": 567204155
+        },
+        "samples": [
+          {
+            "method": "standard",
+            "pair": 0,
+            "ms": 3.376136
+          },
+          {
+            "method": "indexed",
+            "pair": 0,
+            "ms": 2.743519
+          },
+          {
+            "method": "indexed",
+            "pair": 1,
+            "ms": 2.879376
+          },
+          {
+            "method": "standard",
+            "pair": 1,
+            "ms": 3.254445
+          },
+          {
+            "method": "standard",
+            "pair": 2,
+            "ms": 3.370084
+          },
+          {
+            "method": "indexed",
+            "pair": 2,
+            "ms": 2.748398
+          },
+          {
+            "method": "indexed",
+            "pair": 3,
+            "ms": 2.880628
+          },
+          {
+            "method": "standard",
+            "pair": 3,
+            "ms": 3.257161
+          },
+          {
+            "method": "standard",
+            "pair": 4,
+            "ms": 3.381946
+          },
+          {
+            "method": "indexed",
+            "pair": 4,
+            "ms": 2.740844
+          },
+          {
+            "method": "indexed",
+            "pair": 5,
+            "ms": 2.936875
+          },
+          {
+            "method": "standard",
+            "pair": 5,
+            "ms": 3.256178
+          },
+          {
+            "method": "standard",
+            "pair": 6,
+            "ms": 3.36278
+          },
+          {
+            "method": "indexed",
+            "pair": 6,
+            "ms": 2.753678
+          },
+          {
+            "method": "indexed",
+            "pair": 7,
+            "ms": 2.88173
+          },
+          {
+            "method": "standard",
+            "pair": 7,
+            "ms": 3.250919
+          },
+          {
+            "method": "standard",
+            "pair": 8,
+            "ms": 3.383369
+          },
+          {
+            "method": "indexed",
+            "pair": 8,
+            "ms": 2.752426
+          },
+          {
+            "method": "indexed",
+            "pair": 9,
+            "ms": 2.880829
+          },
+          {
+            "method": "standard",
+            "pair": 9,
+            "ms": 3.25203
+          },
+          {
+            "method": "standard",
+            "pair": 10,
+            "ms": 3.364574
+          },
+          {
+            "method": "indexed",
+            "pair": 10,
+            "ms": 2.757034
+          },
+          {
+            "method": "indexed",
+            "pair": 11,
+            "ms": 2.89247
+          },
+          {
+            "method": "standard",
+            "pair": 11,
+            "ms": 3.261909
+          },
+          {
+            "method": "standard",
+            "pair": 12,
+            "ms": 3.380604
+          },
+          {
+            "method": "indexed",
+            "pair": 12,
+            "ms": 2.720966
+          },
+          {
+            "method": "indexed",
+            "pair": 13,
+            "ms": 2.850531
+          },
+          {
+            "method": "standard",
+            "pair": 13,
+            "ms": 3.220851
+          },
+          {
+            "method": "standard",
+            "pair": 14,
+            "ms": 3.349686
+          },
+          {
+            "method": "indexed",
+            "pair": 14,
+            "ms": 2.717029
+          },
+          {
+            "method": "indexed",
+            "pair": 15,
+            "ms": 2.845722
+          },
+          {
+            "method": "standard",
+            "pair": 15,
+            "ms": 3.231412
+          },
+          {
+            "method": "standard",
+            "pair": 16,
+            "ms": 3.337563
+          },
+          {
+            "method": "indexed",
+            "pair": 16,
+            "ms": 2.724583
+          },
+          {
+            "method": "indexed",
+            "pair": 17,
+            "ms": 2.859719
+          },
+          {
+            "method": "standard",
+            "pair": 17,
+            "ms": 3.232353
+          },
+          {
+            "method": "standard",
+            "pair": 18,
+            "ms": 3.34683
+          },
+          {
+            "method": "indexed",
+            "pair": 18,
+            "ms": 2.726857
+          },
+          {
+            "method": "indexed",
+            "pair": 19,
+            "ms": 2.859137
+          },
+          {
+            "method": "standard",
+            "pair": 19,
+            "ms": 3.223156
+          },
+          {
+            "method": "standard",
+            "pair": 20,
+            "ms": 3.343894
+          },
+          {
+            "method": "indexed",
+            "pair": 20,
+            "ms": 2.726527
+          },
+          {
+            "method": "indexed",
+            "pair": 21,
+            "ms": 2.848567
+          },
+          {
+            "method": "standard",
+            "pair": 21,
+            "ms": 3.219428
+          },
+          {
+            "method": "standard",
+            "pair": 22,
+            "ms": 3.360406
+          },
+          {
+            "method": "indexed",
+            "pair": 22,
+            "ms": 2.709865
+          },
+          {
+            "method": "indexed",
+            "pair": 23,
+            "ms": 2.853146
+          },
+          {
+            "method": "standard",
+            "pair": 23,
+            "ms": 3.210943
+          }
+        ]
+      }
+    },
+    {
+      "workload": "text",
+      "size": 67108864,
+      "stream_bytes": 8844221,
+      "index_bytes": 8200,
+      "sha256": "ac97967fbd7931dfa0958831145fbd815a24d9303dfee22a7683a7ba7891e4a2",
+      "encode": {
+        "median_ms": {
+          "standard": 5.510747,
+          "indexed": 5.5180365
+        },
+        "peak_bytes": {
+          "indexed": 344260612,
+          "standard": 344260612
+        },
+        "samples": [
+          {
+            "method": "standard",
+            "pair": 0,
+            "ms": 5.713826
+          },
+          {
+            "method": "indexed",
+            "pair": 0,
+            "ms": 5.610491
+          },
+          {
+            "method": "indexed",
+            "pair": 1,
+            "ms": 5.730868
+          },
+          {
+            "method": "standard",
+            "pair": 1,
+            "ms": 5.61007
+          },
+          {
+            "method": "standard",
+            "pair": 2,
+            "ms": 5.72064
+          },
+          {
+            "method": "indexed",
+            "pair": 2,
+            "ms": 5.603407
+          },
+          {
+            "method": "indexed",
+            "pair": 3,
+            "ms": 5.740447
+          },
+          {
+            "method": "standard",
+            "pair": 3,
+            "ms": 5.603878
+          },
+          {
+            "method": "standard",
+            "pair": 4,
+            "ms": 5.724757
+          },
+          {
+            "method": "indexed",
+            "pair": 4,
+            "ms": 5.612866
+          },
+          {
+            "method": "indexed",
+            "pair": 5,
+            "ms": 5.534988
+          },
+          {
+            "method": "standard",
+            "pair": 5,
+            "ms": 5.395775
+          },
+          {
+            "method": "standard",
+            "pair": 6,
+            "ms": 5.526442
+          },
+          {
+            "method": "indexed",
+            "pair": 6,
+            "ms": 5.40395
+          },
+          {
+            "method": "indexed",
+            "pair": 7,
+            "ms": 5.531001
+          },
+          {
+            "method": "standard",
+            "pair": 7,
+            "ms": 5.408148
+          },
+          {
+            "method": "standard",
+            "pair": 8,
+            "ms": 5.532894
+          },
+          {
+            "method": "indexed",
+            "pair": 8,
+            "ms": 5.40366
+          },
+          {
+            "method": "indexed",
+            "pair": 9,
+            "ms": 5.516814
+          },
+          {
+            "method": "standard",
+            "pair": 9,
+            "ms": 5.405474
+          },
+          {
+            "method": "standard",
+            "pair": 10,
+            "ms": 5.510021
+          },
+          {
+            "method": "indexed",
+            "pair": 10,
+            "ms": 5.407858
+          },
+          {
+            "method": "indexed",
+            "pair": 11,
+            "ms": 5.521273
+          },
+          {
+            "method": "standard",
+            "pair": 11,
+            "ms": 5.396927
+          },
+          {
+            "method": "standard",
+            "pair": 12,
+            "ms": 5.529368
+          },
+          {
+            "method": "indexed",
+            "pair": 12,
+            "ms": 5.412587
+          },
+          {
+            "method": "indexed",
+            "pair": 13,
+            "ms": 5.517936
+          },
+          {
+            "method": "standard",
+            "pair": 13,
+            "ms": 5.4089
+          },
+          {
+            "method": "standard",
+            "pair": 14,
+            "ms": 5.511103
+          },
+          {
+            "method": "indexed",
+            "pair": 14,
+            "ms": 5.397217
+          },
+          {
+            "method": "indexed",
+            "pair": 15,
+            "ms": 5.517495
+          },
+          {
+            "method": "standard",
+            "pair": 15,
+            "ms": 5.388771
+          },
+          {
+            "method": "standard",
+            "pair": 16,
+            "ms": 5.520912
+          },
+          {
+            "method": "indexed",
+            "pair": 16,
+            "ms": 5.395815
+          },
+          {
+            "method": "indexed",
+            "pair": 17,
+            "ms": 5.527004
+          },
+          {
+            "method": "standard",
+            "pair": 17,
+            "ms": 5.390415
+          },
+          {
+            "method": "standard",
+            "pair": 18,
+            "ms": 5.514709
+          },
+          {
+            "method": "indexed",
+            "pair": 18,
+            "ms": 5.406024
+          },
+          {
+            "method": "indexed",
+            "pair": 19,
+            "ms": 5.518137
+          },
+          {
+            "method": "standard",
+            "pair": 19,
+            "ms": 5.397528
+          },
+          {
+            "method": "standard",
+            "pair": 20,
+            "ms": 5.510391
+          },
+          {
+            "method": "indexed",
+            "pair": 20,
+            "ms": 5.405814
+          },
+          {
+            "method": "indexed",
+            "pair": 21,
+            "ms": 5.532243
+          },
+          {
+            "method": "standard",
+            "pair": 21,
+            "ms": 5.404231
+          },
+          {
+            "method": "standard",
+            "pair": 22,
+            "ms": 5.532513
+          },
+          {
+            "method": "indexed",
+            "pair": 22,
+            "ms": 5.424278
+          },
+          {
+            "method": "indexed",
+            "pair": 23,
+            "ms": 5.534417
+          },
+          {
+            "method": "standard",
+            "pair": 23,
+            "ms": 5.38758
+          }
+        ]
+      },
+      "decode": {
+        "median_ms": {
+          "standard": 4.092420000000001,
+          "indexed": 3.183476
+        },
+        "peak_bytes": {
+          "indexed": 537444388,
+          "standard": 564756675
+        },
+        "samples": [
+          {
+            "method": "standard",
+            "pair": 0,
+            "ms": 4.169085
+          },
+          {
+            "method": "indexed",
+            "pair": 0,
+            "ms": 3.116003
+          },
+          {
+            "method": "indexed",
+            "pair": 1,
+            "ms": 3.235069
+          },
+          {
+            "method": "standard",
+            "pair": 1,
+            "ms": 4.032878
+          },
+          {
+            "method": "standard",
+            "pair": 2,
+            "ms": 4.151081
+          },
+          {
+            "method": "indexed",
+            "pair": 2,
+            "ms": 3.117767
+          },
+          {
+            "method": "indexed",
+            "pair": 3,
+            "ms": 3.255618
+          },
+          {
+            "method": "standard",
+            "pair": 3,
+            "ms": 4.03971
+          },
+          {
+            "method": "standard",
+            "pair": 4,
+            "ms": 4.167311
+          },
+          {
+            "method": "indexed",
+            "pair": 4,
+            "ms": 3.131883
+          },
+          {
+            "method": "indexed",
+            "pair": 5,
+            "ms": 3.248434
+          },
+          {
+            "method": "standard",
+            "pair": 5,
+            "ms": 4.028279
+          },
+          {
+            "method": "standard",
+            "pair": 6,
+            "ms": 4.14513
+          },
+          {
+            "method": "indexed",
+            "pair": 6,
+            "ms": 3.115252
+          },
+          {
+            "method": "indexed",
+            "pair": 7,
+            "ms": 3.242092
+          },
+          {
+            "method": "standard",
+            "pair": 7,
+            "ms": 4.030153
+          },
+          {
+            "method": "standard",
+            "pair": 8,
+            "ms": 4.160187
+          },
+          {
+            "method": "indexed",
+            "pair": 8,
+            "ms": 3.117456
+          },
+          {
+            "method": "indexed",
+            "pair": 9,
+            "ms": 3.244957
+          },
+          {
+            "method": "standard",
+            "pair": 9,
+            "ms": 4.025373
+          },
+          {
+            "method": "standard",
+            "pair": 10,
+            "ms": 4.150349
+          },
+          {
+            "method": "indexed",
+            "pair": 10,
+            "ms": 3.114661
+          },
+          {
+            "method": "indexed",
+            "pair": 11,
+            "ms": 3.250829
+          },
+          {
+            "method": "standard",
+            "pair": 11,
+            "ms": 4.029201
+          },
+          {
+            "method": "standard",
+            "pair": 12,
+            "ms": 4.158715
+          },
+          {
+            "method": "indexed",
+            "pair": 12,
+            "ms": 3.116284
+          },
+          {
+            "method": "indexed",
+            "pair": 13,
+            "ms": 3.24668
+          },
+          {
+            "method": "standard",
+            "pair": 13,
+            "ms": 4.023219
+          },
+          {
+            "method": "standard",
+            "pair": 14,
+            "ms": 4.146582
+          },
+          {
+            "method": "indexed",
+            "pair": 14,
+            "ms": 3.116855
+          },
+          {
+            "method": "indexed",
+            "pair": 15,
+            "ms": 3.244356
+          },
+          {
+            "method": "standard",
+            "pair": 15,
+            "ms": 4.029962
+          },
+          {
+            "method": "standard",
+            "pair": 16,
+            "ms": 4.147284
+          },
+          {
+            "method": "indexed",
+            "pair": 16,
+            "ms": 3.116404
+          },
+          {
+            "method": "indexed",
+            "pair": 17,
+            "ms": 3.253203
+          },
+          {
+            "method": "standard",
+            "pair": 17,
+            "ms": 4.027026
+          },
+          {
+            "method": "standard",
+            "pair": 18,
+            "ms": 4.15596
+          },
+          {
+            "method": "indexed",
+            "pair": 18,
+            "ms": 3.11953
+          },
+          {
+            "method": "indexed",
+            "pair": 19,
+            "ms": 3.245267
+          },
+          {
+            "method": "standard",
+            "pair": 19,
+            "ms": 4.033137
+          },
+          {
+            "method": "standard",
+            "pair": 20,
+            "ms": 4.154798
+          },
+          {
+            "method": "indexed",
+            "pair": 20,
+            "ms": 3.125832
+          },
+          {
+            "method": "indexed",
+            "pair": 21,
+            "ms": 3.25201
+          },
+          {
+            "method": "standard",
+            "pair": 21,
+            "ms": 4.020775
+          },
+          {
+            "method": "standard",
+            "pair": 22,
+            "ms": 4.167732
+          },
+          {
+            "method": "indexed",
+            "pair": 22,
+            "ms": 3.12462
+          },
+          {
+            "method": "indexed",
+            "pair": 23,
+            "ms": 3.243755
+          },
+          {
+            "method": "standard",
+            "pair": 23,
+            "ms": 4.031284
+          }
+        ]
+      }
+    },
+    {
+      "workload": "zeros",
+      "size": 67108864,
+      "stream_bytes": 102402,
+      "index_bytes": 8200,
+      "sha256": "99d306210f5e927bb4c7443a5758371edde455d54ce117a12c26329ea85389a4",
+      "encode": {
+        "median_ms": {
+          "standard": 0.8749795,
+          "indexed": 0.8839064999999999
+        },
+        "peak_bytes": {
+          "indexed": 344260612,
+          "standard": 344260612
+        },
+        "samples": [
+          {
+            "method": "standard",
+            "pair": 0,
+            "ms": 0.879404
+          },
+          {
+            "method": "indexed",
+            "pair": 0,
+            "ms": 0.881337
+          },
+          {
+            "method": "indexed",
+            "pair": 1,
+            "ms": 0.888801
+          },
+          {
+            "method": "standard",
+            "pair": 1,
+            "ms": 0.874113
+          },
+          {
+            "method": "standard",
+            "pair": 2,
+            "ms": 0.875726
+          },
+          {
+            "method": "indexed",
+            "pair": 2,
+            "ms": 0.879874
+          },
+          {
+            "method": "indexed",
+            "pair": 3,
+            "ms": 0.893199
+          },
+          {
+            "method": "standard",
+            "pair": 3,
+            "ms": 0.872671
+          },
+          {
+            "method": "standard",
+            "pair": 4,
+            "ms": 0.838637
+          },
+          {
+            "method": "indexed",
+            "pair": 4,
+            "ms": 0.882088
+          },
+          {
+            "method": "indexed",
+            "pair": 5,
+            "ms": 0.884633
+          },
+          {
+            "method": "standard",
+            "pair": 5,
+            "ms": 0.873572
+          },
+          {
+            "method": "standard",
+            "pair": 6,
+            "ms": 0.874233
+          },
+          {
+            "method": "indexed",
+            "pair": 6,
+            "ms": 0.88318
+          },
+          {
+            "method": "indexed",
+            "pair": 7,
+            "ms": 0.849337
+          },
+          {
+            "method": "standard",
+            "pair": 7,
+            "ms": 0.882339
+          },
+          {
+            "method": "standard",
+            "pair": 8,
+            "ms": 0.846421
+          },
+          {
+            "method": "indexed",
+            "pair": 8,
+            "ms": 0.852212
+          },
+          {
+            "method": "indexed",
+            "pair": 9,
+            "ms": 0.844798
+          },
+          {
+            "method": "standard",
+            "pair": 9,
+            "ms": 0.881337
+          },
+          {
+            "method": "standard",
+            "pair": 10,
+            "ms": 0.859115
+          },
+          {
+            "method": "indexed",
+            "pair": 10,
+            "ms": 0.844176
+          },
+          {
+            "method": "indexed",
+            "pair": 11,
+            "ms": 0.908999
+          },
+          {
+            "method": "standard",
+            "pair": 11,
+            "ms": 0.883371
+          },
+          {
+            "method": "standard",
+            "pair": 12,
+            "ms": 0.88857
+          },
+          {
+            "method": "indexed",
+            "pair": 12,
+            "ms": 0.891206
+          },
+          {
+            "method": "indexed",
+            "pair": 13,
+            "ms": 0.899482
+          },
+          {
+            "method": "standard",
+            "pair": 13,
+            "ms": 0.892278
+          },
+          {
+            "method": "standard",
+            "pair": 14,
+            "ms": 0.898279
+          },
+          {
+            "method": "indexed",
+            "pair": 14,
+            "ms": 0.89407
+          },
+          {
+            "method": "indexed",
+            "pair": 15,
+            "ms": 0.905763
+          },
+          {
+            "method": "standard",
+            "pair": 15,
+            "ms": 0.882319
+          },
+          {
+            "method": "standard",
+            "pair": 16,
+            "ms": 0.859104
+          },
+          {
+            "method": "indexed",
+            "pair": 16,
+            "ms": 0.899431
+          },
+          {
+            "method": "indexed",
+            "pair": 17,
+            "ms": 0.907457
+          },
+          {
+            "method": "standard",
+            "pair": 17,
+            "ms": 0.884773
+          },
+          {
+            "method": "standard",
+            "pair": 18,
+            "ms": 0.842293
+          },
+          {
+            "method": "indexed",
+            "pair": 18,
+            "ms": 0.901615
+          },
+          {
+            "method": "indexed",
+            "pair": 19,
+            "ms": 0.838586
+          },
+          {
+            "method": "standard",
+            "pair": 19,
+            "ms": 0.890915
+          },
+          {
+            "method": "standard",
+            "pair": 20,
+            "ms": 0.897407
+          },
+          {
+            "method": "indexed",
+            "pair": 20,
+            "ms": 0.901295
+          },
+          {
+            "method": "indexed",
+            "pair": 21,
+            "ms": 0.829349
+          },
+          {
+            "method": "standard",
+            "pair": 21,
+            "ms": 0.86735
+          },
+          {
+            "method": "standard",
+            "pair": 22,
+            "ms": 0.816604
+          },
+          {
+            "method": "indexed",
+            "pair": 22,
+            "ms": 0.869134
+          },
+          {
+            "method": "indexed",
+            "pair": 23,
+            "ms": 0.823477
+          },
+          {
+            "method": "standard",
+            "pair": 23,
+            "ms": 0.858374
+          }
+        ]
+      },
+      "decode": {
+        "median_ms": {
+          "standard": 1.5401829999999999,
+          "indexed": 1.1562320000000001
+        },
+        "peak_bytes": {
+          "indexed": 537444388,
+          "standard": 559279691
+        },
+        "samples": [
+          {
+            "method": "standard",
+            "pair": 0,
+            "ms": 1.597481
+          },
+          {
+            "method": "indexed",
+            "pair": 0,
+            "ms": 1.082057
+          },
+          {
+            "method": "indexed",
+            "pair": 1,
+            "ms": 1.206001
+          },
+          {
+            "method": "standard",
+            "pair": 1,
+            "ms": 1.45952
+          },
+          {
+            "method": "standard",
+            "pair": 2,
+            "ms": 1.596399
+          },
+          {
+            "method": "indexed",
+            "pair": 2,
+            "ms": 1.077518
+          },
+          {
+            "method": "indexed",
+            "pair": 3,
+            "ms": 1.220499
+          },
+          {
+            "method": "standard",
+            "pair": 3,
+            "ms": 1.466654
+          },
+          {
+            "method": "standard",
+            "pair": 4,
+            "ms": 1.609263
+          },
+          {
+            "method": "indexed",
+            "pair": 4,
+            "ms": 1.08359
+          },
+          {
+            "method": "indexed",
+            "pair": 5,
+            "ms": 1.21092
+          },
+          {
+            "method": "standard",
+            "pair": 5,
+            "ms": 1.462025
+          },
+          {
+            "method": "standard",
+            "pair": 6,
+            "ms": 1.618852
+          },
+          {
+            "method": "indexed",
+            "pair": 6,
+            "ms": 1.085843
+          },
+          {
+            "method": "indexed",
+            "pair": 7,
+            "ms": 1.21636
+          },
+          {
+            "method": "standard",
+            "pair": 7,
+            "ms": 1.459691
+          },
+          {
+            "method": "standard",
+            "pair": 8,
+            "ms": 1.615756
+          },
+          {
+            "method": "indexed",
+            "pair": 8,
+            "ms": 1.095091
+          },
+          {
+            "method": "indexed",
+            "pair": 9,
+            "ms": 1.224185
+          },
+          {
+            "method": "standard",
+            "pair": 9,
+            "ms": 1.478355
+          },
+          {
+            "method": "standard",
+            "pair": 10,
+            "ms": 1.625534
+          },
+          {
+            "method": "indexed",
+            "pair": 10,
+            "ms": 1.096073
+          },
+          {
+            "method": "indexed",
+            "pair": 11,
+            "ms": 1.229395
+          },
+          {
+            "method": "standard",
+            "pair": 11,
+            "ms": 1.473206
+          },
+          {
+            "method": "standard",
+            "pair": 12,
+            "ms": 1.615695
+          },
+          {
+            "method": "indexed",
+            "pair": 12,
+            "ms": 1.098107
+          },
+          {
+            "method": "indexed",
+            "pair": 13,
+            "ms": 1.22696
+          },
+          {
+            "method": "standard",
+            "pair": 13,
+            "ms": 1.474488
+          },
+          {
+            "method": "standard",
+            "pair": 14,
+            "ms": 1.624222
+          },
+          {
+            "method": "indexed",
+            "pair": 14,
+            "ms": 1.102715
+          },
+          {
+            "method": "indexed",
+            "pair": 15,
+            "ms": 1.233132
+          },
+          {
+            "method": "standard",
+            "pair": 15,
+            "ms": 1.475641
+          },
+          {
+            "method": "standard",
+            "pair": 16,
+            "ms": 1.618531
+          },
+          {
+            "method": "indexed",
+            "pair": 16,
+            "ms": 1.106463
+          },
+          {
+            "method": "indexed",
+            "pair": 17,
+            "ms": 1.226189
+          },
+          {
+            "method": "standard",
+            "pair": 17,
+            "ms": 1.47535
+          },
+          {
+            "method": "standard",
+            "pair": 18,
+            "ms": 1.606469
+          },
+          {
+            "method": "indexed",
+            "pair": 18,
+            "ms": 1.095392
+          },
+          {
+            "method": "indexed",
+            "pair": 19,
+            "ms": 1.220769
+          },
+          {
+            "method": "standard",
+            "pair": 19,
+            "ms": 1.472354
+          },
+          {
+            "method": "standard",
+            "pair": 20,
+            "ms": 1.618211
+          },
+          {
+            "method": "indexed",
+            "pair": 20,
+            "ms": 1.096815
+          },
+          {
+            "method": "indexed",
+            "pair": 21,
+            "ms": 1.220909
+          },
+          {
+            "method": "standard",
+            "pair": 21,
+            "ms": 1.483967
+          },
+          {
+            "method": "standard",
+            "pair": 22,
+            "ms": 1.622719
+          },
+          {
+            "method": "indexed",
+            "pair": 22,
+            "ms": 1.097776
+          },
+          {
+            "method": "indexed",
+            "pair": 23,
+            "ms": 1.240376
+          },
+          {
+            "method": "standard",
+            "pair": 23,
+            "ms": 1.476162
+          }
+        ]
+      }
+    },
+    {
+      "workload": "random",
+      "size": 67108864,
+      "stream_bytes": 67119110,
+      "index_bytes": 8200,
+      "sha256": "2aa8cb6cbb48b33d0ef719b1e67225b8dc71b75cda7ab5a46ccd460006ff9ad7",
+      "encode": {
+        "median_ms": {
+          "standard": 3.930789,
+          "indexed": 3.9429974999999997
+        },
+        "peak_bytes": {
+          "indexed": 344260612,
+          "standard": 344260612
+        },
+        "samples": [
+          {
+            "method": "standard",
+            "pair": 0,
+            "ms": 3.986339
+          },
+          {
+            "method": "indexed",
+            "pair": 0,
+            "ms": 3.851144
+          },
+          {
+            "method": "indexed",
+            "pair": 1,
+            "ms": 3.99212
+          },
+          {
+            "method": "standard",
+            "pair": 1,
+            "ms": 3.85457
+          },
+          {
+            "method": "standard",
+            "pair": 2,
+            "ms": 3.983164
+          },
+          {
+            "method": "indexed",
+            "pair": 2,
+            "ms": 3.866763
+          },
+          {
+            "method": "indexed",
+            "pair": 3,
+            "ms": 3.995056
+          },
+          {
+            "method": "standard",
+            "pair": 3,
+            "ms": 3.853468
+          },
+          {
+            "method": "standard",
+            "pair": 4,
+            "ms": 3.992341
+          },
+          {
+            "method": "indexed",
+            "pair": 4,
+            "ms": 3.858307
+          },
+          {
+            "method": "indexed",
+            "pair": 5,
+            "ms": 3.985989
+          },
+          {
+            "method": "standard",
+            "pair": 5,
+            "ms": 3.861363
+          },
+          {
+            "method": "standard",
+            "pair": 6,
+            "ms": 3.983354
+          },
+          {
+            "method": "indexed",
+            "pair": 6,
+            "ms": 3.857055
+          },
+          {
+            "method": "indexed",
+            "pair": 7,
+            "ms": 3.998873
+          },
+          {
+            "method": "standard",
+            "pair": 7,
+            "ms": 3.853678
+          },
+          {
+            "method": "standard",
+            "pair": 8,
+            "ms": 3.984095
+          },
+          {
+            "method": "indexed",
+            "pair": 8,
+            "ms": 3.863156
+          },
+          {
+            "method": "indexed",
+            "pair": 9,
+            "ms": 3.994184
+          },
+          {
+            "method": "standard",
+            "pair": 9,
+            "ms": 3.852305
+          },
+          {
+            "method": "standard",
+            "pair": 10,
+            "ms": 3.992661
+          },
+          {
+            "method": "indexed",
+            "pair": 10,
+            "ms": 3.869458
+          },
+          {
+            "method": "indexed",
+            "pair": 11,
+            "ms": 3.99211
+          },
+          {
+            "method": "standard",
+            "pair": 11,
+            "ms": 3.865551
+          },
+          {
+            "method": "standard",
+            "pair": 12,
+            "ms": 3.977963
+          },
+          {
+            "method": "indexed",
+            "pair": 12,
+            "ms": 3.861784
+          },
+          {
+            "method": "indexed",
+            "pair": 13,
+            "ms": 3.99205
+          },
+          {
+            "method": "standard",
+            "pair": 13,
+            "ms": 3.859048
+          },
+          {
+            "method": "standard",
+            "pair": 14,
+            "ms": 3.980448
+          },
+          {
+            "method": "indexed",
+            "pair": 14,
+            "ms": 3.85502
+          },
+          {
+            "method": "indexed",
+            "pair": 15,
+            "ms": 4.015374
+          },
+          {
+            "method": "standard",
+            "pair": 15,
+            "ms": 3.880389
+          },
+          {
+            "method": "standard",
+            "pair": 16,
+            "ms": 4.009232
+          },
+          {
+            "method": "indexed",
+            "pair": 16,
+            "ms": 3.888373
+          },
+          {
+            "method": "indexed",
+            "pair": 17,
+            "ms": 4.030973
+          },
+          {
+            "method": "standard",
+            "pair": 17,
+            "ms": 3.880909
+          },
+          {
+            "method": "standard",
+            "pair": 18,
+            "ms": 4.016116
+          },
+          {
+            "method": "indexed",
+            "pair": 18,
+            "ms": 3.897221
+          },
+          {
+            "method": "indexed",
+            "pair": 19,
+            "ms": 4.027628
+          },
+          {
+            "method": "standard",
+            "pair": 19,
+            "ms": 3.877013
+          },
+          {
+            "method": "standard",
+            "pair": 20,
+            "ms": 4.003471
+          },
+          {
+            "method": "indexed",
+            "pair": 20,
+            "ms": 3.900006
+          },
+          {
+            "method": "indexed",
+            "pair": 21,
+            "ms": 4.032577
+          },
+          {
+            "method": "standard",
+            "pair": 21,
+            "ms": 3.883615
+          },
+          {
+            "method": "standard",
+            "pair": 22,
+            "ms": 4.010686
+          },
+          {
+            "method": "indexed",
+            "pair": 22,
+            "ms": 3.889526
+          },
+          {
+            "method": "indexed",
+            "pair": 23,
+            "ms": 4.080417
+          },
+          {
+            "method": "standard",
+            "pair": 23,
+            "ms": 3.882894
+          }
+        ]
+      },
+      "decode": {
+        "median_ms": {
+          "standard": 0.7823549999999999,
+          "indexed": 0.504374
+        },
+        "peak_bytes": {
+          "indexed": 537444388,
+          "standard": 599367507
+        },
+        "samples": [
+          {
+            "method": "standard",
+            "pair": 0,
+            "ms": 0.839147
+          },
+          {
+            "method": "indexed",
+            "pair": 0,
+            "ms": 0.437767
+          },
+          {
+            "method": "indexed",
+            "pair": 1,
+            "ms": 0.601508
+          },
+          {
+            "method": "standard",
+            "pair": 1,
+            "ms": 0.740621
+          },
+          {
+            "method": "standard",
+            "pair": 2,
+            "ms": 0.832044
+          },
+          {
+            "method": "indexed",
+            "pair": 2,
+            "ms": 0.443158
+          },
+          {
+            "method": "indexed",
+            "pair": 3,
+            "ms": 0.574376
+          },
+          {
+            "method": "standard",
+            "pair": 3,
+            "ms": 0.71932
+          },
+          {
+            "method": "standard",
+            "pair": 4,
+            "ms": 0.82519
+          },
+          {
+            "method": "indexed",
+            "pair": 4,
+            "ms": 0.426937
+          },
+          {
+            "method": "indexed",
+            "pair": 5,
+            "ms": 0.571381
+          },
+          {
+            "method": "standard",
+            "pair": 5,
+            "ms": 0.722447
+          },
+          {
+            "method": "standard",
+            "pair": 6,
+            "ms": 0.82446
+          },
+          {
+            "method": "indexed",
+            "pair": 6,
+            "ms": 0.425736
+          },
+          {
+            "method": "indexed",
+            "pair": 7,
+            "ms": 0.571491
+          },
+          {
+            "method": "standard",
+            "pair": 7,
+            "ms": 0.722035
+          },
+          {
+            "method": "standard",
+            "pair": 8,
+            "ms": 0.827806
+          },
+          {
+            "method": "indexed",
+            "pair": 8,
+            "ms": 0.426837
+          },
+          {
+            "method": "indexed",
+            "pair": 9,
+            "ms": 0.577673
+          },
+          {
+            "method": "standard",
+            "pair": 9,
+            "ms": 0.723258
+          },
+          {
+            "method": "standard",
+            "pair": 10,
+            "ms": 0.824539
+          },
+          {
+            "method": "indexed",
+            "pair": 10,
+            "ms": 0.427068
+          },
+          {
+            "method": "indexed",
+            "pair": 11,
+            "ms": 0.575979
+          },
+          {
+            "method": "standard",
+            "pair": 11,
+            "ms": 0.718489
+          },
+          {
+            "method": "standard",
+            "pair": 12,
+            "ms": 0.824089
+          },
+          {
+            "method": "indexed",
+            "pair": 12,
+            "ms": 0.427529
+          },
+          {
+            "method": "indexed",
+            "pair": 13,
+            "ms": 0.571641
+          },
+          {
+            "method": "standard",
+            "pair": 13,
+            "ms": 0.720052
+          },
+          {
+            "method": "standard",
+            "pair": 14,
+            "ms": 0.831623
+          },
+          {
+            "method": "indexed",
+            "pair": 14,
+            "ms": 0.427659
+          },
+          {
+            "method": "indexed",
+            "pair": 15,
+            "ms": 0.569487
+          },
+          {
+            "method": "standard",
+            "pair": 15,
+            "ms": 0.727296
+          },
+          {
+            "method": "standard",
+            "pair": 16,
+            "ms": 0.828216
+          },
+          {
+            "method": "indexed",
+            "pair": 16,
+            "ms": 0.429953
+          },
+          {
+            "method": "indexed",
+            "pair": 17,
+            "ms": 0.575639
+          },
+          {
+            "method": "standard",
+            "pair": 17,
+            "ms": 0.718218
+          },
+          {
+            "method": "standard",
+            "pair": 18,
+            "ms": 0.832424
+          },
+          {
+            "method": "indexed",
+            "pair": 18,
+            "ms": 0.429452
+          },
+          {
+            "method": "indexed",
+            "pair": 19,
+            "ms": 0.568505
+          },
+          {
+            "method": "standard",
+            "pair": 19,
+            "ms": 0.717898
+          },
+          {
+            "method": "standard",
+            "pair": 20,
+            "ms": 0.8357
+          },
+          {
+            "method": "indexed",
+            "pair": 20,
+            "ms": 0.427558
+          },
+          {
+            "method": "indexed",
+            "pair": 21,
+            "ms": 0.56559
+          },
+          {
+            "method": "standard",
+            "pair": 21,
+            "ms": 0.72994
+          },
+          {
+            "method": "standard",
+            "pair": 22,
+            "ms": 0.826663
+          },
+          {
+            "method": "indexed",
+            "pair": 22,
+            "ms": 0.430304
+          },
+          {
+            "method": "indexed",
+            "pair": 23,
+            "ms": 0.566161
+          },
+          {
+            "method": "standard",
+            "pair": 23,
+            "ms": 0.719571
+          }
+        ]
+      }
+    }
+  ]
+}

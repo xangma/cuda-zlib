@@ -27,14 +27,19 @@ Codec calls require a GPU and have no CPU fallback.
 ## Round trip
 
 ```python
-import numpy as np
 import cuda_zlib
 
 data = b"hello" * 1000
 encoded = cuda_zlib.compress_zlib(data, device=0)
-decoded = cuda_zlib.decompress_zlib(encoded, len(data), device=0)
-assert np.asarray(decoded).tobytes() == data
+decoded = cuda_zlib.decompress_zlib_bytes(encoded, len(data), device=0)
+assert decoded == data
 ```
+
+Use `decompress_zlib` for GPU arrays or `decompress_zlib_host` for pinned
+NumPy arrays. For repeated GPU decoding, `compress_zlib(..., return_index=True)`
+returns the standard stream and a separate index. Pass the index to the
+decoder with `index=`. Direct Python bytes output uses CPython development
+headers when available and otherwise copies through pinned memory.
 
 Supply the exact uncompressed byte count when decoding. Inputs and outputs
 are bounded at 256 MiB. Compression must also fit its worst-case encoded

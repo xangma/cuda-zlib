@@ -3,16 +3,63 @@
 The cost of moving data often determines whether CUDA helps. Choose the
 measurement that matches your application.
 
-All benchmarks on this page were measured on a shared RTX 4090 on
-2026-12-19 with [package tree `fd4a826`](src/cuda_zlib). Sizes refer to
-uncompressed data.
+All measurements used a shared RTX 4090 on 2026-12-19. Sizes refer to
+uncompressed data. The two paired comparisons use
+[package tree `5c2ca56`](src/cuda_zlib). The earlier size sweeps and figures use
+[package tree `fd4a826`](benchmarks/sources/fd4a82651a141c68f8af13748b01c79900952a26/src/cuda_zlib).
+Each speedup compares medians from the same experiment.
 
 | Where the data lives | Measurement |
 | --- | --- |
-| Arrays stay on the GPU | [Checked decode latency](#resident-checked-decoding-on-rtx-4090) |
-| Python `bytes` in and out | [Single-stream speedup over CPU zlib](#single-stream-results-on-rtx-4090) and [encoded size](#64-mib-encoded-size) |
+| Arrays stay on the GPU | [Optional chunk index](#indexed-decoding) and [checked decode latency](#resident-checked-decoding-on-rtx-4090) |
+| Python `bytes` in and out | [Direct output](#direct-python-bytes), [CPU comparison](#single-stream-results-on-rtx-4090) and [encoded size](#64-mib-encoded-size) |
 | CPU consumers can use a buffer | [Pinned output and copy costs](#consumer-output-formats-on-rtx-4090) |
 | Many small files | [Batch latency per file](#independent-small-files-on-rtx-4090) |
+
+## Indexed decoding
+
+Median **milliseconds** for 64 MiB cuda-zlib streams with 32 KiB chunks.
+Each pair timed the same GPU-resident stream with and without its index.
+We alternated order for 24 pairs after two warmups. Each checked JIT call
+ended when output and status were ready. Compilation, transfers and
+byte comparisons were outside timing.
+
+| Workload | Standard ms | Indexed ms | Speedup | Standard peak MiB | Indexed peak MiB |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 16-bit counters | 4.705 | 3.393 | 1.39× | 569.3 | 512.5 |
+| 32-bit counters | 2.291 | 1.883 | 1.22× | 545.2 | 512.5 |
+| 64-bit counters | 3.300 | 2.801 | 1.18× | 540.9 | 512.5 |
+| Gaussian float32 | 4.119 | 2.788 | 1.48× | 568.4 | 512.5 |
+| Generated text | 4.092 | 3.183 | 1.29× | 538.6 | 512.5 |
+| Zeros | 1.540 | 1.156 | 1.33× | 533.4 | 512.5 |
+| Random bytes | 0.782 | 0.504 | 1.55× | 571.6 | 512.5 |
+
+Peak scratch is the CUDA pool high-water mark for a warmed call. It excludes
+JAX inputs, outputs and the index. The index adds 8 KiB to the usual two
+metadata words. Producing it changed the median padded encode time by at
+most 0.018 ms at 64 MiB. Each stream matched the ordinary encoder byte
+for byte and decoded with Python zlib. [Encode and decode samples at 1 and 64 MiB](benchmarks/results/rtx4090-indexed-20261219-5c2ca56.json).
+
+## Direct Python bytes
+
+Median **milliseconds** from a host-resident Python zlib level-6 stream
+to fresh Python `bytes`, including upload, validation and download.
+We timed `decompress_zlib_host(...).tobytes()` and `decompress_zlib_bytes`
+in alternating order for 16 pairs after two warmups. Each result was
+checked outside timing. The float32 seed was `20261009`.
+
+| Workload | Output | Pinned then copy ms | Direct ms | Speedup |
+| --- | ---: | ---: | ---: | ---: |
+| Gaussian float32 | 64 KiB | 1.417 | 1.183 | 1.20× |
+| Gaussian float32 | 1 MiB | 1.457 | 1.273 | 1.14× |
+| Gaussian float32 | 64 MiB | 67.254 | 26.283 | 2.56× |
+| 32-bit counters | 64 MiB | 61.236 | 20.356 | 3.01× |
+| Zeros | 64 MiB | 59.366 | 17.792 | 3.34× |
+
+The direct build used CPython development headers. For 64 MiB of float32,
+median minor page faults fell from 16,385 to 545 per call. Direct downloads
+request large pages on Linux for outputs of at least 4 MiB. Results depend
+on the host allocator and kernel configuration. [Paired samples](benchmarks/results/rtx4090-bytes-20261219-5c2ca56.json).
 
 ## Resident checked decoding on RTX 4090
 
@@ -144,7 +191,7 @@ See [workspace limits](README.md#stream-and-memory-limits).
 
 The synthetic inputs are zeros, repeating ASCII request records,
 little-endian unsigned counters, little-endian Gaussian float32 and uniform
-random bytes. The seed was `20261008`. Batches add the file index to that
+random bytes. The seed was `20261008` unless specified. Batches add the file index to that
 seed. The text and zero generators produce identical files within a batch.
 Counters start at zero and wrap at their respective widths. All counters
 are 32-bit unless labeled otherwise. To generate `size` bytes of 16- or
@@ -181,7 +228,9 @@ measured source for each set of figures.
 
 Run from a clean checkout of the desired revision with [CUDA and JAX installed](README.md#installation).
 The recorded source revision is the Git tree ID for `src/cuda_zlib`.
-It should start with `fd4a826`. The commands below time one build.
+Use the tree identified above for the measurement you want to repeat.
+The two paired scripts require the indexed and direct output APIs. To repeat
+the earlier size sweeps at `cb3c0db`, skip those two scripts.
 
 ```sh
 out="$(mktemp -d)"
@@ -189,6 +238,11 @@ export PYTHONPATH=src CUDA_VISIBLE_DEVICES=0 XLA_PYTHON_CLIENT_PREALLOCATE=false
 export CUDA_ZLIB_SOURCE_REVISION="$(git rev-parse HEAD:src/cuda_zlib)"
 export CUDA_ZLIB_WORKSPACE_RETENTION_BYTES=1073741824
 python -c "import cuda_zlib; cuda_zlib.compile_kernels(0)"
+(
+  export XLA_PYTHON_CLIENT_MEM_FRACTION=0.022 CUDA_ZLIB_WORKSPACE_RETENTION_BYTES=773849088
+  python benchmarks/bench_indexed.py --revision "$CUDA_ZLIB_SOURCE_REVISION" --output "$out/indexed.json"
+  python benchmarks/bench_bytes.py --revision "$CUDA_ZLIB_SOURCE_REVISION" --output "$out/bytes.json"
+)
 python benchmarks/profile_resident.py --sizes 65536 1048576 4194304 16777216 67108864 \
   --workloads zeros text uint32 float32 random --seed 20261008 --samples 32 \
   --output "$out/resident.json"

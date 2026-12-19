@@ -1,8 +1,8 @@
 # cuda-zlib
 
 Compress and decompress zlib streams on an NVIDIA GPU using JAX FFI.
-Keep data on the GPU, return it to pinned host memory, or batch independent
-files. Decoding requires the **exact uncompressed byte count**.
+Keep data on the GPU, return a pinned NumPy array or Python `bytes`, or
+batch independent files. Decoding requires the **exact uncompressed byte count**.
 
 Version `0.1.0a1` is experimental. Codec calls require CUDA and have no CPU fallback.
 
@@ -45,6 +45,23 @@ Both functions accept Python `bytes` or a one-dimensional JAX `uint8` array
 on the requested CUDA device. Use a CUDA ordinal or JAX device for `device`.
 They check status and return completed JAX arrays with independent storage.
 
+### Repeated decoding
+
+Keep the optional chunk index on the GPU when you plan to decode a stream
+again. The compressed bytes stay compatible with standard zlib.
+
+```python
+stream, index = cuda_zlib.compress_zlib(data, device=0, return_index=True)
+decoded = cuda_zlib.decompress_zlib(stream, len(data), device=0, index=index)
+assert np.asarray(decoded).tobytes() == data
+```
+
+The index stores the length, status, chunk size and internal byte offsets
+as JAX uint32 values. At 32 KiB per chunk it adds 8 KiB to the usual
+metadata for 64 MiB. Pass the matching index only with its own stream.
+CUDA checks chunk boundaries, independent history and the stream checksum.
+For external streams, omit `index`.
+
 ### Host output
 
 ```python
@@ -54,13 +71,20 @@ import cuda_zlib
 data = b"hello" * 1000
 stream = cuda_zlib.compress_zlib_host(data, device=0)
 assert zlib.decompress(memoryview(stream)) == data
-host = cuda_zlib.decompress_zlib_host(zlib.compress(data), len(data), device=0)
+payload = zlib.compress(data)
+host = cuda_zlib.decompress_zlib_host(payload, len(data), device=0)
 assert memoryview(host) == data
+assert cuda_zlib.decompress_zlib_bytes(payload, len(data), device=0) == data
 ```
 
-The host APIs return read-only, contiguous NumPy `uint8` arrays. Nonempty
+Both host array functions return read-only, contiguous NumPy `uint8` arrays. Nonempty
 results use pinned memory. `memoryview(host)` and `np.frombuffer(host, dtype=...)`
 share that storage and keep it alive. `host.tobytes()` makes a separate copy.
+
+For Python `bytes`, use `decompress_zlib_bytes`. On CPython with development
+headers available at build time, it downloads into the new object directly.
+Linux may use large pages for the allocation. Builds without the headers
+copy through pinned memory.
 
 The [file example](examples/decompress_file.py) validates a complete stream
 and writes a memoryview without overwriting an existing file.
@@ -117,6 +141,11 @@ status is zero.** Within compiled code, use `jax.lax.cond` to skip processing
 failed results and return the status. These byte operations have no
 automatic differentiation rule.
 
+To keep the stream on the GPU inside `jax.jit`, pass `return_index=True`
+to `compress_zlib_padded`. The returned metadata includes the index.
+Pass it as `index=metadata` to `decompress_zlib_checked` with the entire zero-padded
+buffer. Check both statuses before using the result.
+
 <details>
 <summary>Keep batch lengths on the GPU</summary>
 
@@ -155,7 +184,8 @@ and omit `encoded_metadata`. Decoded bytes are packed without padding.
 - The decoder accepts one RFC 1950 zlib stream with stored, fixed or
   dynamic DEFLATE blocks. It checks the header, window, exact lengths and
   Adler-32 checksum. It rejects gzip, raw DEFLATE, preset dictionaries,
-  concatenated streams and trailing bytes.
+  concatenated streams and trailing bytes. With an index it also accepts the
+  zero padding of the matching fixed-capacity buffer.
 - Inputs and outputs are each bounded at **256 MiB**, including batch totals.
   Compression requires the worst-case encoded size to fit. The default
   chunk size is 32 KiB, configurable from 256 to 65,535 bytes. Each chunk
@@ -171,8 +201,10 @@ The CUDA workspace pool retains freed pages for reuse. Its default 1 GiB
 release threshold allows higher peak usage. Set
 `CUDA_ZLIB_WORKSPACE_RETENTION_BYTES=0` before loading the backend to
 disable retention. After calls complete, `workspace_pool_stats(device)`
-reports live and reserved bytes and `trim_workspace_pool(device)` requests
-release of unused pages.
+reports live, reserved and peak scratch bytes. Use `reset_peak=True` before
+a measurement and read `peak_used_bytes` after the call completes. This
+sums per-pool peaks and excludes JAX inputs and outputs.
+`trim_workspace_pool(device)` requests release of unused pages.
 
 Synchronous calls raise `CodecError` for malformed input, failed integrity
 checks or codec limits, `UnsupportedStream` for unsupported wrapper features
@@ -180,16 +212,18 @@ and `BackendUnavailable` for device or native backend failures.
 
 ## Performance
 
-On an RTX 4090, [checked decoding](BENCHMARKS.md#resident-checked-decoding-on-rtx-4090)
-of 64 MiB of counters took **3.91 ms** for 16-bit values, **2.22 ms** for
-32-bit values and **2.34 ms** for 64-bit values. Generated text took
-**3.14 ms** and Gaussian float32 took **4.24 ms**. Medians use stdlib
-zlib level-6 streams with input and output on the GPU.
+On an RTX 4090, [indexed decoding](BENCHMARKS.md#indexed-decoding)
+of 64 MiB of GPU-resident float32 data took **2.79 ms** with the index
+and **4.12 ms** without it. For 32-bit counters, the medians were
+**1.88 ms** and **2.29 ms**. Both used cuda-zlib streams with 32 KiB chunks.
 
-For applications using host data, see the
-[CPU comparisons](BENCHMARKS.md#single-stream-results-on-rtx-4090),
-[output formats](BENCHMARKS.md#consumer-output-formats-on-rtx-4090) and
-[batch results](BENCHMARKS.md#independent-small-files-on-rtx-4090).
+With Python zlib level-6 streams and fresh Python `bytes` output,
+[direct downloads](BENCHMARKS.md#direct-python-bytes) took **26.28 ms**
+for 64 MiB of float32 data, including transfers and validation.
+
+See [GPU-resident decoding by input size](BENCHMARKS.md#resident-checked-decoding-on-rtx-4090),
+[CPU comparisons](BENCHMARKS.md#single-stream-results-on-rtx-4090)
+and [batch results](BENCHMARKS.md#independent-small-files-on-rtx-4090).
 
 ## Validation
 

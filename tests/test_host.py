@@ -10,7 +10,8 @@ import zlib
 import numpy as np
 import pytest
 
-from cuda_zlib import CodecError, compress_zlib, compress_zlib_host, decompress_zlib_host
+from cuda_zlib import (CodecError, compress_zlib, compress_zlib_host,
+                       decompress_zlib_bytes, decompress_zlib_host)
 
 
 @pytest.fixture(scope="module")
@@ -166,3 +167,37 @@ def test_host_memoryview_survives_gc_and_subsequent_decode(
     gc.collect()
     assert view.readonly
     assert view == memoryview(raw)
+
+
+@pytest.mark.parametrize("size", [0, 1, 257, 1 << 20, (4 << 20) + 17])
+@pytest.mark.parametrize("resident", [False, True])
+def test_direct_bytes(cuda_device, forbid_cpu_inflation, size, resident):
+    raw = _raw(size)
+    stream = _input(zlib.compress(raw), resident, cuda_device)
+    result = decompress_zlib_bytes(stream, size, cuda_device)
+    assert type(result) is bytes and result == raw
+    other = bytes([143]) * size
+    assert decompress_zlib_bytes(zlib.compress(other), size, cuda_device) == other
+    assert result == raw
+
+
+def test_bytes_download_fallback_and_checksum(cuda_device, monkeypatch):
+    from cuda_zlib import _ffi
+    raw = _raw(65537)
+    stream = zlib.compress(raw)
+    invalid = stream[:-1] + bytes([stream[-1] ^ 1])
+    with pytest.raises(CodecError, match="Adler32 mismatch"):
+        decompress_zlib_bytes(invalid, len(raw), cuda_device)
+    monkeypatch.setattr(_ffi, "bytes_download", lambda device: None)
+    assert decompress_zlib_bytes(stream, len(raw), cuda_device) == raw
+
+
+def test_bytes_threads_keep_output_alive(cuda_device):
+    from concurrent.futures import ThreadPoolExecutor
+    raws = [_raw(65537) + bytes([i]) for i in range(8)]
+
+    def decode(raw):
+        return decompress_zlib_bytes(zlib.compress(raw), len(raw), cuda_device)
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        assert list(pool.map(decode, raws)) == raws

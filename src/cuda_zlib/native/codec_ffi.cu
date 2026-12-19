@@ -3,6 +3,12 @@
 
 // Fresh CUDA codec execution on the stream supplied by XLA. Generated headers
 // contain the unchanged CUDA_SOURCE strings, with no host codec implementation.
+#ifdef CUDA_ZLIB_PYTHON
+#include <Python.h>
+#include <sys/mman.h>
+#include <unistd.h>
+#endif
+
 #include <cuda_runtime.h>
 #include <cuda/atomic>
 #include <cuda.h>
@@ -62,6 +68,7 @@ enum Status : U32 {
   kAdlerMismatch = 21,
   kCompressionOverflow = 22,
   kInvalidBounds = 23,
+  kInvalidIndex = 24,
 };
 
 #include "batch_encode.cuh"
@@ -76,6 +83,9 @@ enum Status : U32 {
 // Driver symbols are resolved from the real driver, never the toolkit stub.
 // These process-lifetime objects deliberately make no CUDA calls at teardown.
 struct Driver {
+  decltype(&cuDevicePrimaryCtxRetain) retain_primary = nullptr;
+  decltype(&cuDevicePrimaryCtxRelease) release_primary = nullptr;
+  decltype(&cuDeviceGet) device_get = nullptr;
   decltype(&cuStreamGetCtx) stream_context = nullptr;
   decltype(&cuCtxGetCurrent) current_context = nullptr;
   decltype(&cuCtxGetDevice) context_device = nullptr;
@@ -89,6 +99,9 @@ struct Driver {
     if (!handle) return;
 #define LOAD_DRIVER(member, symbol) \
     member = reinterpret_cast<decltype(member)>(dlsym(handle, symbol))
+    LOAD_DRIVER(retain_primary, "cuDevicePrimaryCtxRetain");
+    LOAD_DRIVER(release_primary, "cuDevicePrimaryCtxRelease_v2");
+    LOAD_DRIVER(device_get, "cuDeviceGet");
     LOAD_DRIVER(stream_context, "cuStreamGetCtx");
     LOAD_DRIVER(current_context, "cuCtxGetCurrent");
     LOAD_DRIVER(context_device, "cuCtxGetDevice");
@@ -188,13 +201,13 @@ cudaError_t GetPool(CUcontext context, cudaMemPool_t* result,
   return cudaSuccess;
 }
 
-cudaError_t InspectPools(int device, U64* stats, bool trim) {
+cudaError_t InspectPools(int device, U64* stats, bool trim, bool reset_peak = false) {
   std::vector<Pool> pools;
   {
     PoolRegistry& registry = Pools();
     std::lock_guard<std::mutex> lock(registry.mutex);
     stats[0] = registry.retention;
-    stats[1] = stats[2] = stats[3] = 0;
+    stats[1] = stats[2] = stats[3] = stats[4] = 0;
     for (const Pool& pool : registry.pools)
       if (pool.device == device) pools.push_back(pool);
   }
@@ -212,6 +225,13 @@ cudaError_t InspectPools(int device, U64* stats, bool trim) {
         pool.handle, cudaMemPoolAttrReservedMemCurrent, &reserved));
     CUDA_TRY(cudaMemPoolGetAttribute(
         pool.handle, cudaMemPoolAttrUsedMemCurrent, &used));
+    U64 peak;
+    CUDA_TRY(cudaMemPoolGetAttribute(pool.handle, cudaMemPoolAttrUsedMemHigh, &peak));
+    if (reset_peak) {
+      U64 zero = 0;
+      CUDA_TRY(cudaMemPoolSetAttribute(pool.handle, cudaMemPoolAttrUsedMemHigh, &zero));
+    }
+    stats[4] += peak;
     stats[1] += reserved;
     stats[2] += used;
     ++stats[3];
@@ -411,7 +431,7 @@ cudaError_t ReadWords(cudaStream_t stream, const U32* device, U32* host,
 // No invalid or unwritten chunk size can reach packing after an encoder error.
 __global__ void CompressionPrefix(const U32* sizes, const U32* status,
                                   U32 chunks, U32 slot_bytes, U64 capacity,
-                                  U64* ends, U32* metadata) {
+                                  U64* ends, U32* metadata, U32 chunk_bytes) {
   if (blockIdx.x || threadIdx.x) return;
   metadata[0] = 0;
   metadata[1] = 0;
@@ -426,7 +446,9 @@ __global__ void CompressionPrefix(const U32* sizes, const U32* status,
     }
     total += sizes[i];
     ends[i] = total - 6;
+    if (chunk_bytes && i + 1 < chunks) metadata[3 + i] = U32(total - 4);
   }
+  if (chunk_bytes) metadata[2] = chunk_bytes;
   metadata[0] = U32(total);
 }
 
@@ -691,6 +713,9 @@ cudaError_t Compress(cudaStream_t stream, std::int64_t chunk_bytes,
       size + U64(chunks) * 5 + 6 > kMaxBytes ||
       capacity != size + U64(chunks) * 5 + 6)
     return SetStatus(stream, result, kInvalidBounds, true);
+  const bool indexed = metadata->element_count() != 2;
+  if (indexed && metadata->element_count() != chunks + 2)
+    return SetStatus(stream, result, kInvalidBounds, true);
   const U32 slot_bytes = (chunk * 9 + 7) / 8 + 16;
   U8* scratch = nullptr;
   U32 *tokens = nullptr, *sizes = nullptr, *status = nullptr, *adler = nullptr;
@@ -706,12 +731,12 @@ cudaError_t Compress(cudaStream_t stream, std::int64_t chunk_bytes,
   if (size <= 65536) {
     SmallFinish<<<1, 256, 0, stream>>>(
         input.typed_data(), U32(size), chunks, slot_bytes, scratch, sizes,
-        status, output->typed_data(), U32(capacity), result);
+        status, output->typed_data(), U32(capacity), result, indexed ? chunk : 0);
     return cudaGetLastError();
   }
   CUDA_TRY(workspace.Allocate(&ends, chunks));
   CompressionPrefix<<<1, 1, 0, stream>>>(sizes, status, chunks, slot_bytes,
-                                         capacity, ends, result);
+                                         capacity, ends, result, indexed ? chunk : 0);
   CUDA_TRY(cudaGetLastError());
   std::array<U32, 2> host{};
   CUDA_TRY(ReadWords(stream, result, host.data(), host.size()));
@@ -731,6 +756,38 @@ cudaError_t Compress(cudaStream_t stream, std::int64_t chunk_bytes,
   CUDA_TRY(cudaGetLastError());
   encoder::write_wrapper<<<1, 1, 0, stream>>>(
       output->typed_data(), U64(host[0]), adler);
+  return cudaGetLastError();
+}
+
+cudaError_t FinishDecode(cudaStream_t stream, Workspace& workspace,
+                         U32 expected, U32* roots, U32* alternate, U32 rounds,
+                         U32* groups, checksum::DecodeState* decode_state,
+                         U8* output, U32* actual, const U32* wanted,
+                         U32* result, const U32* fast_metadata = nullptr,
+                         const U8* input = nullptr, const U32* index = nullptr,
+                         U32 chunks = 0) {
+  const U32 refine_grid = std::max<U32>(
+      1, std::min<U32>(16384, (expected + 255) / 256));
+  for (U32 round = 0; round < rounds; ++round) {
+    checksum::refine_roots<<<refine_grid, 256, 0, stream>>>(
+        roots, alternate, expected, decode_state, RefinementHops(round), groups);
+    CUDA_TRY(cudaGetLastError());
+    RefinementStatus<<<1, 1, 0, stream>>>(decode_state, round + 1 == rounds);
+    CUDA_TRY(cudaGetLastError());
+  }
+  const U32 parts = std::max<U32>(1, (expected + 4095) / 4096);
+  U64 *partial_a = nullptr, *partial_b = nullptr;
+  CUDA_TRY(workspace.Allocate(&partial_a, parts));
+  CUDA_TRY(workspace.Allocate(&partial_b, parts));
+  checksum::write_adler_parts<<<parts, 256, 0, stream>>>(
+      roots, alternate, output, expected, partial_a, partial_b,
+      decode_state, input, index, chunks);
+  CUDA_TRY(cudaGetLastError());
+  checksum::adler_finish<<<1, 256, 0, stream>>>(
+      partial_a, partial_b, parts, expected, actual, decode_state);
+  CUDA_TRY(cudaGetLastError());
+  VerifyDecompression<<<1, 1, 0, stream>>>(
+      decode_state, actual, wanted, result, fast_metadata);
   return cudaGetLastError();
 }
 
@@ -1102,36 +1159,16 @@ cudaError_t Decompress(cudaStream_t stream, std::int64_t max_candidates,
   EmissionStatus<<<1, 256, 0, stream>>>(emission, blocks, decode_state, prefix,
       replay.groups, replay.target_limit);
   CUDA_TRY(cudaGetLastError());
-  const U32 refine_grid = std::max<U32>(
-      1, std::min<U32>(16384, (expected + 255) / 256));
-  for (U32 round = 0; round < rounds; ++round) {
-    checksum::refine_roots<<<refine_grid, 256, 0, stream>>>(
-        roots, alternate, expected, decode_state, RefinementHops(round), replay.groups);
-    CUDA_TRY(cudaGetLastError());
-    RefinementStatus<<<1, 1, 0, stream>>>(decode_state, round + 1 == rounds);
-    CUDA_TRY(cudaGetLastError());
-  }
-  const U32 parts = std::max<U32>(1, (expected + 4095) / 4096);
-  U64 *partial_a = nullptr, *partial_b = nullptr;
-  CUDA_TRY(workspace.Allocate(&partial_a, parts));
-  CUDA_TRY(workspace.Allocate(&partial_b, parts));
-  checksum::write_adler_parts<<<parts, 256, 0, stream>>>(
-      roots, alternate, output->typed_data(), expected, partial_a, partial_b,
-      decode_state);
-  CUDA_TRY(cudaGetLastError());
-  checksum::adler_finish<<<1, 256, 0, stream>>>(
-      partial_a, partial_b, parts, expected, control + 2, decode_state);
-  CUDA_TRY(cudaGetLastError());
-  VerifyDecompression<<<1, 1, 0, stream>>>(
-      decode_state, control + 2, framing + 2, result, fast_metadata);
+  CUDA_TRY(FinishDecode(stream, workspace, expected, roots, alternate, rounds,
+                        replay.groups, decode_state, output->typed_data(),
+                        control + 2, framing + 2, result, fast_metadata));
   if (parallel_small) {
-    CUDA_TRY(cudaGetLastError());
     // On a rejected header, overflow or decode error, retry the original
     // stream with the full block budget and original error precedence.
     // The retry checks the completed status entirely on the device.
     return decode_small(true);
   }
-  return cudaGetLastError();
+  return cudaSuccess;
 }
 
 ffi::Error RuntimeError(cudaError_t error) {
@@ -1142,12 +1179,13 @@ ffi::Error RuntimeError(cudaError_t error) {
 
 template <typename Function>
 ffi::Error Execute(cudaStream_t stream, ffi::ResultBuffer<ffi::U32> metadata,
-                    Function&& function, std::size_t files = 0) {
+                    Function&& function, std::size_t files = 0, bool allow_index = false) {
   try {
     // A malformed ABI result cannot safely receive the normal metadata status.
     const auto dims = metadata->dimensions();
     if (files ? (dims.size() != 2 || dims[0] != files || dims[1] != 2) :
-                (!IsVector(*metadata) || metadata->element_count() != 2))
+                (!IsVector(*metadata) || metadata->element_count() < 2 ||
+                 (!allow_index && metadata->element_count() != 2)))
       return ffi::Error::InvalidArgument(files ?
           "batch codec metadata must have shape (files, 2)" :
           "codec metadata must have shape (2,)");
@@ -1169,7 +1207,7 @@ ffi::Error CompressImpl(cudaStream_t stream, std::int64_t chunk_bytes,
                          ffi::ResultBuffer<ffi::U32> metadata) {
   return Execute(stream, metadata, [&](Workspace& workspace) {
     return Compress(stream, chunk_bytes, input, output, metadata, workspace);
-  });
+  }, 0, true);
 }
 
 ffi::Error DecompressImpl(cudaStream_t stream, std::int64_t max_candidates,
@@ -1179,6 +1217,180 @@ ffi::Error DecompressImpl(cudaStream_t stream, std::int64_t max_candidates,
   return Execute(stream, metadata, [&](Workspace& workspace) {
     return Decompress(stream, max_candidates, max_blocks, input, output,
                       metadata, workspace);
+  });
+}
+
+// Metadata is [encoded bytes, status, chunk bytes, start of chunk 1, ...].
+// Offsets are absolute byte positions in the zlib stream. The first start
+// and last end are implicit, so no untrusted index can skip a prefix or tail.
+__global__ void IndexedHeader(const U8* input, U32 capacity, const U32* index,
+                              U32 chunks, U32 expected, U32* control,
+                              checksum::DecodeState* state) {
+  if (threadIdx.x) return;
+  const U32 size = index[0], chunk = index[2];
+  U32 error = kInvalidIndex;
+  if (!index[1] && size >= 8 && size <= capacity &&
+      (capacity == size || capacity == expected + chunks * 5 + 6) &&
+      chunk >= 256 && chunk <= 65535 &&
+      chunks == max(1u, (expected + chunk - 1) / chunk)) {
+    // The independent-chunk encoder always writes this RFC 1950 header.
+    error = (input[0] == 0x78 && input[1] == 0x01) ? 0 : kInvalidHeader;
+    control[1] = (U32(input[size - 4]) << 24) | (U32(input[size - 3]) << 16) |
+                 (U32(input[size - 2]) << 8) | U32(input[size - 1]);
+  }
+  control[0] = chunks;
+  *state = {error, 0, 0, 0, 0, 0};
+}
+
+// Every chunk owns disjoint output and token ranges even when its input
+// offsets are corrupt. Round the token stride up for the parser's uint4 stores.
+__global__ void IndexedParse(const U8* input, U32 capacity, const U32* index, U32 expected,
+                             const checksum::DecodeState* state, U32* tokens,
+                             U32* counts, U32* status, U32* roots) {
+  if (state->status) return;
+  const U32 i = blockIdx.x, stride = index[2], prefix = i * stride;
+  const U32 size = min(stride, expected - prefix);
+  const bool last = i + 1 == gridDim.x;
+  const U32 begin = i ? index[i + 2] : 2;
+  const U32 end = last ? index[0] - 4 : index[i + 3];
+  if (!threadIdx.x) {
+    counts[i] = 0;
+    status[i + gridDim.x] = 0;
+    status[i] = kInvalidIndex;
+  }
+  if (begin < 2 || begin >= end || end > index[0] - 4 || end - begin > size + 5)
+    return;
+  // Only the encoder's zero-padded capacity is valid beyond the stream.
+  if (capacity > index[0]) {
+    U32 trailing = 0;
+    for (U32 pos = index[0] + i * 32 + threadIdx.x; pos < capacity; pos += gridDim.x * 32)
+      trailing |= input[pos];
+    if (__any_sync(0xffffffffu, trailing)) return;
+  }
+  const U8* data = input + begin;
+  const U32 bytes = end - begin;
+  if ((data[0] & 1) != last) return;
+  const U32 type = (data[0] >> 1) & 3;
+  if (type == 0) {
+    if (bytes != size + 5 || (data[1] | (U32(data[2]) << 8)) != size ||
+        (data[3] | (U32(data[4]) << 8)) != (size ^ 65535u)) return;
+    // The encoder always chooses stored on a tie. At full capacity every
+    // chunk is stored, so the checksum kernel can gather directly.
+    if (index[0] != expected + 5 * gridDim.x + 6) {
+      for (U32 j = threadIdx.x; j < size; j += 32)
+        roots[prefix + j] = 0x80000000u | data[j + 5];
+    }
+    if (!threadIdx.x) status[i] = 0;
+    return;
+  }
+  if (type == 3 || bytes == size + 5) return;
+  __shared__ decoder::DecodeTables tables;
+  __shared__ decoder::ReplayTrees trees;
+  U32* words = tokens + i * ((stride + 3) & ~3u);
+  decoder::BlockInfo info = {};
+  if (type == 2) {
+    info = decoder::describe_dynamic_warp(
+        data, bytes, 0, size, words, size, tables, trees);
+    __syncwarp();
+  }
+  if (threadIdx.x) return;
+  if (!info.end) {
+    info = decoder::parse_block<false, true, 0, true>(
+        data, bytes, 0, size, 0, nullptr, tables, 32768, 0, words, size);
+  }
+  if (info.status || info.size != size || info.external > size ||
+      (size && !info.external)) return;
+  const U64 bits = U64(bytes) * 8;
+  if (last ? (info.end + 7) / 8 != bytes :
+             !decoder::empty_stored_gap(data, bits, info.end, bits)) return;
+  status[i] = 0;
+  counts[i] = info.external;
+}
+
+// Replay checks distances against the current chunk's own history. Dense
+// matches use several warps, while literal-heavy chunks use just one.
+template <U32 Width>
+__global__ void IndexedEmit(const U32* index, U32 expected,
+                            const checksum::DecodeState* state, const U32* tokens,
+                            const U32* counts, U32* status, U32* roots, U32* groups) {
+  if (state->status) return;
+  const U32 i = blockIdx.x, count = counts[i];
+  if (!count) return;
+  const U32 stride = index[2], prefix = i * stride;
+  const U32 size = min(stride, expected - prefix);
+  if ((size >= decoder::DENSE_BYTES_PER_TOKEN * count) != (Width > 1)) return;
+  const U32* words = tokens + i * ((stride + 3) & ~3u);
+  if constexpr (Width > 1) {
+    // One literal followed by copies at distance one (and possibly
+    // identical tail literals) needs no backward links or refinement.
+    if (count <= blockDim.x && words[0] < 256) {
+      const U32 token = threadIdx.x < count ? words[threadIdx.x] : words[0];
+      if (__syncthreads_and(token == words[0] || (token >> 16) == 1)) {
+        for (U32 j = threadIdx.x; j < size; j += blockDim.x)
+          roots[prefix + j] = 0x80000000u | words[0];
+        return;
+      }
+    }
+  } else {
+    if (count >= 32 && decoder::has_match_runs(words)) {
+      decoder::replay_tokens<1, true, true, true>(words, count, prefix, size, 32768,
+          roots, status + i, gridDim.x, groups, true);
+      return;
+    }
+    if (size - count <= size / 32) {
+      decoder::replay_tokens<1, true, false, true>(words, count, prefix, size, 32768,
+          roots, status + i, gridDim.x, groups, true);
+      return;
+    }
+  }
+  decoder::replay_tokens<Width, false, false, true>(words, count, prefix, size, 32768,
+      roots, status + i, gridDim.x, nullptr, false);
+}
+
+ffi::Error DecompressIndexedImpl(cudaStream_t stream, ffi::Buffer<ffi::U8> input,
+                                 ffi::Buffer<ffi::U32> index,
+                                 ffi::ResultBuffer<ffi::U8> output,
+                                 ffi::ResultBuffer<ffi::U32> metadata) {
+  return Execute(stream, metadata, [&](Workspace& workspace) -> cudaError_t {
+    if (!IsVector(input) || !IsVector(index) || !IsVector(*output) ||
+        input.element_count() > kMaxBytes || output->element_count() > kMaxBytes ||
+        index.element_count() < 3 || index.element_count() > (kMaxBlocks + 1) / 2 + 2)
+      return cudaErrorInvalidValue;
+    const U32 chunks = U32(index.element_count()) - 2;
+    const U32 expected = U32(output->element_count());
+    const U32* offsets = index.typed_data();
+    if (expected) CUDA_TRY(cudaMemsetAsync(output->typed_data(), 0, expected, stream));
+    U32 *roots, *tokens, *counts, *status, *control, *groups;
+    checksum::DecodeState* state;
+    CUDA_TRY(workspace.Allocate(&state, 1));
+    CUDA_TRY(workspace.Allocate(&control, 3));
+    CUDA_TRY(workspace.Allocate(&counts, chunks));
+    CUDA_TRY(workspace.Allocate(&status, 2 * chunks));
+    CUDA_TRY(workspace.Allocate(&tokens, expected + 3 * chunks));
+    CUDA_TRY(workspace.Allocate(&roots, expected));
+    const U32 words = (expected + 1023) / 1024;
+    CUDA_TRY(workspace.Allocate(&groups, words));
+    CUDA_TRY(cudaMemsetAsync(groups, 0, words * sizeof(U32), stream));
+    IndexedHeader<<<1, 1, 0, stream>>>(input.typed_data(), U32(input.element_count()),
+                                       offsets, chunks, expected, control, state);
+    CUDA_TRY(cudaGetLastError());
+    IndexedParse<<<chunks, 32, 0, stream>>>(input.typed_data(), U32(input.element_count()),
+        offsets, expected, state, tokens, counts, status, roots);
+    CUDA_TRY(cudaGetLastError());
+    IndexedEmit<1><<<chunks, 32, 0, stream>>>(
+        offsets, expected, state, tokens, counts, status, roots, groups);
+    CUDA_TRY(cudaGetLastError());
+    constexpr U32 wide = decoder::REPLAY_LANES;
+    IndexedEmit<wide><<<chunks, 32 * wide, 0, stream>>>(
+        offsets, expected, state, tokens, counts, status, roots, groups);
+    CUDA_TRY(cudaGetLastError());
+    EmissionStatus<<<1, 256, 0, stream>>>(status, control, state, nullptr, nullptr, 0);
+    CUDA_TRY(cudaGetLastError());
+    // Links cannot cross a chunk. The token plane is free after replay.
+    return FinishDecode(stream, workspace, expected, roots, tokens,
+                        RefinementRounds(std::min(expected, 65535u)), groups, state,
+                        output->typed_data(), control + 2, control + 1,
+                        metadata->typed_data(), nullptr, input.typed_data(), offsets, chunks);
   });
 }
 
@@ -1294,6 +1506,68 @@ ffi::Error DecompressBatchImpl(cudaStream_t stream, Sizes input_sizes,
 #undef CUDA_TRY
 }  // namespace
 
+#ifdef CUDA_ZLIB_PYTHON
+// Only advise pages entirely inside the new, unpublished output. Linux can
+// decline the hint. Ordinary pageable memory is correct in either case.
+static void PreferLargePages(char* data, std::size_t size) {
+#ifdef MADV_HUGEPAGE
+  if (size < (4u << 20)) return;
+  const long page = sysconf(_SC_PAGESIZE);
+  if (page <= 0) return;
+  const auto start = reinterpret_cast<std::uintptr_t>(data);
+  const auto begin = (start + page - 1) / page * page;
+  const auto end = (start + size) / page * page;
+  if (end > begin)
+    madvise(reinterpret_cast<void*>(begin), end - begin, MADV_HUGEPAGE);
+#endif
+}
+
+// A JAX allocation can be mapped into several contexts. Use its explicit
+// device ordinal and restore any different context owned by the caller.
+static cudaError_t DownloadBytes(int ordinal, const void* data, char* dest,
+                                  std::size_t size) {
+  Driver& driver = Driver::Get();
+  CUcontext owner = nullptr;
+  CUdevice device;
+  if (!driver.device_get || !driver.retain_primary || !driver.release_primary ||
+      driver.device_get(&device, ordinal) != CUDA_SUCCESS ||
+      driver.retain_primary(&owner, device) != CUDA_SUCCESS)
+    return cudaErrorInvalidDevice;
+  cudaError_t error;
+  {
+    ScopedContext context;
+    error = context.Enter(owner);
+    if (error == cudaSuccess) {
+      PreferLargePages(dest, size);
+      error = cudaMemcpy(dest, data, size, cudaMemcpyDeviceToHost);
+    }
+  }
+  driver.release_primary(device);
+  return error;
+}
+
+extern "C" PyObject* CudaZlibDownloadBytes(int ordinal, const void* data,
+                                            std::size_t size) {
+  if (!data || size > kMaxBytes) {
+    PyErr_SetString(PyExc_ValueError, "invalid CUDA output buffer");
+    return nullptr;
+  }
+  cudaError_t error;
+  PyObject* result = PyBytes_FromStringAndSize(nullptr, Py_ssize_t(size));
+  if (!result) return nullptr;
+  char* dest = PyBytes_AS_STRING(result);
+  Py_BEGIN_ALLOW_THREADS
+  error = DownloadBytes(ordinal, data, dest, size);
+  Py_END_ALLOW_THREADS
+  if (error != cudaSuccess) {
+    Py_DECREF(result);
+    PyErr_SetString(PyExc_RuntimeError, cudaGetErrorString(error));
+    return nullptr;
+  }
+  return result;
+}
+#endif
+
 // Configuration is installed once, before this library registers its handlers.
 extern "C" int CudaZlibSetWorkspaceRetention(U64 bytes) noexcept {
   try {
@@ -1307,19 +1581,27 @@ extern "C" int CudaZlibSetWorkspaceRetention(U64 bytes) noexcept {
   }
 }
 
-extern "C" int CudaZlibWorkspacePoolStats(int device, U64* stats) noexcept {
+extern "C" int CudaZlibWorkspacePoolStatsV2(int device, U64* stats, int reset_peak) noexcept {
   if (device < 0 || !stats) return cudaErrorInvalidValue;
   try {
-    return InspectPools(device, stats, false);
+    return InspectPools(device, stats, false, reset_peak != 0);
   } catch (...) {
     return cudaErrorUnknown;
   }
 }
 
+extern "C" int CudaZlibWorkspacePoolStats(int device, U64* stats) noexcept {
+  if (!stats) return cudaErrorInvalidValue;
+  U64 values[5];
+  const int error = CudaZlibWorkspacePoolStatsV2(device, values, 0);
+  if (!error) std::copy_n(values, 4, stats);
+  return error;
+}
+
 extern "C" int CudaZlibTrimWorkspacePool(int device) noexcept {
   if (device < 0) return cudaErrorInvalidValue;
   try {
-    U64 stats[4];
+    U64 stats[5];
     return InspectPools(device, stats, true);
   } catch (...) {
     return cudaErrorUnknown;
@@ -1342,6 +1624,15 @@ XLA_FFI_DEFINE_HANDLER_SYMBOL(
         .Attr<std::int64_t>("max_candidates")
         .Attr<std::int64_t>("max_blocks")
         .Arg<ffi::Buffer<ffi::U8>>()
+        .Ret<ffi::Buffer<ffi::U8>>()
+        .Ret<ffi::Buffer<ffi::U32>>());
+
+XLA_FFI_DEFINE_HANDLER_SYMBOL(
+    CudaZlibDecompressIndexed, DecompressIndexedImpl,
+    ffi::Ffi::Bind()
+        .Ctx<ffi::PlatformStream<cudaStream_t>>()
+        .Arg<ffi::Buffer<ffi::U8>>()
+        .Arg<ffi::Buffer<ffi::U32>>()
         .Ret<ffi::Buffer<ffi::U8>>()
         .Ret<ffi::Buffer<ffi::U32>>());
 

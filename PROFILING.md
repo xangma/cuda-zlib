@@ -3,9 +3,13 @@
 Nsight Systems separates GPU kernel time from host work. For elapsed
 call times without the profiler, see the [benchmarks](BENCHMARKS.md).
 
+The kernel profiles below predate the optional chunk index and direct Python
+`bytes` output. See the [indexed decode](BENCHMARKS.md#indexed-decoding) and
+[host output](BENCHMARKS.md#direct-python-bytes) comparisons for elapsed times.
+
 ## Kernel time by stage
 
-In the 2026-12-19 profile of [package tree `fd4a826`](src/cuda_zlib),
+In the 2026-12-19 profile of [package tree `fd4a826`](benchmarks/sources/fd4a82651a141c68f8af13748b01c79900952a26/src/cuda_zlib),
 block discovery for stdlib zlib streams accounted for **34.5%** of GPU kernel time on 16-bit
 counters, **16.1%** on 32-bit counters and **17.6%** on 64-bit counters.
 

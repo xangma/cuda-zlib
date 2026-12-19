@@ -10,6 +10,8 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
+import sysconfig
 import tempfile
 import threading
 
@@ -28,8 +30,9 @@ def _workspace_retention():
 def _configure_workspace_pool(library):
     library.CudaZlibSetWorkspaceRetention.argtypes = [ctypes.c_uint64]
     library.CudaZlibSetWorkspaceRetention.restype = ctypes.c_int
-    library.CudaZlibWorkspacePoolStats.argtypes = [ctypes.c_int, ctypes.POINTER(ctypes.c_uint64)]
-    library.CudaZlibWorkspacePoolStats.restype = ctypes.c_int
+    library.CudaZlibWorkspacePoolStatsV2.argtypes = [
+        ctypes.c_int, ctypes.POINTER(ctypes.c_uint64), ctypes.c_int]
+    library.CudaZlibWorkspacePoolStatsV2.restype = ctypes.c_int
     library.CudaZlibTrimWorkspacePool.argtypes = [ctypes.c_int]
     library.CudaZlibTrimWorkspacePool.restype = ctypes.c_int
     _check_pool_error(library.CudaZlibSetWorkspaceRetention(_workspace_retention()))
@@ -73,12 +76,19 @@ def _compile_library(architecture):
         version = subprocess.check_output([nvcc, "--version"], text=True, timeout=30)
     except (OSError, subprocess.SubprocessError) as exc:
         raise BackendUnavailable(f"could not run CUDA compiler: {exc}") from exc
+    # Python headers are optional. Without them, host output still uses JAX.
+    python_include = Path(sysconfig.get_path("include"))
+    python_flags = []
+    if (sys.implementation.name == "cpython" and
+            (python_include / "Python.h").is_file() and
+            (python_include / "pyconfig.h").is_file()):
+        python_flags = [f"-I{python_include}", "-DCUDA_ZLIB_PYTHON"]
     identity = {"architecture": architecture, "jaxlib": jaxlib.__version__,
                 "compiler": str(Path(nvcc).resolve()), "compiler_version": version,
                 "sources": {k: hashlib.sha256(v.encode()).hexdigest() for k,v in sources.items()},
                 "headers": {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
                             for p in sorted((include / "xla/ffi/api").glob("*.h"))},
-                "flags": ["-O3", "-lineinfo", "--std=c++17", "--cudart=shared",
+                "flags": [*python_flags, "-O3", "-lineinfo", "--std=c++17", "--cudart=shared",
                           "-Xcompiler=-pthread", "-ldl"]}
     key = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
     cache = Path(os.environ.get("CUDA_ZLIB_CACHE_DIR", str(
@@ -99,7 +109,8 @@ def _compile_library(architecture):
             toolkit = Path(nvcc).resolve().parent.parent
             command = [nvcc, "-shared", "-Xcompiler=-fPIC", "-O3", "-lineinfo",
                        "--std=c++17", "--cudart=shared", f"-arch={architecture}",
-                       f"-I{include}", str(build / "codec_ffi.cu"), "-o", str(build / "codec_ffi.so"),
+                       f"-I{include}", *python_flags, str(build / "codec_ffi.cu"),
+                       "-o", str(build / "codec_ffi.so"),
                        f"-Xlinker=-rpath={toolkit / 'lib64'}", "-Xcompiler=-pthread", "-ldl"]
             try:
                 result = subprocess.run(command, capture_output=True, text=True, timeout=600)
@@ -124,10 +135,12 @@ def _load_library_cached(architecture):
     except OSError as exc:
         raise BackendUnavailable(f"could not load native CUDA library: {exc}") from exc
     _configure_workspace_pool(library)
-    operations = ("compress", "decompress", "compress_batch", "decompress_batch")
+    operations = ("compress", "decompress", "compress_batch", "decompress_batch",
+                  "decompress_indexed")
     names = tuple(f"cuda_zlib_{operation}_{architecture}" for operation in operations)
     for name, symbol in zip(names, ("CudaZlibCompress", "CudaZlibDecompress",
-                                   "CudaZlibCompressBatch", "CudaZlibDecompressBatch")):
+                                   "CudaZlibCompressBatch", "CudaZlibDecompressBatch",
+                                   "CudaZlibDecompressIndexed")):
         jax.ffi.register_ffi_target(name, jax.ffi.pycapsule(getattr(library, symbol)), platform="CUDA")
     return library, names
 
@@ -169,14 +182,30 @@ def load_backend(device):
 
 
 def load_batch_backend(device):
-    return _backend(device)[1][2:]
+    return _backend(device)[1][2:4]
 
 
-def workspace_pool_stats(device):
+def load_indexed_decoder(device):
+    return _backend(device)[1][4]
+
+
+@functools.lru_cache(maxsize=None)
+def bytes_download(device):
     library = _backend(device)[0]
-    values = (ctypes.c_uint64 * 4)()
-    _check_pool_error(library.CudaZlibWorkspacePoolStats(int(device.local_hardware_id), values))
-    return dict(zip(("retention_bytes", "reserved_bytes", "used_bytes", "pool_count"), values))
+    if not hasattr(library, "CudaZlibDownloadBytes"):
+        return None
+    # Enter with the GIL and propagate errors from the CPython allocator.
+    signature = ctypes.PYFUNCTYPE(ctypes.py_object, ctypes.c_int, ctypes.c_void_p, ctypes.c_size_t)
+    return signature(("CudaZlibDownloadBytes", library))
+
+
+def workspace_pool_stats(device, reset_peak=False):
+    library = _backend(device)[0]
+    values = (ctypes.c_uint64 * 5)()
+    _check_pool_error(library.CudaZlibWorkspacePoolStatsV2(
+        int(device.local_hardware_id), values, int(reset_peak)))
+    return dict(zip(("retention_bytes", "reserved_bytes", "used_bytes", "pool_count",
+                     "peak_used_bytes"), values))
 
 
 def trim_workspace_pool(device):

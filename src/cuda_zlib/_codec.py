@@ -21,6 +21,7 @@ _MESSAGES = {
     18: "Deflate candidate workspace overflow", 19: "Deflate initial block missing",
     20: "Deflate back-reference depth exceeded", 21: "CUDA Adler32 mismatch",
     22: "CUDA compression workspace overflow", 23: "invalid codec bounds",
+    24: "invalid chunk index or independent chunk boundary",
 }
 
 
@@ -125,16 +126,21 @@ def compile_kernels(device=0):
     load_backend(_select_device(device))
 
 
-def workspace_pool_stats(device=0):
+def workspace_pool_stats(device=0, *, reset_peak=False):
     """Return retention, reserved/live bytes and pool count for a CUDA device.
 
     Scratch pools retain up to a 1 GiB release threshold by default. Set
     CUDA_ZLIB_WORKSPACE_RETENTION_BYTES before the first backend load to change
     it; zero disables retention. The threshold is not a hard allocation cap.
+    peak_used_bytes sums the high-water marks of the device's codec pools,
+    excluding inputs, results and JAX storage. reset_peak=True returns the
+    current statistics and resets the high-water marks to live usage.
     Concurrent operations may change these diagnostic values during the call.
     """
+    if type(reset_peak) is not bool:
+        raise TypeError("reset_peak must be a bool")
     from ._ffi import workspace_pool_stats as stats
-    return stats(_select_device(device))
+    return stats(_select_device(device), reset_peak=reset_peak)
 
 
 def trim_workspace_pool(device=0):
@@ -148,13 +154,18 @@ def trim_workspace_pool(device=0):
     trim(_select_device(device))
 
 
-def compress_zlib_padded(data, device=0, *, chunk_bytes=32768):
+def compress_zlib_padded(data, device=0, *, chunk_bytes=32768, return_index=False):
     """Return ``(buffer, [encoded_length, status])`` on CUDA, also under jax.jit.
 
     The fixed-size buffer contains a zlib stream followed by zero padding.
     Status zero means success; callers must check status before using the stream.
-    The device and chunk size must be static when tracing.
+    With return_index=True, metadata also holds the chunk size followed by
+    the starting byte of each chunk after the first. Pass this entire vector
+    as index to decompress_zlib_checked. Device, chunk size and return_index
+    must be static when tracing.
     """
+    if type(return_index) is not bool:
+        raise TypeError("return_index must be a bool")
     if type(chunk_bytes) is not int or not 256 <= chunk_bytes <= 65535:
         raise ValueError("chunk_bytes must be an integer in [256, 65535]")
     size = _input_size(data)
@@ -171,7 +182,7 @@ def compress_zlib_padded(data, device=0, *, chunk_bytes=32768):
     encode, _ = load_backend(selected)
     call = jax.ffi.ffi_call(
         encode, (jax.ShapeDtypeStruct((capacity,), np.uint8),
-                 jax.ShapeDtypeStruct((2,), np.uint32)),
+                 jax.ShapeDtypeStruct((chunks + 2 if return_index else 2,), np.uint32)),
         vmap_method="sequential")
     with jax.default_device(selected):
         return call(raw, chunk_bytes=np.int64(chunk_bytes))
@@ -371,11 +382,14 @@ def decompress_zlib_batch_host(payloads, expected_sizes, device=0):
     return _split_batch(_pinned_array(output, selected), expected)
 
 
-def decompress_zlib_checked(payload, expected_bytes, device=0):
+def decompress_zlib_checked(payload, expected_bytes, device=0, *, index=None):
     """Return ``(output, [status, 0])`` on CUDA, also under jax.jit.
 
     Output length and device must be static. Status zero validates the original
     stream, output extent and Adler32; callers must check it before using output.
+    An optional index from return_index=True selects independent chunk decoding.
+    Supply the exact stream or its zero-padded buffer. The encoded length in the
+    index excludes any padding. Without an index the stream must be exact.
     """
     _validate_size(expected_bytes)
     size = _input_size(payload, "compressed payload")
@@ -386,39 +400,51 @@ def decompress_zlib_checked(payload, expected_bytes, device=0):
     selected = _select_device(device)
     jax = _jax()
     raw = _device_input(payload, jax, selected)
-    from ._ffi import load_backend
+    from ._ffi import load_backend, load_indexed_decoder
+    results = (jax.ShapeDtypeStruct((expected_bytes,), np.uint8),
+               jax.ShapeDtypeStruct((2,), np.uint32))
+    if index is not None:
+        if (not type(index).__module__.startswith(("jax", "jaxlib"))
+                or index.dtype != np.uint32 or index.ndim != 1
+                or not 3 <= index.size <= (_MAX_BLOCKS + 1) // 2 + 2):
+            raise TypeError("index must be a one-dimensional JAX uint32 chunk index")
+        offsets = _device_input(index, jax, selected)
+        call = jax.ffi.ffi_call(load_indexed_decoder(selected), results,
+                                vmap_method="sequential")
+        with jax.default_device(selected):
+            return call(raw, offsets)
     _, decode = load_backend(selected)
-    call = jax.ffi.ffi_call(
-        decode, (jax.ShapeDtypeStruct((expected_bytes,), np.uint8),
-                 jax.ShapeDtypeStruct((2,), np.uint32)),
-        vmap_method="sequential")
+    call = jax.ffi.ffi_call(decode, results, vmap_method="sequential")
     with jax.default_device(selected):
         return call(raw, max_candidates=np.int64(_MAX_CANDIDATES),
                     max_blocks=np.int64(_MAX_BLOCKS))
 
 
-def compress_zlib(data, device=0, *, chunk_bytes=32768):
+def compress_zlib(data, device=0, *, chunk_bytes=32768, return_index=False):
     """Encode bytes/JAX uint8 to a completed, exact-length JAX CUDA array.
 
+    Set return_index=True to receive (stream, index) for indexed decompression.
     This synchronous API checks status on the host. For jax.jit use
     compress_zlib_padded and handle its length/status metadata explicitly.
     """
-    output, metadata = compress_zlib_padded(data, device, chunk_bytes=chunk_bytes)
-    length, status = np.asarray(metadata)
+    output, metadata = compress_zlib_padded(
+        data, device, chunk_bytes=chunk_bytes, return_index=return_index)
+    length, status = np.asarray(metadata[:2] if return_index else metadata)
     _check_value(int(status), "CUDA compression")
     result = output[:int(length)]
     result.block_until_ready()
-    return result
+    return (result, metadata) if return_index else result
 
 
-def decompress_zlib(payload, expected_bytes, device=0):
+def decompress_zlib(payload, expected_bytes, device=0, *, index=None):
     """Decode bytes/JAX uint8 to a completed, owned JAX CUDA array.
 
+    Pass the optional index returned by compress_zlib for independent chunks.
     Every invocation parses the original stream and checks its Adler32. No CPU
     codec fallback occurs. For jax.jit use decompress_zlib_checked and inspect
     its status metadata explicitly.
     """
-    output, metadata = decompress_zlib_checked(payload, expected_bytes, device)
+    output, metadata = decompress_zlib_checked(payload, expected_bytes, device, index=index)
     _check_value(int(np.asarray(metadata)[0]), "CUDA decompression")
     output.block_until_ready()
     return output
@@ -434,16 +460,38 @@ def compress_zlib_host(data, device=0, *, chunk_bytes=32768) -> np.ndarray:
     return _pinned_array(compress_zlib(data, device, chunk_bytes=chunk_bytes))
 
 
-def decompress_zlib_host(payload, expected_bytes, device=0) -> np.ndarray:
+def decompress_zlib_host(payload, expected_bytes, device=0, *, index=None) -> np.ndarray:
     """Decode to a completed, read-only, contiguous NumPy uint8 array.
 
     Uses the same CUDA decoding, limits and validation as decompress_zlib, then
-    transfers the result to JAX-owned pinned host memory. The returned array
+    transfers the result to JAX-owned pinned host memory. An optional index
+    has the same meaning as in decompress_zlib_checked. The returned array
     retains that storage independently of subsequent calls. A memoryview shares
     it without copying; tobytes() allocates and copies into a new bytes object.
     This synchronous host API cannot be used inside jax.jit.
     """
-    return _pinned_array(decompress_zlib(payload, expected_bytes, device))
+    return _pinned_array(decompress_zlib(payload, expected_bytes, device, index=index))
+
+
+def decompress_zlib_bytes(payload, expected_bytes, device=0, *, index=None) -> bytes:
+    """Decode a single stream to Python bytes, checking status before download.
+
+    On CPython with development headers the completed device output is copied
+    directly into a new bytes object. Other builds copy via pinned memory.
+    An optional index has the same meaning as in decompress_zlib_checked.
+    This is a synchronous host operation and cannot run inside jax.jit.
+    """
+    from ._ffi import bytes_download
+    output = decompress_zlib(payload, expected_bytes, device, index=index)
+    if not expected_bytes:
+        return b""
+    selected = next(iter(output.devices()))
+    download = bytes_download(selected)
+    if download is None or not hasattr(output, "unsafe_buffer_pointer"):
+        return _pinned_array(output).tobytes()
+    # The fresh FFI output is contiguous and ready. Keep its only owner alive
+    # until the synchronous download has completed.
+    return download(int(selected.local_hardware_id), output.unsafe_buffer_pointer(), expected_bytes)
 
 
 def _pinned_array(output, device=None):

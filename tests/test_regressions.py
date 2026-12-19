@@ -773,14 +773,14 @@ def test_workspace_pool_configures_native_abi(monkeypatch):
             calls.append(args)
             return 0
     library = SimpleNamespace(CudaZlibSetWorkspaceRetention=Function(),
-                              CudaZlibWorkspacePoolStats=Function(),
+                              CudaZlibWorkspacePoolStatsV2=Function(),
                               CudaZlibTrimWorkspacePool=Function())
     monkeypatch.setenv("CUDA_ZLIB_WORKSPACE_RETENTION_BYTES", "0")
     _ffi._configure_workspace_pool(library)
     assert calls == [(0,)]
     assert library.CudaZlibSetWorkspaceRetention.argtypes == [ctypes.c_uint64]
-    assert library.CudaZlibWorkspacePoolStats.argtypes == [
-        ctypes.c_int, ctypes.POINTER(ctypes.c_uint64)]
+    assert library.CudaZlibWorkspacePoolStatsV2.argtypes == [
+        ctypes.c_int, ctypes.POINTER(ctypes.c_uint64), ctypes.c_int]
     with pytest.raises(codec.BackendUnavailable, match="workspace pool.*123"):
         _ffi._check_pool_error(123)
 

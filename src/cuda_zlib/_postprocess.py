@@ -76,20 +76,28 @@ extern "C" __global__ void write_adler_parts(
     const unsigned int* first, const unsigned int* second,
     unsigned char* output, unsigned int size,
     unsigned long long* partial_a, unsigned long long* partial_b,
-    const DecodeState* state) {
+    const DecodeState* state, const unsigned char* input,
+    const unsigned int* index, unsigned int chunks) {
   // An emission/refinement error can leave roots unwritten. Keep the native
   // output's initial zeros and do not read either root buffer in that case.
   if (state->status || state->active) return;
   const unsigned int* roots = state->selector ? second : first;
+  const bool stored = index && index[0] == size + 5 * chunks + 6;
   __shared__ unsigned long long a[256], b[256];
   unsigned int i = blockIdx.x * 4096u + threadIdx.x;
   unsigned long long sa = 0, sb = 0;
   for (unsigned int j = 0; j < 16u; ++j, i += 256u) {
     if (i < size) {
-      unsigned int value = roots[i];
-      // Unmarked leaves need one final lookup. Their targets are now
-      // tagged literals. Ordinary passes resolve every root directly.
-      if (value < i) value = roots[value];
+      unsigned int value;
+      if (stored) {
+        // IndexedParse has validated every length, header and boundary.
+        value = input[7 + i + 5 * (i / index[2])];
+      } else {
+        value = roots[i];
+        // Unmarked leaves need one final lookup. Their targets are now
+        // tagged literals. Ordinary passes resolve every root directly.
+        if (value < i) value = roots[value];
+      }
       value &= 255;
       output[i] = (unsigned char)value;
       sa += value;

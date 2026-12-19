@@ -14,21 +14,23 @@ def _admit(device):
     return int(device.local_hardware_id)
 
 
-def decompress_zlib(payload, expected_bytes, *, device):
+def decompress_zlib(payload, expected_bytes, *, device, index=None):
     _admit(device)
-    return _codec.decompress_zlib(payload, expected_bytes, device)
+    return _codec.decompress_zlib(payload, expected_bytes, device, index=index)
 
 
-def compress_zlib(data, *, device, chunk_bytes=32768):
+def compress_zlib(data, *, device, chunk_bytes=32768, return_index=False):
     _admit(device)
-    return _codec.compress_zlib(data, device, chunk_bytes=chunk_bytes)
+    return _codec.compress_zlib(
+        data, device, chunk_bytes=chunk_bytes, return_index=return_index)
 
 
-def compress_zlib_padded(data, *, device, chunk_bytes=32768):
+def compress_zlib_padded(data, *, device, chunk_bytes=32768, return_index=False):
     _admit(device)
-    return _codec.compress_zlib_padded(data, device, chunk_bytes=chunk_bytes)
+    return _codec.compress_zlib_padded(
+        data, device, chunk_bytes=chunk_bytes, return_index=return_index)
 
 
-def decompress_zlib_checked(payload, expected_bytes, *, device):
+def decompress_zlib_checked(payload, expected_bytes, *, device, index=None):
     _admit(device)
-    return _codec.decompress_zlib_checked(payload, expected_bytes, device)
+    return _codec.decompress_zlib_checked(payload, expected_bytes, device, index=index)
