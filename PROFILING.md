@@ -5,7 +5,7 @@ call times without the profiler, see the [benchmarks](BENCHMARKS.md).
 
 The kernel profiles below predate the optional chunk index and direct Python
 `bytes` output. See the [indexed decode](BENCHMARKS.md#indexed-decoding) and
-[host output](BENCHMARKS.md#direct-python-bytes) comparisons for elapsed times.
+[host output](BENCHMARKS.md#python-bytes-output) comparisons for elapsed times.
 
 ## Kernel time by stage
 

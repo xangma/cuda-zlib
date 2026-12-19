@@ -81,10 +81,12 @@ Both host array functions return read-only, contiguous NumPy `uint8` arrays. Non
 results use pinned memory. `memoryview(host)` and `np.frombuffer(host, dtype=...)`
 share that storage and keep it alive. `host.tobytes()` makes a separate copy.
 
-For Python `bytes`, use `decompress_zlib_bytes`. On CPython with development
-headers available at build time, it downloads into the new object directly.
-Linux may use large pages for the allocation. Builds without the headers
-copy through pinned memory.
+For Python `bytes`, use `decompress_zlib_bytes`. With CPython development
+headers at build time, outputs below 32 MiB download directly into the new
+object. For larger outputs, up to five helper threads overlap downloads
+and CPU copies through a reusable 6 MiB pinned buffer per CUDA context.
+Concurrent calls download directly if the buffer is busy. Builds without
+the headers copy through a full-size pinned host array.
 
 The [file example](examples/decompress_file.py) validates a complete stream
 and writes a memoryview without overwriting an existing file.
@@ -204,8 +206,10 @@ release threshold allows higher peak usage. Set
 disable retention. After calls complete, `workspace_pool_stats(device)`
 reports live, reserved and peak scratch bytes. Use `reset_peak=True` before
 a measurement and read `peak_used_bytes` after the call completes. This
-sums per-pool peaks and excludes JAX inputs and outputs.
-`trim_workspace_pool(device)` requests release of unused pages.
+sums per-pool peaks and excludes JAX inputs, outputs and pinned host memory.
+A threshold below 6 MiB also disables the pinned buffer for Python `bytes`.
+`trim_workspace_pool(device)` requests release of unused GPU pages and
+frees the pinned buffer when idle.
 
 Synchronous calls raise `CodecError` for malformed input, failed integrity
 checks or codec limits, `UnsupportedStream` for unsupported wrapper features
@@ -219,9 +223,11 @@ and **4.05 ms** without it. For 32-bit counters, the medians were
 **1.14 ms** and **2.21 ms**. With 32 KiB chunks, indexed decoding
 used **128.3 MiB** of peak CUDA scratch on all seven workloads.
 
-With Python zlib level-6 streams and fresh Python `bytes` output,
-[direct downloads](BENCHMARKS.md#direct-python-bytes) took **26.28 ms**
-for 64 MiB of float32 data, including transfers and validation.
+For 64 MiB of output from Python zlib level-6 streams,
+[`decompress_zlib_bytes`](BENCHMARKS.md#python-bytes-output) took
+**16.97 ms** for float32 and **10.65 ms** for 32-bit counters.
+These warm calls include both transfers, validation and a fresh Python
+`bytes` result. CPU zlib was faster for 64 KiB of float32.
 
 See [GPU-resident decoding by input size](BENCHMARKS.md#resident-checked-decoding-on-rtx-4090),
 [CPU comparisons](BENCHMARKS.md#single-stream-results-on-rtx-4090)

@@ -38,8 +38,8 @@ assert decoded == data
 Use `decompress_zlib` for GPU arrays or `decompress_zlib_host` for pinned
 NumPy arrays. For repeated GPU decoding, `compress_zlib(..., return_index=True)`
 returns the standard stream and a separate index. Pass the index to the
-decoder with `index=`. Direct Python bytes output uses CPython development
-headers when available and otherwise copies through pinned memory.
+decoder with `index=`. For Python `bytes` output, install CPython development
+headers before the first build to enable faster large downloads.
 
 Supply the exact uncompressed byte count when decoding. Inputs and outputs
 are bounded at 256 MiB. Compression must also fit its worst-case encoded

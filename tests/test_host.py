@@ -171,7 +171,7 @@ def test_host_memoryview_survives_gc_and_subsequent_decode(
 
 @pytest.mark.parametrize("size", [0, 1, 257, 1 << 20, (4 << 20) + 17])
 @pytest.mark.parametrize("resident", [False, True])
-def test_direct_bytes(cuda_device, forbid_cpu_inflation, size, resident):
+def test_python_bytes(cuda_device, forbid_cpu_inflation, size, resident):
     raw = _raw(size)
     stream = _input(zlib.compress(raw), resident, cuda_device)
     result = decompress_zlib_bytes(stream, size, cuda_device)
@@ -190,6 +190,37 @@ def test_bytes_download_fallback_and_checksum(cuda_device, monkeypatch):
         decompress_zlib_bytes(invalid, len(raw), cuda_device)
     monkeypatch.setattr(_ffi, "bytes_download", lambda device: None)
     assert decompress_zlib_bytes(stream, len(raw), cuda_device) == raw
+
+
+def test_large_bytes_reuse_and_trim(cuda_device, forbid_cpu_inflation):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+
+    from cuda_zlib import trim_workspace_pool
+
+    # Different data in each 1 MiB span and a final partial span.
+    size = (32 << 20) + 17
+    original = _raw(size)
+    raws = [original, original[::-1]]
+    streams = [zlib.compress(raw, 1) for raw in raws]
+    first = decompress_zlib_bytes(streams[0], size, cuda_device)
+    gate = Barrier(3)
+
+    def decode(i):
+        gate.wait(timeout=30)
+        return decompress_zlib_bytes(streams[i], size, cuda_device)
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results = [pool.submit(decode, i) for i in range(2)]
+        gate.wait(timeout=30)
+        trim_workspace_pool(cuda_device)
+        for future, raw in zip(results, raws):
+            result = future.result()
+            assert type(result) is bytes and result == raw
+
+    trim_workspace_pool(cuda_device)
+    assert decompress_zlib_bytes(streams[1], size, cuda_device) == raws[1]
+    assert first == raws[0]
 
 
 def test_bytes_threads_keep_output_alive(cuda_device):

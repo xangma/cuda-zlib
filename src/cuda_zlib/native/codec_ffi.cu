@@ -5,6 +5,10 @@
 // contain the unchanged CUDA_SOURCE strings, with no host codec implementation.
 #ifdef CUDA_ZLIB_PYTHON
 #include <Python.h>
+#include <atomic>
+#include <cstring>
+#include <memory>
+#include <thread>
 #include <sys/mman.h>
 #include <unistd.h>
 #endif
@@ -145,11 +149,23 @@ class ScopedContext {
   bool pushed_ = false;
 };
 
+#ifdef CUDA_ZLIB_PYTHON
+// One bounded staging area per context. Its lock is independent of the pool
+// registry so neither another decode nor a trim waits for the host copy.
+struct DownloadBuffer {
+  std::mutex mutex;
+  char* data = nullptr;
+};
+#endif
+
 struct Pool {
   CUcontext context;
   U64 context_id;
   int device;
   cudaMemPool_t handle;
+#ifdef CUDA_ZLIB_PYTHON
+  std::shared_ptr<DownloadBuffer> download = std::make_shared<DownloadBuffer>();
+#endif
 };
 struct PoolRegistry {
   std::mutex mutex;
@@ -219,7 +235,16 @@ cudaError_t InspectPools(int device, U64* stats, bool trim, bool reset_peak = fa
     if (id != pool.context_id) return cudaErrorInvalidResourceHandle;
     ScopedContext context;
     CUDA_TRY(context.Enter(pool.context));
-    if (trim) CUDA_TRY(cudaMemPoolTrimTo(pool.handle, 0));
+    if (trim) {
+      CUDA_TRY(cudaMemPoolTrimTo(pool.handle, 0));
+#ifdef CUDA_ZLIB_PYTHON
+      std::unique_lock<std::mutex> lock(pool.download->mutex, std::try_to_lock);
+      if (lock && pool.download->data) {
+        CUDA_TRY(cudaFreeHost(pool.download->data));
+        pool.download->data = nullptr;
+      }
+#endif
+    }
     U64 reserved, used;
     CUDA_TRY(cudaMemPoolGetAttribute(
         pool.handle, cudaMemPoolAttrReservedMemCurrent, &reserved));
@@ -1540,6 +1565,75 @@ static void PreferLargePages(char* data, std::size_t size) {
 #endif
 }
 
+// The D2H engine fills one pinned slot per worker while other workers
+// copy completed slots into disjoint spans of the unpublished bytes object.
+constexpr std::size_t kDownloadChunk = 1u << 20;
+constexpr int kDownloadWorkers = 6;
+constexpr std::size_t kDownloadScratch = kDownloadWorkers * kDownloadChunk;
+
+static std::shared_ptr<DownloadBuffer> FindDownloadBuffer(CUcontext owner) {
+  U64 id;
+  if (Driver::Get().context_id(owner, &id) != CUDA_SUCCESS) return {};
+  PoolRegistry& registry = Pools();
+  std::lock_guard<std::mutex> lock(registry.mutex);
+  if (registry.retention < kDownloadScratch) return {};
+  for (const Pool& pool : registry.pools)
+    if (pool.context_id == id) return pool.download;
+  return {};
+}
+
+static cudaError_t CopyBytes(CUcontext owner, const char* src, char* dest,
+                             std::size_t size) {
+  auto direct = [&] { return cudaMemcpy(dest, src, size, cudaMemcpyDeviceToHost); };
+  // Smaller allocations typically reuse resident host pages. Avoid the
+  // worker startup and pinned allocation costs for those calls.
+  if (size < (32u << 20)) return direct();
+  auto buffer = FindDownloadBuffer(owner);
+  if (!buffer) return direct();
+  std::unique_lock<std::mutex> lock(buffer->mutex, std::try_to_lock);
+  if (!lock) return direct();
+  if (!buffer->data) {
+    void* data = nullptr;
+    cudaError_t error = cudaMallocHost(&data, kDownloadScratch);
+    if (error == cudaErrorMemoryAllocation) {
+      cudaGetLastError();
+      return direct();
+    }
+    if (error != cudaSuccess) return error;
+    buffer->data = static_cast<char*>(data);
+  }
+
+  std::atomic<std::size_t> next{0};
+  std::array<cudaError_t, kDownloadWorkers> errors{};
+  auto copy = [&](int worker) {
+    ScopedContext context;
+    cudaError_t& error = errors[worker];
+    error = context.Enter(owner);
+    if (error != cudaSuccess) return;
+    char* slot = buffer->data + worker * kDownloadChunk;
+    while (true) {
+      const auto pos = next.fetch_add(kDownloadChunk, std::memory_order_relaxed);
+      if (pos >= size) return;
+      const auto bytes = std::min(kDownloadChunk, size - pos);
+      error = cudaMemcpy(slot, src + pos, bytes, cudaMemcpyDeviceToHost);
+      if (error != cudaSuccess) return;
+      std::memcpy(dest + pos, slot, bytes);
+    }
+  };
+  std::array<std::thread, kDownloadWorkers - 1> workers;
+  try {
+    for (int i = 1; i < kDownloadWorkers; ++i) workers[i - 1] = std::thread(copy, i);
+  } catch (...) {
+    // The calling thread can drain all remaining work if creation fails.
+  }
+  copy(0);
+  for (auto& worker : workers)
+    if (worker.joinable()) worker.join();
+  for (auto error : errors)
+    if (error != cudaSuccess) return error;
+  return cudaSuccess;
+}
+
 // A JAX allocation can be mapped into several contexts. Use its explicit
 // device ordinal and restore any different context owned by the caller.
 static cudaError_t DownloadBytes(int ordinal, const void* data, char* dest,
@@ -1557,7 +1651,11 @@ static cudaError_t DownloadBytes(int ordinal, const void* data, char* dest,
     error = context.Enter(owner);
     if (error == cudaSuccess) {
       PreferLargePages(dest, size);
-      error = cudaMemcpy(dest, data, size, cudaMemcpyDeviceToHost);
+      try {
+        error = CopyBytes(owner, static_cast<const char*>(data), dest, size);
+      } catch (...) {
+        error = cudaErrorUnknown;
+      }
     }
   }
   driver.release_primary(device);

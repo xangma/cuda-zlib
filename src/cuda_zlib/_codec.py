@@ -133,8 +133,9 @@ def workspace_pool_stats(device=0, *, reset_peak=False):
     CUDA_ZLIB_WORKSPACE_RETENTION_BYTES before the first backend load to change
     it; zero disables retention. The threshold is not a hard allocation cap.
     peak_used_bytes sums the high-water marks of the device's codec pools,
-    excluding inputs, results and JAX storage. reset_peak=True returns the
-    current statistics and resets the high-water marks to live usage.
+    excluding inputs, results, JAX storage and pinned host memory.
+    reset_peak=True returns the current statistics and resets the high-water
+    marks to live usage.
     Concurrent operations may change these diagnostic values during the call.
     """
     if type(reset_peak) is not bool:
@@ -146,8 +147,9 @@ def workspace_pool_stats(device=0, *, reset_peak=False):
 def trim_workspace_pool(device=0):
     """Try to release unused codec scratch memory on the requested device.
 
-    This does not wait for pending operations or change JAX's allocation pool.
+    Also releases idle pinned staging buffers used by decompress_zlib_bytes.
     Complete outstanding codec results first to make their scratch eligible.
+    This leaves JAX's allocation pool unchanged.
     CUDA may retain pages containing live or pending allocations.
     """
     from ._ffi import trim_workspace_pool as trim
@@ -476,8 +478,9 @@ def decompress_zlib_host(payload, expected_bytes, device=0, *, index=None) -> np
 def decompress_zlib_bytes(payload, expected_bytes, device=0, *, index=None) -> bytes:
     """Decode a single stream to Python bytes, checking status before download.
 
-    On CPython with development headers the completed device output is copied
-    directly into a new bytes object. Other builds copy via pinned memory.
+    CPython builds with development headers can stage downloads of 32 MiB
+    or more through a reusable 6 MiB pinned buffer per CUDA context. Smaller
+    results download directly. Other builds copy via a pinned host array.
     An optional index has the same meaning as in decompress_zlib_checked.
     This is a synchronous host operation and cannot run inside jax.jit.
     """

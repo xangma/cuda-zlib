@@ -4,8 +4,8 @@ The cost of moving data often determines whether CUDA helps. Choose the
 measurement that matches your application.
 
 All measurements used a shared RTX 4090 on 2026-12-19. Sizes refer to
-uncompressed data. The indexed comparison uses [package tree `e684116`](src/cuda_zlib).
-The Python bytes comparison uses [package tree `5c2ca56`](https://github.com/xangma/cuda-zlib/tree/a8aef9538b3bb27f27e05e20b75c9a5114f0f9d1/src/cuda_zlib).
+uncompressed data. The Python bytes comparison uses [package tree `b65e03b`](src/cuda_zlib).
+The indexed comparison uses [package tree `e684116`](https://github.com/xangma/cuda-zlib/tree/35e0c3d2d6e8300997bfeaa87e1b862939f1a951/src/cuda_zlib).
 The earlier size sweeps and figures use
 [package tree `fd4a826`](benchmarks/sources/fd4a82651a141c68f8af13748b01c79900952a26/src/cuda_zlib).
 Each speedup compares medians from the same experiment.
@@ -13,7 +13,7 @@ Each speedup compares medians from the same experiment.
 | Where the data lives | Measurement |
 | --- | --- |
 | Arrays stay on the GPU | [Optional chunk index](#indexed-decoding) and [checked decode latency](#resident-checked-decoding-on-rtx-4090) |
-| Python `bytes` in and out | [Direct output](#direct-python-bytes), [CPU comparison](#single-stream-results-on-rtx-4090) and [encoded size](#64-mib-encoded-size) |
+| Python `bytes` in and out | [Python bytes output](#python-bytes-output), [earlier CPU comparison](#single-stream-results-on-rtx-4090) and [encoded size](#64-mib-encoded-size) |
 | CPU consumers can use a buffer | [Pinned output and copy costs](#consumer-output-formats-on-rtx-4090) |
 | Many small files | [Batch latency per file](#independent-small-files-on-rtx-4090) |
 
@@ -43,26 +43,30 @@ that decoded with Python zlib.
 
 [Paired samples at 1 and 64 MiB](benchmarks/results/rtx4090-indexed-20261219-e684116.json) · [Earlier samples at `5c2ca56`](benchmarks/results/rtx4090-indexed-20261219-5c2ca56.json)
 
-## Direct Python bytes
+## Python bytes output
 
-Median **milliseconds** from a host-resident Python zlib level-6 stream
-to fresh Python `bytes`, including upload, validation and download.
-We timed `decompress_zlib_host(...).tobytes()` and `decompress_zlib_bytes`
-in alternating order for 16 pairs after two warmups. Each result was
-checked outside timing. The float32 seed was `20261009`.
+Median **milliseconds** from the same host-resident zlib level-6 stream
+to fresh Python `bytes`. CPU zlib used `zlib.decompress` on a Threadripper
+PRO 3995WX. The two RTX 4090 paths used `decompress_zlib_host(...).tobytes()`
+and `decompress_zlib_bytes`. CUDA times include upload, decoding, validation
+and download. Speedup divides CPU zlib time by CUDA bytes time.
 
-| Workload | Output | Pinned then copy ms | Direct ms | Speedup |
-| --- | ---: | ---: | ---: | ---: |
-| Gaussian float32 | 64 KiB | 1.417 | 1.183 | 1.20× |
-| Gaussian float32 | 1 MiB | 1.457 | 1.273 | 1.14× |
-| Gaussian float32 | 64 MiB | 67.254 | 26.283 | 2.56× |
-| 32-bit counters | 64 MiB | 61.236 | 20.356 | 3.01× |
-| Zeros | 64 MiB | 59.366 | 17.792 | 3.34× |
+| Workload | Output | CPU zlib ms | Pinned then copy ms | CUDA bytes ms | Speedup |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Gaussian float32 | 64 KiB | 0.381 | 1.327 | 1.152 | 0.33× |
+| Gaussian float32 | 1 MiB | 5.917 | 1.569 | 1.361 | 4.35× |
+| Gaussian float32 | 64 MiB | 464.470 | 66.334 | 16.968 | 27.37× |
+| 32-bit counters | 64 MiB | 337.660 | 59.824 | 10.648 | 31.71× |
+| Generated text | 64 MiB | 155.708 | 59.565 | 10.132 | 15.37× |
+| Zeros | 64 MiB | 303.502 | 57.432 | 8.206 | 36.99× |
+| Random bytes | 64 MiB | 131.462 | 62.961 | 13.681 | 9.61× |
 
-The direct build used CPython development headers. For 64 MiB of float32,
-median minor page faults fell from 16,385 to 545 per call. Direct downloads
-request large pages on Linux for outputs of at least 4 MiB. Results depend
-on the host allocator and kernel configuration. [Paired samples](benchmarks/results/rtx4090-bytes-20261219-5c2ca56.json).
+The run used seed `20261009` and CPython development headers. After two
+warmups we measured all six orders three times, checking every result
+outside timing. The warmups include the first pinned buffer allocation
+for large downloads. Host allocation and page size can affect the results.
+
+[Samples](benchmarks/results/rtx4090-bytes-20261219-b65e03b.json) · [Earlier samples at `5c2ca56`](benchmarks/results/rtx4090-bytes-20261219-5c2ca56.json)
 
 ## Resident checked decoding on RTX 4090
 
@@ -94,6 +98,8 @@ See the [Nsight stage breakdown](PROFILING.md#kernel-time-by-stage).
 
 ## Single-stream results on RTX 4090
 
+This earlier comparison used `decompress_zlib_host(...).tobytes()` on CUDA.
+For the current decoder, see [Python bytes output](#python-bytes-output).
 Both paths start and finish with Python `bytes`. **Speedup** divides median
 CPU time by median CUDA time, so values above 1× favor CUDA. Compression
 compares with CPU zlib level 1. Both decoders use identical level-6 streams.
@@ -118,8 +124,7 @@ for variation on short calls.
 The [single-stream report](benchmarks/results/rtx4090-20261219-fd4a826.json)
 contains 15 CUDA and five CPU samples per case after one warmup.
 Each workflow's last output was checked against the input outside timing.
-Compression used `np.asarray(compress_zlib(...)).tobytes()` and decoding
-used `decompress_zlib_host(...).tobytes()`.
+Compression used `np.asarray(compress_zlib(...)).tobytes()`.
 
 ### 64 MiB encoded size
 
@@ -232,7 +237,7 @@ measured source for each set of figures.
 Run from a clean checkout of the desired revision with [CUDA and JAX installed](README.md#installation).
 The recorded source revision is the Git tree ID for `src/cuda_zlib`.
 Use the tree identified above for the measurement you want to repeat.
-The two paired scripts require the indexed and direct output APIs. To repeat
+The two comparison scripts require the index and Python bytes APIs. To repeat
 the earlier size sweeps at `cb3c0db`, skip those two scripts.
 
 ```sh
