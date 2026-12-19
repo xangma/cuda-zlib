@@ -994,13 +994,13 @@ cudaError_t Decompress(cudaStream_t stream, std::int64_t max_candidates,
 
   // Dummy summary columns are untouched unless the exact chain requests tiles.
   if (pipeline_stream) {
-    decoder::select_chain_counted<<<1, 1, 0, stream>>>(
+    decoder::select_chain_counted<<<1, 32, 0, stream>>>(
         data, length, starts, ends, sizes, finals, status, 0, expected,
         block_starts, block_ends, prefix, block_sizes, blocks, block_capacity,
         chain_status, 0, ends, sizes, ends, sizes, status, status,
         candidate_tokens, block_tokens, candidates, discovery_status);
   } else {
-    decoder::select_chain<<<1, 1, 0, stream>>>(
+    decoder::select_chain<<<1, 32, 0, stream>>>(
         data, length, starts, ends, sizes, finals, status, 0, expected,
         block_starts, block_ends, prefix, block_sizes, blocks, block_capacity,
         chain_status, 0, ends, sizes, ends, sizes, status, status,
@@ -1066,17 +1066,25 @@ cudaError_t Decompress(cudaStream_t stream, std::int64_t max_candidates,
   }
   const U32 emission_grid = std::min<U32>(parser_grid, block_capacity);
   const U32 emission_threads = slots ? 32 : 1;
-  // On a replay miss, accepted-chain density selects serial or queued emission.
+  // The accepted chain selects exactly one emitter on-device. Only launch
+  // the wide replay option when tokens have storage.
   if (pipeline_stream) {
     const U32 replay_threads = 32 * decoder::REPLAY_LANES;
-    decoder::emit_blocks<<<emission_grid, slots ? replay_threads : 1, 0, stream>>>(
+    const U32* route = block_tokens + block_capacity;
+    if (slots) {
+      decoder::emit_blocks<<<emission_grid, replay_threads, 0, stream>>>(
+          data, length, block_starts, block_ends, prefix, block_sizes,
+          expected, roots, emission, framing + 1, blocks, &decode_state->status, replay, route);
+      CUDA_TRY(cudaGetLastError());
+    }
+    decoder::emit_blocks<<<emission_grid, emission_threads, 0, stream>>>(
         data, length, block_starts, block_ends, prefix, block_sizes,
-        expected, roots, emission, framing + 1, blocks, block_tokens + block_capacity, replay);
+        expected, roots, emission, framing + 1, blocks, &decode_state->status, replay, route);
     CUDA_TRY(cudaGetLastError());
     decoder::emit_blocks_pipeline<<<emission_grid, slots ? replay_threads : 64, 0, stream>>>(
         data, length, block_starts, block_ends, prefix, block_sizes,
         expected, roots, emission, framing + 1, blocks, &decode_state->status,
-        block_tokens, block_tokens + block_capacity, replay);
+        block_tokens, route, replay);
   } else {
     decoder::emit_blocks<<<emission_grid, emission_threads, 0, stream>>>(
         data, length, block_starts, block_ends, prefix, block_sizes,

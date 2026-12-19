@@ -3,16 +3,16 @@
 The cost of moving data often determines whether CUDA helps. Choose the
 measurement that matches your application.
 
-| Where the data lives | Measurement | Measured source |
-| --- | --- | --- |
-| Arrays stay on the GPU | [Checked decode latency](#resident-checked-decoding-on-rtx-4090) | [Package](src/cuda_zlib) tree `c84a304` |
-| Python `bytes` in and out | [Single-stream speedup over CPU zlib](#single-stream-results-on-rtx-4090) and [encoded size](#64-mib-encoded-size) | [`d1ceefd`](https://github.com/xangma/cuda-zlib/tree/d1ceefdd050d68615c34624938d0b94b64a3310a) |
-| CPU consumers can use a buffer | [Pinned output and copy costs](#consumer-output-formats-on-rtx-4090) | `d1ceefd` |
-| Many small files | [Batch latency per file](#independent-small-files-on-rtx-4090) | `d1ceefd` |
+All benchmarks on this page were measured on a shared RTX 4090 on
+2026-12-19 with [package tree `0f7249b`](src/cuda_zlib). Sizes refer to
+uncompressed data.
 
-The resident measurements were taken on 2026-12-19. Host comparisons
-and plots use the earlier revision measured on 2026-12-18. All runs used
-a shared RTX 4090. Sizes refer to uncompressed data.
+| Where the data lives | Measurement |
+| --- | --- |
+| Arrays stay on the GPU | [Checked decode latency](#resident-checked-decoding-on-rtx-4090) |
+| Python `bytes` in and out | [Single-stream speedup over CPU zlib](#single-stream-results-on-rtx-4090) and [encoded size](#64-mib-encoded-size) |
+| CPU consumers can use a buffer | [Pinned output and copy costs](#consumer-output-formats-on-rtx-4090) |
+| Many small files | [Batch latency per file](#independent-small-files-on-rtx-4090) |
 
 ## Resident checked decoding on RTX 4090
 
@@ -24,23 +24,23 @@ compilation and host checks are excluded.
 
 | Workload | 64 KiB | 1 MiB | 4 MiB | 16 MiB | 64 MiB |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Zeros | 0.201 | 0.546 | 1.169 | 1.584 | 2.144 |
-| Generated text | 2.148 | 1.379 | 1.530 | 1.903 | 3.354 |
-| 16-bit counters | 1.386 | 1.695 | 2.131 | 3.513 | 8.593 |
-| 32-bit counters | 0.635 | 0.964 | 0.874 | 1.284 | 2.916 |
-| 64-bit counters | 0.823 | 0.961 | 1.758 | 1.855 | 4.442 |
-| Gaussian float32 | 0.723 | 0.828 | 1.089 | 2.221 | 7.014 |
-| Random bytes | 0.198 | 0.358 | 0.402 | 0.481 | 0.848 |
+| Zeros | 0.188 | 0.536 | 1.140 | 1.548 | 2.128 |
+| Generated text | 2.193 | 1.340 | 1.472 | 1.811 | 3.127 |
+| 16-bit counters | 0.665 | 0.784 | 0.921 | 1.557 | 3.931 |
+| 32-bit counters | 0.604 | 0.888 | 0.775 | 1.073 | 2.221 |
+| 64-bit counters | 0.702 | 0.767 | 1.038 | 1.190 | 2.375 |
+| Gaussian float32 | 0.693 | 0.770 | 0.958 | 1.818 | 5.516 |
+| Random bytes | 0.190 | 0.357 | 0.408 | 0.501 | 0.786 |
 
 Each median combines two runs with two warmups per run. Each run
 timed 12 calls for 16- and 64-bit counters and 16 for other workloads.
 Calls alternated with a comparison build. Every result passed status
-and byte checks. The [samples](benchmarks/results/rtx4090-resident-c84a304.csv)
+and byte checks. The [samples](benchmarks/results/rtx4090-resident-0f7249b.csv)
 include stream hashes and the Git tree ID for `src/cuda_zlib`.
 
 Stream layout matters. For **8 MiB encoded by cuda-zlib** with 32 KiB
-chunks, 24 calls gave medians of **1.194 ms** for generated text,
-**1.161 ms** for 32-bit counters and **1.732 ms** for float32.
+chunks, 24 calls gave medians of **1.157 ms** for generated text,
+**1.127 ms** for 32-bit counters and **1.664 ms** for float32.
 See the [Nsight stage breakdown](PROFILING.md#kernel-time-by-stage).
 
 ## Single-stream results on RTX 4090
@@ -52,21 +52,21 @@ CUDA timings include transfers, allocations, status checks and byte copies.
 
 | Workload | Encode 64 KiB | Encode 1 MiB | Encode 64 MiB | Decode 64 KiB | Decode 1 MiB | Decode 64 MiB |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Zeros | 0.11× | 2.09× | 17.33× | 0.24× | 2.60× | 4.93× |
-| Generated text | 0.13× | 2.23× | 18.31× | 0.04× | 0.22× | 2.59× |
-| Integer counters | 0.57× | 7.71× | 19.22× | 0.06× | 1.00× | 4.49× |
-| Gaussian float32 | 1.50× | 20.55× | 25.17× | 0.19× | 2.21× | 6.15× |
-| Random bytes | 1.48× | 16.89× | 16.71× | 0.04× | 0.46× | 1.31× |
+| Zeros | 0.11× | 1.94× | 19.77× | 0.26× | 2.57× | 5.01× |
+| Generated text | 0.15× | 2.14× | 19.01× | 0.04× | 0.75× | 3.04× |
+| Integer counters | 0.69× | 7.62× | 19.38× | 0.21× | 2.35× | 5.17× |
+| Gaussian float32 | 1.49× | 18.97× | 25.04× | 0.29× | 3.65× | 6.48× |
+| Random bytes | 1.34× | 17.14× | 16.20× | 0.04× | 0.45× | 1.34× |
 
-CPU zlib decoded all five 64 KiB inputs faster. At 64 MiB, CUDA led on
-all five inputs in both directions. At 1 MiB, counter decoding was nearly
-tied at 4.94 ms on CUDA and 4.92 ms on CPU. The measured sizes do not
-establish a crossover point. Short calls varied in a
-[repeat run](benchmarks/results/rtx4090-64kib-repeat-20261218.json).
+For 64 MiB files, CUDA compression achieved 16.20–25.04× the throughput
+of zlib level 1. CUDA decompression achieved 1.34–6.48× the throughput
+of CPU zlib. At 64 KiB, CPU zlib decoded every workload faster. See the
+[64 KiB repeat run](benchmarks/results/rtx4090-64kib-repeat-20261219-0f7249b.json)
+for variation on short calls.
 
 ![Host compression and decompression speedups at 64 MiB](benchmarks/figures/cpu-speedup.png)
 
-The [single-stream report](benchmarks/results/rtx4090-20261218.json)
+The [single-stream report](benchmarks/results/rtx4090-20261219-0f7249b.json)
 contains 15 CUDA and five CPU samples per case after one warmup.
 Each workflow's last output was checked against the input outside timing.
 Compression used `np.asarray(compress_zlib(...)).tobytes()` and decoding
@@ -88,9 +88,9 @@ smaller. CUDA uses independent 32 KiB chunks and has no compression level.
 ### Pinned compression output
 
 If you need compressed data on the host, `compress_zlib_host` transfers
-only the exact stream into pinned memory. In a separate [16-pair comparison](benchmarks/results/host-outputs/rtx4090-compression.csv)
-on 64 MiB of float32, this took **69.59 ms** at the median, compared with
-**116.32 ms** via `np.asarray`. Both paths returned fresh Python bytes.
+only the exact stream into pinned memory. In a separate [16-pair comparison](benchmarks/results/host-outputs/rtx4090-compression-20261219-0f7249b.csv)
+on 64 MiB of float32, this took **70.06 ms** at the median, compared with
+**116.47 ms** via `np.asarray`. Both paths returned fresh Python bytes.
 The run alternated call order and checked every stream after timing.
 
 ## Consumer output formats on RTX 4090
@@ -103,12 +103,12 @@ On CUDA, `decompress_zlib_host` returns a pinned NumPy array that
 
 | Raw size | CPU array | CUDA array | CPU view | CUDA view | CPU bytes | CUDA bytes |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 64 KiB | 0.469 | 2.489 | 0.466 | 2.472 | 0.471 | 2.510 |
-| 1 MiB | 5.915 | 2.576 | 5.901 | 2.568 | 5.908 | 2.647 |
-| 64 MiB | 466.799 | 19.029 | 467.015 | 19.039 | 466.534 | 71.471 |
+| 64 KiB | 0.375 | 1.297 | 0.375 | 1.290 | 0.378 | 1.305 |
+| 1 MiB | 5.903 | 1.448 | 5.896 | 1.442 | 5.889 | 1.529 |
+| 64 MiB | 467.345 | 16.610 | 467.189 | 16.562 | 467.361 | 69.450 |
 
-At 64 MiB, accepting a buffer saved about **52 ms** per CUDA call.
-See the [samples](benchmarks/results/host-outputs/rtx4090-float32.json)
+At 64 MiB, returning the array saved about **53 ms** per CUDA call.
+See the [samples](benchmarks/results/host-outputs/rtx4090-float32-20261219-0f7249b.json)
 and [file example](examples/decompress_file.py). File I/O was outside timing.
 
 ## Independent small files on RTX 4090
@@ -121,12 +121,13 @@ level-6 streams.
 
 | Workload | CPU encode | CUDA encode | CPU decode | CUDA decode |
 | --- | ---: | ---: | ---: | ---: |
-| Zeros | 105.16 | 39.24 | 203.01 | 16.43 |
-| Generated text | 252.47 | 50.77 | 93.07 | 37.23 |
-| Random bytes | 1723.55 | 52.00 | 34.89 | 38.67 |
+| Zeros | 105.23 | 39.85 | 203.05 | 16.38 |
+| Generated text | 252.07 | 50.51 | 92.61 | 38.18 |
+| Random bytes | 1727.56 | 53.76 | 34.92 | 38.15 |
 
-CUDA achieved 2.50× CPU decode throughput on text. CPU zlib still led on random
-bytes. The [batch report](benchmarks/results/small-batch-rtx4090-20261218.json)
+For this batch size, CUDA decode throughput relative to CPU zlib was
+12.39× on zeros, 2.43× on text and 0.92× on random bytes. The
+[batch report](benchmarks/results/small-batch-rtx4090-20261219-0f7249b.json)
 also covers 256 B and 4 KiB files, counts of 1, 8 and 32, and GPU-resident
 calls. Each file has independent history and checksum.
 
@@ -137,8 +138,8 @@ Ryzen Threadripper PRO 3995WX. CPU measurements used single-threaded stdlib
 zlib 1.3.1 on the same host. The environment used driver 610.57.04, CUDA
 compiler 12.1.105 targeting `sm_89`, Python 3.12.8, NumPy 2.2.6 and
 JAX/JAXlib 0.11.2. Steady-state timings exclude startup and compilation.
-With a cached library, the single-stream run took 0.922 s for imports and
-CUDA initialization and 0.008 s to load and register the codec. The pool
+With a cached library, imports and CUDA initialization took
+0.953 s. Loading and registering the codec took 0.009 s. The pool
 retained 576 MiB after the run with no live scratch allocations.
 See [workspace limits](README.md#stream-and-memory-limits).
 
@@ -151,10 +152,10 @@ are 32-bit unless labeled otherwise. To generate `size` bytes of 16- or
 64-bit counters, use `np.arange(size // width, dtype=f"<u{width}").tobytes()`
 with `width` set to 2 or 8.
 
-The figures below use `d1ceefd`. The [resident report](benchmarks/results/resident-checked-rtx4090-20261218.json)
-for this revision covers six sizes and 31 samples per case. The
+The [resident figure data](benchmarks/results/resident-checked-rtx4090-20261219-0f7249b.json)
+come from a separate run with six sizes and 31 samples per case. The
 [publication settings](benchmarks/figures/publication.json) identify the
-source and reports for the figures.
+measured source for each set of figures.
 
 <details>
 <summary>Download figures in PNG, SVG or PDF</summary>
@@ -180,13 +181,13 @@ source and reports for the figures.
 ## Reproduce
 
 Run from a clean checkout of the desired revision with [CUDA and JAX installed](README.md#installation).
-For the resident table, `git rev-parse HEAD:src/cuda_zlib` should start with
-`c84a304`. The command below times one build. Use commit `d1ceefd` for
-the other measurements.
+The recorded source revision is the Git tree ID for `src/cuda_zlib`.
+It should start with `0f7249b`. The commands below time one build.
 
 ```sh
 out="$(mktemp -d)"
 export PYTHONPATH=src CUDA_VISIBLE_DEVICES=0 XLA_PYTHON_CLIENT_PREALLOCATE=false
+export CUDA_ZLIB_SOURCE_REVISION="$(git rev-parse HEAD:src/cuda_zlib)"
 export CUDA_ZLIB_WORKSPACE_RETENTION_BYTES=1073741824
 python -c "import cuda_zlib; cuda_zlib.compile_kernels(0)"
 python benchmarks/profile_resident.py --sizes 65536 1048576 4194304 16777216 67108864 \
@@ -197,15 +198,53 @@ python benchmarks/benchmark.py --sizes 65536 1048576 67108864 --samples 15 \
 python benchmarks/small_batch.py --sizes 256 4096 65536 --counts 1 8 32 128 \
   --workloads zeros text random --samples 7 --seed 20261008 --roundtrip \
   --output "$out/batch.json"
-python benchmarks/host_outputs.py --source-revision "$(git rev-parse HEAD)" \
+python benchmarks/host_outputs.py --source-revision "$CUDA_ZLIB_SOURCE_REVISION" \
   --workload float32 --samples 12 --warmups 2 --seed 20261008 --order-seed 20261009 \
   --output "$out/host.json"
 python benchmarks/compare_compression_outputs.py --output "$out/compression.csv"
 ```
 
-For the `d1ceefd` resident figure use `--samples 31` and
+For the resident figure use `--samples 31` and
 `--sizes 65536 131072 262144 1048576 8388608 67108864`. The single-stream
 and batch commands accept `--cpu-only` with NumPy installed.
+
+<details>
+<summary>Time the 16-bit and 64-bit counter streams</summary>
+
+The resident command above covers the five default workloads. This example
+times the other two widths on one build with the same timing boundaries.
+It prints the width in bits, the uncompressed size in bytes and the median
+in milliseconds.
+
+```python
+import statistics
+import time
+import zlib
+
+import jax
+import numpy as np
+import cuda_zlib
+
+device = jax.devices("gpu")[0]
+host = jax.sharding.SingleDeviceSharding(device, memory_kind="pinned_host")
+for width in (2, 8):
+    for size in (65536, 1 << 20, 4 << 20, 16 << 20, 64 << 20):
+        raw = np.arange(size // width, dtype=f"<u{width}")
+        stream = zlib.compress(raw, 6)
+        data = jax.device_put(np.frombuffer(stream, np.uint8), device).block_until_ready()
+        decode = jax.jit(lambda x: cuda_zlib.decompress_zlib_checked(x, size, device))
+        samples = []
+        for _ in range(26):
+            start = time.perf_counter_ns()
+            result, status = jax.block_until_ready(decode(data))
+            samples.append((time.perf_counter_ns() - start) / 1e6)
+            assert not np.asarray(status).any()
+            assert np.array_equal(jax.device_put(result, host), raw.view(np.uint8))
+            del result, status
+        print(8 * width, size, statistics.median(samples[2:]))
+```
+
+</details>
 
 ### Regenerate the published figures
 
@@ -214,12 +253,12 @@ rendered with Matplotlib 3.11.2 and NumPy 2.5.3. To verify existing exports
 without rendering, run only the last command.
 
 ```sh
-python benchmarks/plot_results.py --input benchmarks/results/rtx4090-20261218.json
-python benchmarks/plot_small_batch.py benchmarks/results/small-batch-rtx4090-20261218.json \
+python benchmarks/plot_results.py --input benchmarks/results/rtx4090-20261219-0f7249b.json
+python benchmarks/plot_small_batch.py benchmarks/results/small-batch-rtx4090-20261219-0f7249b.json \
   --output-dir benchmarks/figures/small-batch --prefix rtx4090
-python benchmarks/plot_resident.py benchmarks/results/resident-checked-rtx4090-20261218.json \
+python benchmarks/plot_resident.py benchmarks/results/resident-checked-rtx4090-20261219-0f7249b.json \
   --output-dir benchmarks/figures
-python benchmarks/plot_host_outputs.py --input benchmarks/results/host-outputs/rtx4090-float32.json \
+python benchmarks/plot_host_outputs.py --input benchmarks/results/host-outputs/rtx4090-float32-20261219-0f7249b.json \
   --output-dir benchmarks/figures/host-outputs --prefix rtx4090
 python benchmarks/verify_figures.py
 ```

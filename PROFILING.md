@@ -5,9 +5,9 @@ call times without the profiler, see the [benchmarks](BENCHMARKS.md).
 
 ## Kernel time by stage
 
-In the 2026-12-19 profile of [package tree `c84a304`](src/cuda_zlib),
-parsing took **16.3%** of kernel time for 32-bit counters and **7.3%** for
-64-bit counters. Emission took **26.7%** and **44.2%**, respectively.
+In the 2026-12-19 profile of [package tree `0f7249b`](src/cuda_zlib),
+block discovery accounted for **34.6%** of GPU kernel time on 16-bit
+counters, **16.1%** on 32-bit counters and **17.5%** on 64-bit counters.
 
 The table gives mean **milliseconds per call** for five traced checked
 decodes, including two warmups, on each GPU-resident zlib level-6 stream.
@@ -16,23 +16,31 @@ checksums and status checks. Transfers and gaps between kernels are excluded.
 
 | 64 MiB output | Discover | Parse | Select chain | Emit | Refine | All kernels |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Zeros | 0.008 | 0.237 | 0.010 | 0.980 | 0.139 | 1.797 |
-| Generated text | 0.300 | 0.827 | 0.113 | 0.875 | 0.487 | 3.035 |
-| 32-bit counters | 0.395 | 0.425 | 0.502 | 0.696 | 0.154 | 2.604 |
-| 64-bit counters | 0.644 | 0.303 | 0.517 | 1.838 | 0.419 | 4.155 |
-| Gaussian float32 | 1.536 | 2.570 | 1.255 | 0.827 | 0.140 | 6.769 |
+| Zeros | 0.007 | 0.232 | 0.004 | 0.978 | 0.139 | 1.785 |
+| Generated text | 0.190 | 0.823 | 0.012 | 0.882 | 0.498 | 2.838 |
+| 16-bit counters | 1.244 | 0.861 | 0.100 | 0.804 | 0.143 | 3.592 |
+| 32-bit counters | 0.312 | 0.422 | 0.043 | 0.576 | 0.153 | 1.940 |
+| 64-bit counters | 0.365 | 0.296 | 0.046 | 0.528 | 0.417 | 2.081 |
+| Gaussian float32 | 1.050 | 2.568 | 0.207 | 0.824 | 0.140 | 5.230 |
 
-Discovery locates possible block starts. For counter streams, a warp can
-decode up to 32 literal and match pairs at once. It checks each pair’s
-Huffman codes and resumes at the first mismatch. Chain selection then
-finds the valid sequence of blocks.
+Discovery tests eight possible block starts per byte. The scanner reads
+aligned words inside the stream and individual bytes near the ends.
+For each possible dynamic header, the validator compares a seven-bit
+prefix with all code-length boundaries in parallel.
 
-During emission, repeated matches that copy one another can share a
-source. Each original distance is checked first. Refinement resolves
-marked groups of 32 bytes, and the checksum kernel can follow one last
-link as it writes each byte.
+A warp can decode up to 32 pairs of Huffman tokens at a time. On 16-bit
+counters it often finds two literals with different code lengths. On wider
+counters it often finds a literal followed by a match. The parser checks
+each predicted pair and resumes at the first change. Chain selection checks
+up to 32 consecutive block boundaries and computes their output offsets.
 
-[Kernel measurements](benchmarks/results/nsight/rtx4090-kernels-c84a304.csv) ·
+During emission, a warp can reuse the same source bytes across groups of
+16 pairs when each literal alternates with a three-byte match at distance
+four or a seven-byte match at distance eight. A change in the pattern
+ends reuse. Longer matches can use multiple warps. Refinement follows
+remaining references before the checksum is verified.
+
+[Kernel measurements](benchmarks/results/nsight/rtx4090-kernels-0f7249b.csv) ·
 [Completed call timings](BENCHMARKS.md#resident-checked-decoding-on-rtx-4090)
 
 ## Synchronized workflow timelines

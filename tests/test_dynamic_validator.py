@@ -26,6 +26,21 @@ extern "C" u32 offsets(u32 word) { return dynamic_offsets(word); }
 extern "C" bool lengths(u64 low, u32 high, u32 bit, u32 available) {
     return valid_code_lengths(low, high, bit, available);
 }
+extern "C" bool check_codes(const u8* lengths) {
+    Huffman<19, 7> cl;
+    if (cl.build(lengths, 19, 0, 0, 7, false)) return false;
+    LengthCodes codes;
+    codes.init(cl);
+    for (u32 prefix = 0; prefix < 128; ++prefix) {
+        const u8 input = u8(prefix);
+        BitReader r = {&input, 7, 0, 0};
+        const int expected = cl.decode(r);
+        u32 width;
+        const u32 actual = codes.decode(prefix, cl, width);
+        if (r.error || actual != u32(expected) || width != r.pos) return false;
+    }
+    return true;
+}
 extern "C" int check(const u8* data, u32 bytes, u32 start) {
     BitReader r = {data, u64(bytes) * 8, start + 3, 0};
     DecodeTables t;
@@ -43,6 +58,8 @@ extern "C" int check(const u8* data, u32 bytes, u32 start) {
     lib.offsets.restype = ctypes.c_uint
     lib.lengths.argtypes = [ctypes.c_uint64, ctypes.c_uint, ctypes.c_uint, ctypes.c_uint]
     lib.lengths.restype = ctypes.c_bool
+    lib.check_codes.argtypes = [ctypes.c_char_p]
+    lib.check_codes.restype = ctypes.c_bool
     return lib
 
 
@@ -85,6 +102,23 @@ def test_all_code_lengths_across_word_boundary(helpers):
             lengths = lengths[1:] + lengths[:1]
 
 
+def test_packed_ranges_match_scalar_decoder(helpers):
+    # Enumerate every complete code-length histogram. At each depth, each
+    # unused slot splits into two slots at the next depth.
+    def histograms(depth, slots, leaves):
+        if len(leaves) + slots > 19:
+            return
+        yield leaves + [depth] * slots
+        if depth < 7:
+            for used in range(slots):
+                yield from histograms(depth + 1, 2 * (slots - used),
+                                      leaves + [depth] * used)
+
+    for leaves in histograms(1, 2, []):
+        widths = bytes(reversed(leaves)).ljust(19, b"\0")
+        assert helpers.check_codes(widths), leaves
+
+
 def test_dynamic_validation_matches_tree_builder(helpers):
     validate = helpers.check
     lengths = [0] * 19
@@ -105,6 +139,14 @@ def test_dynamic_validation_matches_tree_builder(helpers):
         (header + [code[16], (0, 2)], False),
         (_dynamic_literal_fields(b"", long_codes=True), True),
     ]
+    # Make the two lengths used by the payload the deepest leaves of a
+    # complete seven-bit tree. Exercise a short final code at EOF as well.
+    for widths in ([7, 7, 6, 5, 4, 3, 2, 1], [7, 1, 7, 6, 5, 4, 3, 2]):
+        lengths = widths + [0] * 11
+        code = _codes(lengths)
+        fields = _dynamic_header(257, 1, lengths)
+        fields += [code[0]] * 256 + [code[1], code[1]]
+        cases.append((fields, True))
     for fields, expected in cases:
         for offset in range(8):
             buf = _bits([(0, offset)] + fields)

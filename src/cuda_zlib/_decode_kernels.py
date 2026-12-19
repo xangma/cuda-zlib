@@ -34,7 +34,8 @@ output and status writes. ``fixed_summaries`` uses
 32 threads per tile. ``emit_stored`` uses cooperative CTAs and follows both
 emitters without clearing block statuses.
 Counts and status gates stay on device. Grid stride supports bounded static
-grids. ``select_chain`` uses one CTA/thread.
+grids. ``select_chain`` uses one warp on the first pass and one thread for
+fixed-block retries.
 """
 
 STATUS_MESSAGES = {
@@ -128,12 +129,16 @@ struct BitReader {
 };
 
 __device__ u32 reverse_code(u32 code, u32 length) {
+#ifdef __CUDA_ARCH__
+    return __brev(code) >> (32 - length);
+#else
     code = ((code & 0x55555555u) << 1) | ((code >> 1) & 0x55555555u);
     code = ((code & 0x33333333u) << 2) | ((code >> 2) & 0x33333333u);
     code = ((code & 0x0f0f0f0fu) << 4) | ((code >> 4) & 0x0f0f0f0fu);
     code = ((code & 0x00ff00ffu) << 8) | ((code >> 8) & 0x00ff00ffu);
     code = (code << 16) | (code >> 16);
     return code >> (32 - length);
+#endif
 }
 
 template<int N, int PrimaryBits> struct Huffman {
@@ -257,8 +262,9 @@ __device__ __forceinline__ u32 dynamic_header(
 
 // Lengths form one sequence across the literal/distance boundary. Repeat
 // 16 keeps the previous value, including after a run of zeros.
+template<class Reader>
 __device__ __forceinline__ u32 length_repeat(
-    BitReader& r, int symbol, u32 i, u32 total, u32& value, u32& repeat) {
+    Reader& r, int symbol, u32 i, u32 total, u32& value, u32& repeat) {
     if (symbol == 16) {
         if (!i) return 5;
         repeat = r.take(2) + 3;
@@ -319,11 +325,11 @@ __device__ __forceinline__ u32 dynamic_offsets(u32 word) {
     return dynamic & ~(pairs & (pairs >> 2)) & 255u;
 }
 
-__device__ __forceinline__ u32 length_count(u64 mask) {
+__device__ __forceinline__ u32 length_count(u32 mask) {
 #ifdef __CUDA_ARCH__
-    return __popcll(mask);
+    return __popc(mask);
 #else
-    return __builtin_popcountll(mask);
+    return __builtin_popcount(mask);
 #endif
 }
 
@@ -336,10 +342,13 @@ __device__ __forceinline__ bool valid_code_lengths(
     // Count each nonzero length across all 19 triples in parallel. A
     // length L occupies 128 >> L slots in the complete code-length tree.
     lengths &= (u64(1) << (3 * nc)) - 1;
-    constexpr u64 triples = 0x49249249249249ull;
-    const u64 a = lengths & triples;
-    const u64 b = (lengths >> 1) & triples;
-    const u64 c = (lengths >> 2) & triples;
+    // Fold the last nine triples into the gaps between the first ten.
+    // Each plane now fits in one 32-bit population count.
+    constexpr u32 triples = 0x09249249u;
+    const u32 lo = u32(lengths), hi = u32(lengths >> 29);
+    const u32 a = (lo & triples) | (hi & (triples << 1));
+    const u32 b = ((lo >> 1) & triples) | ((hi >> 1) & (triples << 1));
+    const u32 c = ((lo >> 2) & triples) | ((hi >> 2) & (triples << 1));
     const u32 kraft = 64 * length_count( a & ~b & ~c)
                     + 32 * length_count(~a &  b & ~c)
                     + 16 * length_count( a &  b & ~c)
@@ -350,12 +359,104 @@ __device__ __forceinline__ bool valid_code_lengths(
     return kraft == 128;
 }
 
+// Exclusive end of each canonical range and the offset from code to
+// symbol index. Unsigned addition cancels the subtracted first code.
+template<int Limit> struct CanonicalRanges {
+    u32 end[Limit + 1], offset[Limit + 1];
+
+    template<int N, int B>
+    __device__ __forceinline__ void init(const Huffman<N, B>& tree) {
+        u32 first = 0, index = 0;
+        #pragma unroll
+        for (int n = 1; n <= Limit; ++n) {
+            offset[n] = index - first;
+            end[n] = first + tree.count[n];
+            index += tree.count[n];
+            first = end[n] << 1;
+        }
+    }
+};
+
+// The code-length alphabet has a complete tree with at most seven bits.
+// Compare one reversed prefix against the ranges in registers, avoiding
+// a 128-entry lookup table for each speculative header.
+struct LengthCodes {
+    u32 bias[2], offsets[2];
+
+    __device__ __forceinline__ void init(const Huffman<19, 7>& cl) {
+        CanonicalRanges<7> ranges;
+        ranges.init(cl);
+        bias[0] = bias[1] = offsets[0] = offsets[1] = 0;
+        #pragma unroll
+        for (u32 j = 0; j < 7; ++j) {
+            const u32 shift = 8 * (j & 3);
+            const u32 end = ranges.end[j + 1] << (6 - j);
+            bias[j / 4] |= (128 - end) << shift;
+            offsets[j / 4] |= (ranges.offset[j + 1] & 255) << shift;
+        }
+    }
+
+    __device__ __forceinline__ u32 decode(
+        u32 window, const Huffman<19, 7>& cl, u32& width) const {
+        // Each byte's high bit flags code >= end. A seven-bit code plus
+        // a bias of at most 128 cannot carry into the next byte. The last
+        // end is 128 and the unused byte has zero bias, so rank is 0..6.
+        const u32 code = reverse_code(window, 7);
+        const u32 packed = code * 0x01010101u;
+        const u32 rank = length_count((packed + bias[0]) & 0x80808080u) +
+                         length_count((packed + bias[1]) & 0x80808080u);
+        width = rank + 1;
+#ifdef __CUDA_ARCH__
+        const u32 offset = __byte_perm(offsets[0], offsets[1], rank);
+#else
+        const u32 offset = offsets[rank / 4] >> (8 * (rank & 3));
+#endif
+        // Only the low byte matters. The final symbol index is 0..18.
+        return cl.symbols[(offset + (code >> (7 - width))) & 255];
+    }
+};
+
+// Each code and its repeat count consume at most 14 bits together.
+// A refill adds at most 16 bits to at most 13 unconsumed bits.
+struct LengthWindow {
+    u32 word, available, error;
+
+    __device__ __forceinline__ void refill(const u8* data, u32& byte, u32 bytes) {
+        if (available >= 14) return;
+        if (bytes - byte >= 2) {
+            word |= (u32(data[byte]) | (u32(data[byte + 1]) << 8)) << available;
+            byte += 2;
+            available += 16;
+        } else if (byte < bytes) {
+            word |= u32(data[byte++]) << available;
+            available += 8;
+        }
+    }
+
+    __device__ __forceinline__ u32 take(u32 n) {
+        if (n > available) {
+            error = 1;
+            return 0;
+        }
+        const u32 value = word & ((1u << n) - 1);
+        word >>= n;
+        available -= n;
+        return value;
+    }
+};
+
 __device__ __noinline__ bool dynamic_valid(const u8* data, u32 bytes,
                                          u64 start) {
     BitReader r = {data, u64(bytes) * 8, start + 3, 0};
     Huffman<19, 7> cl;
     u32 nl, nd;
     if (dynamic_header(r, cl, nl, nd, false)) return false;
+    LengthCodes codes;
+    codes.init(cl);
+    u32 byte = u32(r.pos >> 3);
+    if (byte == bytes) return false;
+    const u32 skip = u32(r.pos & 7);
+    LengthWindow window = {u32(data[byte++]) >> skip, 8 - skip, 0};
 
     // A length L consumes 2^(15-L) slots in a complete tree. Count runs
     // directly so speculative headers need neither expanded lengths nor
@@ -367,12 +468,15 @@ __device__ __noinline__ bool dynamic_valid(const u8* data, u32 bytes,
         u32 slots = 0, used = 0;
         while (i < end) {
             if (!repeat) {
-                int symbol = cl.decode(r);
-                if (r.error) return false;
+                window.refill(data, byte, bytes);
+                u32 width;
+                const u32 symbol = codes.decode(window.word, cl, width);
+                window.take(width);
+                if (window.error) return false;
                 if (symbol < 16) {
-                    value = u32(symbol);
+                    value = symbol;
                     repeat = 1;
-                } else if (length_repeat(r, symbol, i, nl + nd, value, repeat)) {
+                } else if (length_repeat(window, symbol, i, nl + nd, value, repeat)) {
                     return false;
                 }
             }
@@ -801,6 +905,53 @@ __device__ __forceinline__ bool has_match_runs(const u32* tokens) {
     return __popc(__ballot_sync(0xffffffffu, repeat)) >= 8;
 }
 
+// Sixteen alternating literals and identical matches of length D-1 at
+// distance D repeat the same D-1 roots. Each lane keeps one root across
+// groups and writes successive rows of 32 adjacent output positions.
+struct ReplayRun {
+    u32 key = 0, root = 0;
+
+    // Zero consumed bytes leaves the entire group for the ordinary scan.
+    __device__ __forceinline__ u32 emit(u32 token, u32 base, u32 prefix, u32 end,
+        u32 window, u32* roots, u32* groups, bool& external) {
+        constexpr u32 mask = 0xffffffffu;
+        const u32 lane = threadIdx.x;
+        const u32 matches = __ballot_sync(mask, token >> 16);
+        if (matches != 0xaaaaaaaau && matches != 0x55555555u) return 0;
+        // Phase is one if a match comes first and the literal comes last.
+        const u32 phase = matches & 1;
+        const u32 match = __shfl_sync(mask, token, phase ^ 1u);
+        const u32 stride = match >> 16;
+        const u32 first = base + 1 - phase;
+        if ((stride != 4 && stride != 8) || (match & 65535u) + 1 != stride ||
+            stride > window || stride > first || base + 16 * stride > end ||
+            !__all_sync(mask, token < 256 || token == match)) return 0;
+
+        const u32 offset = lane & (stride - 1);
+        const bool literal = offset == (phase ? stride - 1 : 0);
+        if (key != stride + phase) {
+            // Only completed groups of this block can supply roots directly.
+            // Leave earlier bytes as links and mark their shared seed once.
+            if (!literal) {
+                const u32 source = base + offset - stride;
+                root = source < prefix ? source : roots[source];
+            }
+            if (first - stride < prefix) {
+                external = true;
+                if (!lane && groups) mark_seed(groups, first - stride, stride - 1);
+            }
+            key = stride + phase;
+        }
+        const u32 shift = stride == 4 ? 2 : 3;
+        for (u32 j = lane; j < 16 * stride; j += 32) {
+            const u32 byte = __shfl_sync(mask, token, 2 * (j >> shift) + phase);
+            roots[base + j] = literal ? 0x80000000u | byte : root;
+        }
+        __syncwarp(mask);
+        return 16 * stride;
+    }
+};
+
 // Only complete, successfully described dynamic blocks have entries.
 // Replay validates the actual prefix and declared window, both unknown to
 // the speculative parser. A token holds a literal or (distance << 16)|length.
@@ -811,6 +962,7 @@ __device__ __noinline__ void replay_tokens(
     constexpr u32 mask = 0xffffffffu;
     const u32 lane = threadIdx.x & 31u;
     u32 base = prefix;
+    ReplayRun run;
     bool external = false;
     for (u32 t = 0; t < count; t += 32) {
         // Each warp scans the same 32 tokens. All warps see the same
@@ -819,6 +971,18 @@ __device__ __noinline__ void replay_tokens(
         u32 token = valid ? tokens[t + lane] : 0;
         u32 distance = token >> 16;
         u32 length = !valid ? 0 : distance ? token & 65535u : 1;
+        if constexpr (Fold) {
+            static_assert(Width == 1);
+            if (t + 32 <= count) {
+                const u32 bytes = run.emit(token, base, prefix, prefix + size,
+                                           window, roots, groups, external);
+                if (bytes) {
+                    base += bytes;
+                    continue;
+                }
+            }
+            run.key = 0;
+        }
         u32 scan = length;
         #pragma unroll
         for (u32 step = 1; step < 32; step *= 2) {
@@ -861,7 +1025,7 @@ __device__ __noinline__ void replay_tokens(
             // A copied root from an earlier group is a literal or a link
             // whose target was already marked. Only new links need bits.
             // Each warp sees the same tokens, so the first warp suffices.
-            if (Mark && link && head && threadIdx.x < 32)
+            if (Mark && groups && link && head && threadIdx.x < 32)
                 mark_seed(groups, seed, span);
         }
         if constexpr (Width > 1) {
@@ -917,9 +1081,9 @@ __device__ __forceinline__ void emit_replay(
     const u32 count = u32(ticket);
     const bool sparse = blocks <= replay.target_limit || size - count <= size / 32;
     if constexpr (Width == 1) {
-        if (replay.groups && !sparse && count >= 32 && has_match_runs(tokens)) {
+        if (!sparse && count >= 32 && has_match_runs(tokens)) {
             replay_tokens<1, true, true>(tokens, count, prefix, size, window,
-                roots, status, blocks, replay.groups, true);
+                roots, status, blocks, replay.groups, replay.groups != nullptr);
             return;
         }
     }
@@ -1395,6 +1559,28 @@ __device__ __noinline__ BlockInfo pipeline_parse_block(const u8* data, u32 bytes
     return result;
 }
 
+// Eight header positions need at most 81 bits. Use aligned loads only
+// when all four words, including the rounded-down start, fit in the body.
+__device__ __forceinline__ void scan_window(
+    const u8* data, u64 byte, u64 available, u64& low, u32& high) {
+    if (byte >= 3 && available >= 16) {
+        const u8* p = data + byte;
+        const u32 offset = u32(reinterpret_cast<uintptr_t>(p)) & 3u;
+        const u32* words = reinterpret_cast<const u32*>(p - offset);
+        low = __funnelshift_r(words[0], words[1], offset * 8) |
+              (u64(__funnelshift_r(words[1], words[2], offset * 8)) << 32);
+        high = __funnelshift_r(words[2], words[3], offset * 8);
+        return;
+    }
+    low = high = 0;
+    #pragma unroll
+    for (u32 j = 0; j < 8; ++j)
+        if (j < available) low |= u64(data[byte + j]) << (8 * j);
+    #pragma unroll
+    for (u32 j = 0; j < 3; ++j)
+        if (j + 8 < available) high |= u32(data[byte + j + 8]) << (8 * j);
+}
+
 extern "C" __global__ void discover(const u8* data, u32 input_bytes,
                                     u64* starts, u32* count,
                                     u32 max_candidates,
@@ -1403,18 +1589,10 @@ extern "C" __global__ void discover(const u8* data, u32 input_bytes,
     u64 stride = u64(blockDim.x) * gridDim.x;
     for (u64 byte = u64(blockIdx.x) * blockDim.x + threadIdx.x;
          byte < input_bytes; byte += stride) {
-        u64 low = 0;
-        u32 high = 0;
-        // An unaligned wide pointer cast would be undefined; assemble from
-        // individual bounded byte reads, shared by all eight prefix tests.
-        u64 available_bytes = u64(input_bytes) - byte;
-        #pragma unroll
-        for (u32 j = 0; j < 8; ++j)
-            if (j < available_bytes) low |= u64(data[byte + j]) << (8 * j);
-        #pragma unroll
-        for (u32 j = 0; j < 3; ++j)
-            if (j + 8 < available_bytes)
-                high |= u32(data[byte + j + 8]) << (8 * j);
+        const u64 available_bytes = input_bytes - byte;
+        u64 low;
+        u32 high;
+        scan_window(data, byte, available_bytes, low, high);
         // A stored block has aligned LEN/NLEN fields and a cheaply validated
         // endpoint. Seed a following fixed header there instead of forcing
         // the exact-chain selector to decode its entire token body serially.
@@ -1466,18 +1644,10 @@ extern "C" __global__ void scan_prefixes(const u8* data, u32 input_bytes,
     u64 stride = u64(blockDim.x) * gridDim.x;
     for (u64 byte = u64(blockIdx.x) * blockDim.x + threadIdx.x;
          byte < input_bytes; byte += stride) {
-        u64 low = 0;
-        u32 high = 0;
-        // An unaligned wide pointer cast would be undefined; assemble from
-        // individual bounded byte reads, shared by all eight prefix tests.
-        u64 available_bytes = u64(input_bytes) - byte;
-        #pragma unroll
-        for (u32 j = 0; j < 8; ++j)
-            if (j < available_bytes) low |= u64(data[byte + j]) << (8 * j);
-        #pragma unroll
-        for (u32 j = 0; j < 3; ++j)
-            if (j + 8 < available_bytes)
-                high |= u32(data[byte + j + 8]) << (8 * j);
+        const u64 available_bytes = input_bytes - byte;
+        u64 low;
+        u32 high;
+        scan_window(data, byte, available_bytes, low, high);
         // A stored block has aligned LEN/NLEN fields and a cheaply validated
         // endpoint. Seed a following fixed header there instead of forcing
         // the exact-chain selector to decode its entire token body serially.
@@ -1545,24 +1715,8 @@ extern "C" __global__ void validate_prefixes(const u8* data, u32 input_bytes,
     }
 }
 
-// The primary tables cover short codes. For each longer code length,
-// precompute the exclusive end of its canonical range and the translation
-// from code to symbol index. All lanes reuse the same validated trees.
-struct ReplayCodes {
-    u32 end[16], offset[16];
-
-    template<int N, int B>
-    __device__ void init(const Huffman<N, B>& tree) {
-        u32 first = 0, index = 0;
-        #pragma unroll
-        for (int n = 1; n <= 15; ++n) {
-            offset[n] = index - first;
-            end[n] = first + tree.count[n];
-            index += tree.count[n];
-            first = end[n] << 1;
-        }
-    }
-
+// All lanes reuse the same validated trees and primary tables.
+struct ReplayCodes : CanonicalRanges<15> {
     template<int N, int B>
     __device__ __forceinline__ u32 lookup(const Huffman<N, B>& tree, u32 bits) const {
         const u32 entry = tree.primary[bits & ((1u << B) - 1)];
@@ -1699,12 +1853,17 @@ __device__ __noinline__ BlockInfo describe_dynamic_warp(
     const u32 distance_bit = (one >> 9) == 1 && (one & 511u) <= 5;
     const u32 dd = tables.dd.primary[distance_bit];
     const u32 index = (ll & 511u) - 257, code = dd & 511u;
-    if ((ll >> 9) == 1 && index < 8 && (dd >> 9) == 1 && code <= 5 &&
-        tables.ll.count[9] >= 224) {
+    const bool matches = (ll >> 9) == 1 && index < 8 && (dd >> 9) == 1 &&
+                         code <= 5 && tables.ll.count[9] >= 224;
+    // Try two literals when short codes and nine-bit codes each cover
+    // at least 3/8 of the code space. Start with six plus nine bits.
+    const bool literals = tables.ll.count[9] >= 192 &&
+                          2u * tables.ll.count[5] + tables.ll.count[6] >= 24;
+    if (matches || literals) {
         // Distance symbols 4 and 5 encode 5..6 and 7..8 with one extra bit.
         const u32 extra = code >= 4;
         const u32 base = code < 4 ? code + 1 : 5 + 2 * (code - 4);
-        const u32 stride = 9 + 2 + extra;
+        u32 stride = matches ? 9 + 2 + extra : 15;
         const u32 length = index + 3;
         for (u32 step = 0; step < 2048 && cursor < bits; ++step) {
             const u32 pos = cursor + lane * stride;
@@ -1713,22 +1872,42 @@ __device__ __noinline__ BlockInfo describe_dynamic_warp(
             const u32 word = window.at(pos);
             const u32 entry = tables.ll.primary[word & 511u];
             const u32 symbol = entry & 511u;
-            // Verify both codes after the literal, including the one-bit
-            // zero code for length. Padding cannot complete a pair.
-            const bool pair = (entry >> 9) == 9 && symbol < 256 &&
-                              ((word >> 9) & 3u) == 2 * distance_bit && pos + stride <= bits;
-            const u32 stop = __ballot_sync(mask, !pair);
+            u32 second, width;
+            bool pair;
+            if (matches) {
+                // The first bit after the literal must be the zero length code.
+                const u32 distance = base + ((word >> 11) & extra);
+                second = (distance << 16) | length;
+                width = stride;
+                pair = (entry >> 9) == 9 && symbol < 256 &&
+                       ((word >> 9) & 3u) == 2 * distance_bit;
+            } else {
+                const u32 b = tables.ll.primary[(word >> (entry >> 9)) & 511u];
+                second = b & 511u;
+                width = (entry >> 9) + (b >> 9);
+                pair = entry && b && symbol < 256 && second < 256;
+            }
+            // A changed width invalidates all later starts. Padding can
+            // never complete either code.
+            pair = pair && pos + width <= bits;
+            const u32 stop = __ballot_sync(mask, !pair || width != stride);
             const u32 pairs = stop ? __ffs(stop) - 1 : 32;
             if (count + 2 * pairs > capacity) return {};
             if (lane < pairs) {
-                const u32 distance = base + ((word >> 11) & extra);
                 tokens[count + 2 * lane] = symbol;
-                tokens[count + 2 * lane + 1] = (distance << 16) | length;
+                tokens[count + 2 * lane + 1] = second;
             }
-            total += pairs * (length + 1);
+            total += pairs * (matches ? length + 1 : 2);
             count += 2 * pairs;
             cursor += stride * pairs;
+            // After 32 attempts, switch to the general parser at this
+            // exact boundary if we averaged fewer than eight tokens.
+            if (literals && step == 31 && count < 256) break;
             if (stop) {
+                if (literals && __shfl_sync(mask, u32(pair), pairs)) {
+                    stride = __shfl_sync(mask, width, pairs);
+                    continue;
+                }
                 // The first miss is still at an exact boundary. Consume one
                 // ordinary token and restart at its actual end.
                 const u32 next = __shfl_sync(mask, word, pairs);
@@ -1746,7 +1925,7 @@ __device__ __noinline__ BlockInfo describe_dynamic_warp(
                 total += size;
             }
         }
-        return {};
+        if (matches) return {};
     }
 
     // If one width covers at least 7/8 of the code space, speculative
@@ -1977,6 +2156,107 @@ __device__ __forceinline__ bool use_pipeline_emission(u32 size, u64 start, u64 e
            tokens > 0 && u64(size) >= u64(DENSE_BYTES_PER_TOKEN) * tokens;
 }
 
+// Keep mixed workloads together. Blocks with long matches can share
+// copy work across 16 warps. Short matches only need one warp.
+enum : u32 { EMIT_SINGLE, EMIT_WIDE, EMIT_QUEUED };
+
+enum : u32 { NEED_WIDE = 1, CAN_QUEUE = 2, NEED_FALLBACK = 4 };
+
+__device__ __forceinline__ u32 emission_flags(
+    u32 type, u32 size, u64 start, u64 end, u32 tokens) {
+    if (!type || use_warp_emission(size, start, end)) return 0;
+    // A literal followed by a seven-byte match averages four
+    // bytes per token. Keep longer runs on the wide grid.
+    u32 flags = tokens && size > 4ull * tokens ? NEED_WIDE : 0;
+    return flags | (use_pipeline_emission(size, start, end, tokens)
+                    ? CAN_QUEUE : NEED_FALLBACK);
+}
+
+__device__ __forceinline__ u32 emission_mode(u32 flags) {
+    if ((flags & CAN_QUEUE) && !(flags & NEED_FALLBACK)) return EMIT_QUEUED;
+    return flags & NEED_WIDE ? EMIT_WIDE : EMIT_SINGLE;
+}
+
+// Accept only a contiguous prefix of exact descriptors. A mismatch inside
+// a block is a speculative start, not a new boundary. A missing boundary
+// or an error defers to the serial selector, including its retry protocol.
+template <bool Count>
+__device__ __forceinline__ bool select_chain_warp(
+    const u8* data, u32 input_bytes, const u64* starts, const u64* ends,
+    const u32* sizes, const u32* finals, const u32* status, u32 count,
+    u32 expected_bytes, u64* block_starts, u64* block_ends,
+    u32* output_prefix, u32* block_sizes, u32* block_count,
+    u32 max_blocks, u32* chain_status, const u32* candidate_tokens,
+    u32* block_tokens) {
+    constexpr u32 mask = 0xffffffffu;
+    const u32 lane = threadIdx.x;
+    const u64 bits = u64(input_bytes) * 8;
+    u64 next = 0;
+    u32 output = 0, n = 0, flags = 0;
+    for (u32 i = 0; i < count;) {
+        const u32 j = i + lane;
+        const bool live = j < count;
+        const u64 start = live ? starts[j] : ~u64(0);
+        const u64 end = live ? ends[j] : 0;
+        const u32 size = live ? sizes[j] : 0;
+        const u32 final = live ? finals[j] : 0;
+        // Sorted starts below next form a prefix, including any duplicate
+        // of an accepted start. Keep the first candidate at next.
+        const u32 skipped = __ballot_sync(mask, start < next);
+        if (skipped) {
+            i += __popc(skipped);
+            continue;
+        }
+        const u64 previous = __shfl_up_sync(mask, end, 1);
+        const bool bad = !live || start != (lane ? previous : next) ||
+                         end <= start || end > bits || status[j];
+        // Stop before the first bad boundary or just after BFINAL.
+        const u32 stop = __ballot_sync(mask, bad) | (__ballot_sync(mask, final) << 1);
+        const u32 take = stop ? __ffs(stop) - 1 : 32;
+        if (!take || take > max_blocks - n) return false;
+
+        u64 sum = size;
+        #pragma unroll
+        for (u32 step = 1; step < 32; step *= 2) {
+            const u64 lower = __shfl_up_sync(mask, sum, step);
+            if (lane >= step) sum += lower;
+        }
+        const u64 total = __shfl_sync(mask, sum, take - 1);
+        if (total > expected_bytes - output) return false;
+        if (lane < take) {
+            block_starts[n + lane] = start;
+            block_ends[n + lane] = end;
+            output_prefix[n + lane] = output + u32(sum) - size;
+            block_sizes[n + lane] = size;
+            if constexpr (Count) {
+                BitReader header = {data, bits, start, 0};
+                const u32 tokens = candidate_tokens[j];
+                block_tokens[n + lane] = tokens;
+                flags |= emission_flags(header.take(3) >> 1, size, start, end, tokens);
+            }
+        }
+        i += take;
+        n += take;
+        next = __shfl_sync(mask, end, take - 1);
+        output += u32(total);
+        if (__shfl_sync(mask, final, take - 1)) {
+            if (output != expected_bytes || (next + 7) / 8 != input_bytes) return false;
+            if constexpr (Count) {
+                #pragma unroll
+                for (u32 step = 16; step; step >>= 1)
+                    flags |= __shfl_xor_sync(mask, flags, step);
+                if (!lane) block_tokens[max_blocks] = emission_mode(flags);
+            }
+            if (!lane) {
+                *block_count = n;
+                *chain_status = 0;
+            }
+            return true;
+        }
+    }
+    return false;
+}
+
 template <bool Count = false, int Caller = 0>
 __device__ __forceinline__ void select_chain_impl(
     const u8* data, u32 input_bytes, const u64* starts, const u64* ends,
@@ -1990,12 +2270,21 @@ __device__ __forceinline__ void select_chain_impl(
     const u32* count_device, const u32* discovery_status,
     const u32* retry_status,
     const u32* candidate_tokens, u32* block_tokens, DecodeTables& tables) {
-    if (blockIdx.x || threadIdx.x) return;
+    if (blockIdx.x) return;
+    if (blockDim.x == 32 && !tile_bytes && !retry_status &&
+        (!discovery_status || !*discovery_status) && expected_bytes < 0x80000000u) {
+        if (select_chain_warp<Count>(
+                data, input_bytes, starts, ends, sizes, finals, status,
+                count_device ? *count_device : count, expected_bytes, block_starts,
+                block_ends, output_prefix, block_sizes, block_count, max_blocks,
+                chain_status, candidate_tokens, block_tokens)) return;
+        // Finish speculative writes before lane zero rebuilds the chain.
+        __syncwarp();
+    }
+    if (threadIdx.x) return;
     // A skipped retry must preserve the first chain's count and error. The
     // retry request may alias chain_status, so consume it before clearing.
     if (retry_status && *retry_status != 13) return;
-    // Errors skip serial emission until a complete exact chain succeeds.
-    if constexpr (Count) block_tokens[max_blocks] = 1;
     *block_count = 0;
     *chain_status = discovery_status ? *discovery_status : 0;
     if (*chain_status) return;
@@ -2006,7 +2295,7 @@ __device__ __forceinline__ void select_chain_impl(
     u32 candidate = 0;
     u64 candidate_start = count ? starts[0] : ~u64(0);
     bool fixed_ready = false;
-    bool has_pipeline = false, has_fallback = false;
+    u32 flags = 0;
     for (;;) {
         if (n >= max_blocks) { *chain_status = 9; return; }
         // Exact block ends advance monotonically through sorted candidates.
@@ -2095,7 +2384,7 @@ __device__ __forceinline__ void select_chain_impl(
                 if constexpr (Count) {
                     block_tokens[n] = 0;
                     if (!use_warp_emission(info.size, block_starts[n], info.end))
-                        has_fallback = true;
+                        flags |= NEED_FALLBACK;
                 }
                 output += info.size;
                 real_blocks += ended;
@@ -2108,7 +2397,7 @@ __device__ __forceinline__ void select_chain_impl(
                     }
                     *block_count = n;
                     if constexpr (Count)
-                        block_tokens[max_blocks] = u32(has_pipeline && !has_fallback);
+                        block_tokens[max_blocks] = emission_mode(flags);
                     return;
                 }
                 if (kind == 1) { next = cursor; break; }
@@ -2145,11 +2434,7 @@ __device__ __forceinline__ void select_chain_impl(
         block_sizes[n] = info.size;
         if constexpr (Count) {
             block_tokens[n] = info.external;
-            if (type != 0 && !use_warp_emission(info.size, next, info.end)) {
-                if (use_pipeline_emission(info.size, next, info.end, info.external))
-                    has_pipeline = true;
-                else has_fallback = true;
-            }
+            flags |= emission_flags(type, info.size, next, info.end, info.external);
         }
         output += info.size;
         ++real_blocks;
@@ -2161,7 +2446,7 @@ __device__ __forceinline__ void select_chain_impl(
             if ((next + 7) / 8 != input_bytes) { *chain_status = 12; return; }
             *block_count = n;
             if constexpr (Count)
-                block_tokens[max_blocks] = u32(has_pipeline && !has_fallback);
+                block_tokens[max_blocks] = emission_mode(flags);
             return;
         }
     }
@@ -2211,9 +2496,14 @@ extern "C" __global__ void emit_blocks(
     const u64* block_ends, const u32* output_prefix, const u32* block_sizes,
     u32 expected_bytes, u32* roots, u32* block_status,
     const u32* window_device, const u32* count_device,
-    const u32* chain_status, Replay replay) {
+    const u32* chain_status, Replay replay, const u32* route = nullptr) {
     __shared__ DecodeTables tables;
     if (*chain_status) return;
+    if (route) {
+        if (*route == EMIT_QUEUED) return;
+        // Without replay storage there is only one serial fallback launch.
+        if (replay.slots && (*route == EMIT_WIDE) != (blockDim.x > 32)) return;
+    }
     const u32 count = *count_device;
     const u32 window_bytes = *window_device;
     for (u64 i = blockIdx.x; i < count; i += gridDim.x) {
@@ -2279,13 +2569,13 @@ extern "C" __global__ void emit_blocks_pipeline(
     const u64* block_ends, const u32* output_prefix, const u32* block_sizes,
     u32 expected_bytes, u32* roots, u32* block_status,
     const u32* window_device, const u32* count_device,
-    const u32* chain_status, const u32* block_tokens, const u32* pipeline_enabled, Replay replay) {
+    const u32* chain_status, const u32* block_tokens, const u32* route, Replay replay) {
     __shared__ DecodeTables tables;
     __shared__ PipelineQueue queue;
     __shared__ BlockInfo terminal_result;
     __shared__ u32 mode, error, external;
     // This gate and every routing decision are uniform across this CTA.
-    if (*chain_status || !*pipeline_enabled) return;
+    if (*chain_status || *route != EMIT_QUEUED) return;
     const u32 count = *count_device;
     const u32 window_bytes = *window_device;
     for (u64 i = blockIdx.x; i < count; i += gridDim.x) {

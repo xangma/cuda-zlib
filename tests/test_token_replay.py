@@ -230,15 +230,20 @@ def _match_runs(phase, last_distance=4):
     writer = _Writer()
     writer.aligned(_stored(output, final=False))
     ll, dd = _match_block_header(writer, "dynamic")
-    # Both lane parities, a partial final group and repeated matches
-    # whose shared seed is farther back than the 256-byte window.
+    # Start with a seed from the preceding block. Change the stride and
+    # literal position independently, then interrupt a run with a match
+    # of a different distance. End with a partial group.
     for i in range(384 * 32 + 27):
         group, lane = divmod(i, 32)
-        length = 18 if group % 8 == 0 else 3
-        if lane % 2 == phase:
-            distance = 1 if group and lane == 14 else length + 1
+        length = (3, 7, 7, 3)[group // 3 % 4]
+        # Longer matches also put the folded seed beyond the 256-byte window.
+        if group % 32 == 31:
+            length = 18
+        match_lane = phase ^ (group // 6 % 2)
+        if lane % 2 == match_lane:
+            distance = 1 if group % 12 == 7 and lane // 2 == 7 else length + 1
             _match(writer, output, length, distance, ll, dd)
-        elif group % 3 == 1 and lane in (10, 11):
+        elif group % 12 == 10 and lane in (10, 11):
             # Identical matches on either side now point to different
             # bytes. Comparing token values alone would merge them.
             _match(writer, output, 3, 11, ll, dd)
@@ -273,7 +278,46 @@ def test_checked_replay_match_runs(phase, cuda_device, monkeypatch):
                 _assert_bytes(result, raw, device)
 
 
-@pytest.mark.parametrize("width", [4, 8])
+@pytest.mark.parametrize("length", [4, 8])
+@pytest.mark.parametrize("delta", [-1, 0, 1])
+def test_checked_replay_copy_threshold(length, delta, cuda_device, monkeypatch):
+    import jax
+
+    # A high-expansion chain with a block too small for queued parsing.
+    # Cross the grid and cooperative-copy cutoffs by one output byte.
+    writer = _Writer()
+    lengths = [0] * 256 + [3] * 8  # EOB and lengths 3 through 9.
+    distances = [0, 0, 0, 1]
+    widths = [1, 2, 0, 2] + [0] * 15
+    writer.fields(_dynamic_header(len(lengths), len(distances), widths))
+    codes = _codes(widths)
+    writer.fields(codes[w] for w in lengths + distances)
+    ll, dd = _codes(lengths), _codes(distances)
+    seed = b"abcd"
+    raw = bytearray(seed)
+    for _ in range(24576 // length - 1):
+        _match(writer, raw, length, 4, ll, dd)
+    _match(writer, raw, length + delta, 4, ll, dd)
+    writer.put(*ll[256])
+    body = writer.finish()
+    stream = _wrap(_stored(seed, final=False) + body, raw)
+    missing = _wrap(_stored(seed[1:], final=False) + body, raw[1:])
+    assert 4 * (len(stream) - 6) <= len(raw) < 32768
+    assert zlib.decompress(stream) == raw
+    with pytest.raises(zlib.error):
+        zlib.decompress(missing)
+    device = jax.devices("gpu")[cuda_device]
+    decode = _limited_checked_decoder(device, len(raw), blocks=2)
+    short = _limited_checked_decoder(device, len(raw) - 1, blocks=2)
+    with _no_cpu_codec(monkeypatch):
+        for fn, data, expected in [(decode, stream, 0), (short, missing, 6), (decode, stream, 0)]:
+            result, status = fn(jax.device_put(np.frombuffer(data, np.uint8), device))
+            np.testing.assert_array_equal(np.asarray(status), [expected, 0])
+            if not expected:
+                _assert_bytes(result, raw, device)
+
+
+@pytest.mark.parametrize("width", [2, 4, 8])
 @pytest.mark.parametrize("size", [49152, 65536, (8 << 20) + 3])
 def test_checked_replay_counters(width, size, cuda_device, monkeypatch):
     import cuda_zlib
@@ -285,6 +329,59 @@ def test_checked_replay_counters(width, size, cuda_device, monkeypatch):
         result, status = cuda_zlib.decompress_zlib_checked(stream, len(raw), cuda_device)
         np.testing.assert_array_equal(np.asarray(status), [0, 0])
         _assert_bytes(result, raw, cuda_device)
+
+
+def _literal_pairs(count, irregular=False):
+    # Complete tree with short and nine-bit literals, a ten-bit escape,
+    # and an eleven-bit end marker and length-three match.
+    lengths = [5] * 4 + [6] * 28 + [9] * 223 + [10, 11, 11]
+    widths = [4] * 16 + [0] * 3
+    writer = _Writer()
+    writer.fields(_dynamic_header(len(lengths), 1, widths))
+    codes = _codes(widths)
+    writer.fields(codes[w] for w in lengths + [1])
+    ll, dd = _codes(lengths), _codes([1])
+    prefix = b"history" * 128
+    output = bytearray(prefix)
+    for i in range(count):
+        if i in (63, 128, 4097):
+            _match(writer, output, 3, 1, ll, dd)
+            continue
+        if irregular:
+            # Change the pair width every time to force the tile fallback.
+            value = (4, 32, 0, 5)[i % 4]
+        elif i % 509 == 62:
+            value = 255
+        elif i % 2:
+            value = 32 + i % 223
+        else:
+            value = 4 if (i // 97) % 2 else 1
+        writer.put(*ll[value])
+        output.append(value)
+    writer.put(*ll[256])
+    body = _stored(prefix, final=False) + writer.finish()
+    return _wrap(body, output), bytes(output)
+
+
+@pytest.mark.parametrize("count,irregular", [
+    (16383, False), (16384, False), (16385, False), (16383, True),
+])
+def test_checked_replay_literal_pairs(count, irregular, cuda_device, monkeypatch):
+    import jax
+
+    device = jax.devices("gpu")[cuda_device]
+    stream, raw = _literal_pairs(count, irregular)
+    truncated = stream[:-5] + stream[-4:]
+    assert zlib.decompress(stream) == raw
+    with pytest.raises(zlib.error):
+        zlib.decompress(truncated)
+    decode = _limited_checked_decoder(device, len(raw), blocks=2)
+    with _no_cpu_codec(monkeypatch):
+        for data, expected in [(truncated, 1), (stream, 0)]:
+            result, status = decode(jax.device_put(np.frombuffer(data, np.uint8), device))
+            np.testing.assert_array_equal(np.asarray(status), [expected, 0])
+            if not expected:
+                _assert_bytes(result, raw, device)
 
 
 def _counter_pairs(length, code, count):
@@ -496,6 +593,63 @@ def test_checked_replay_tile_boundaries(width, count, cuda_device, monkeypatch):
     with _no_cpu_codec(monkeypatch):
         for data, expected in [(stream, 0), (truncated, 1), (stream, 0)]:
             result, status = decode(jax.device_put(np.frombuffer(data, np.uint8), device))
+            np.testing.assert_array_equal(np.asarray(status), [expected, 0])
+            if not expected:
+                _assert_bytes(result, raw, device)
+
+
+# The last block can end just before, on or beyond a descriptor warp.
+_CHAIN_CASES = [(31, "plain"), (32, "plain"), (33, "plain"),
+                (32, "dense"), (33, "dense"), (33, "fixed"), (65, "stored")]
+
+
+def _chain_stream(blocks, kind):
+    writer = _Writer()
+    output = bytearray()
+    if kind == "stored":
+        # More than a warp of valid final blocks inside a stored block.
+        # None of their sizes or BFINAL bits belong to the real chain.
+        embedded = _Writer()
+        ll, _ = _match_block_header(embedded, "dynamic")
+        embedded.put(*ll[256])
+        output.extend(embedded.finish() * 35)
+        writer.aligned(_stored(output, final=False))
+        blocks -= 1
+    for i in range(blocks):
+        # The fixed tail requires a retry after a full warp of valid starts.
+        last = i + 1 == blocks
+        encoding = "fixed" if last and kind == "fixed" else "dynamic"
+        ll, dd = _match_block_header(writer, encoding, final=last)
+        if i % 5 or last:
+            writer.put(*ll[i])
+            output.append(i)
+            if kind == "dense":
+                for _ in range(4):
+                    _match(writer, output, 258, 1, ll, dd)
+        writer.put(*ll[256])
+    return _wrap(writer.finish(), output), bytes(output)
+
+
+@pytest.mark.parametrize("blocks,kind", _CHAIN_CASES)
+def test_chain_stream_oracle(blocks, kind):
+    stream, raw = _chain_stream(blocks, kind)
+    assert (len(raw) >= 4 * (len(stream) - 6)) == (kind == "dense")
+    assert zlib.decompress(stream) == raw
+
+
+@pytest.mark.parametrize("blocks,kind", _CHAIN_CASES)
+def test_checked_chain_boundaries(blocks, kind, cuda_device, monkeypatch):
+    import jax
+
+    device = jax.devices("gpu")[cuda_device]
+    stream, raw = _chain_stream(blocks, kind)
+    decode = _limited_checked_decoder(device, len(raw), blocks=blocks)
+    limited = _limited_checked_decoder(device, len(raw), blocks=blocks - 1)
+    extra = stream[:-4] + b"\x00" + stream[-4:]
+    with _no_cpu_codec(monkeypatch):
+        for fn, data, expected in [(limited, stream, 9), (decode, extra, 12),
+                                   (decode, stream, 0)]:
+            result, status = fn(jax.device_put(np.frombuffer(data, np.uint8), device))
             np.testing.assert_array_equal(np.asarray(status), [expected, 0])
             if not expected:
                 _assert_bytes(result, raw, device)
