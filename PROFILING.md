@@ -1,15 +1,14 @@
 # RTX 4090 profiles
 
-These Nsight Systems measurements show where GPU and host time went on
-2026-12-18. For elapsed call times without the profiler, use the
-[benchmarks](BENCHMARKS.md).
+Nsight Systems separates GPU kernel time from host work. For elapsed
+call times without the profiler, see the [benchmarks](BENCHMARKS.md).
 
 ## Kernel time by stage
 
-For [package tree `a712e8e`](src/cuda_zlib), resolving backward references
-took **16.0%** of kernel time on 64 MiB of generated text.
-Parsing candidate blocks took **34.5%** on integer counters
-and **38.6%** on Gaussian float32.
+In the 2026-12-19 profile of [package tree `95b44b8`](src/cuda_zlib),
+parsing candidate blocks took **43.8%** of kernel time for 32-bit counters
+and **56.9%** for 64-bit counters. Resolving references took **3.9%** and
+**4.7%**, respectively.
 
 The table gives mean **milliseconds per call** for five traced checked
 decodes, including two warmups, on each GPU-resident zlib level-6 stream.
@@ -18,24 +17,25 @@ checksums and status checks. Transfers and gaps between kernels are excluded.
 
 | 64 MiB output | Discover | Parse | Select chain | Emit | Refine | All kernels |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Zeros | 0.008 | 0.237 | 0.010 | 0.981 | 0.139 | 1.799 |
-| Generated text | 0.304 | 0.828 | 0.113 | 0.874 | 0.485 | 3.038 |
-| Integer counters | 0.392 | 1.708 | 0.502 | 0.684 | 1.239 | 4.956 |
-| Gaussian float32 | 1.539 | 2.640 | 1.257 | 0.824 | 0.140 | 6.840 |
+| Zeros | 0.008 | 0.237 | 0.010 | 0.986 | 0.139 | 1.804 |
+| Generated text | 0.298 | 0.828 | 0.113 | 0.874 | 0.486 | 3.033 |
+| 32-bit counters | 0.377 | 1.643 | 0.482 | 0.674 | 0.148 | 3.753 |
+| 64-bit counters | 0.643 | 5.089 | 0.519 | 1.840 | 0.421 | 8.949 |
+| Gaussian float32 | 1.543 | 2.638 | 1.258 | 0.821 | 0.140 | 6.841 |
 
 Discovery locates possible block starts. Parsing identifies tokens and
 block boundaries, then chain selection finds the valid sequence of blocks.
-Emission writes literals and references. When many references share
-targets, the decoder can mark groups of 32 bytes in sorting scratch space.
-Refinement resolves the marked targets. The checksum kernel follows any
-remaining single link while writing the output.
+During emission, repeated matches that copy one another can share a
+source. Each original distance is checked first. Refinement resolves
+marked groups of 32 bytes, and the checksum kernel can follow one last
+link as it writes each byte.
 
-[Kernel measurements](benchmarks/results/nsight/rtx4090-kernels-a712e8e.csv) ·
+[Kernel measurements](benchmarks/results/nsight/rtx4090-kernels-95b44b8.csv) ·
 [Completed call timings](BENCHMARKS.md#resident-checked-decoding-on-rtx-4090)
 
 ## Synchronized workflow timelines
 
-The timelines and figures below use [`d1ceefd`](https://github.com/xangma/cuda-zlib/tree/d1ceefdd050d68615c34624938d0b94b64a3310a). They include
+The timelines and figures below were recorded on 2026-12-18 with [`d1ceefd`](https://github.com/xangma/cuda-zlib/tree/d1ceefdd050d68615c34624938d0b94b64a3310a). They include
 **64 MiB of Gaussian float32** per file, two warmups and 20 measured calls.
 Compression used 32 KiB chunks. Decompression read a stdlib level-6 stream.
 Each workflow uploaded the input, completed a compiled call, read metadata,

@@ -5,14 +5,14 @@ measurement that matches your application.
 
 | Where the data lives | Measurement | Measured source |
 | --- | --- | --- |
-| Arrays stay on the GPU | [Checked decode latency](#resident-checked-decoding-on-rtx-4090) | [Package](src/cuda_zlib) tree `a712e8e` |
+| Arrays stay on the GPU | [Checked decode latency](#resident-checked-decoding-on-rtx-4090) | [Package](src/cuda_zlib) tree `95b44b8` |
 | Python `bytes` in and out | [Single-stream speedup over CPU zlib](#single-stream-results-on-rtx-4090) and [encoded size](#64-mib-encoded-size) | [`d1ceefd`](https://github.com/xangma/cuda-zlib/tree/d1ceefdd050d68615c34624938d0b94b64a3310a) |
 | CPU consumers can use a buffer | [Pinned output and copy costs](#consumer-output-formats-on-rtx-4090) | `d1ceefd` |
 | Many small files | [Batch latency per file](#independent-small-files-on-rtx-4090) | `d1ceefd` |
 
-These measurements used a shared RTX 4090 on 2026-12-18. Sizes refer
-to uncompressed data. The host comparisons and published plots use the
-earlier revision. Their CPU speedups apply only to those recorded calls.
+The resident measurements were taken on 2026-12-19. Host comparisons
+and plots use the earlier revision measured on 2026-12-18. All runs used
+a shared RTX 4090. Sizes refer to uncompressed data.
 
 ## Resident checked decoding on RTX 4090
 
@@ -24,20 +24,23 @@ compilation and host checks are excluded.
 
 | Workload | 64 KiB | 1 MiB | 4 MiB | 16 MiB | 64 MiB |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Zeros | 0.186 | 0.548 | 1.155 | 1.547 | 2.141 |
-| Generated text | 2.174 | 1.394 | 1.527 | 1.897 | 3.343 |
-| Integer counters | 0.905 | 1.404 | 1.339 | 2.569 | 5.254 |
-| Gaussian float32 | 0.709 | 0.841 | 1.071 | 2.222 | 7.119 |
-| Random bytes | 0.184 | 0.362 | 0.399 | 0.475 | 0.792 |
+| Zeros | 0.203 | 0.558 | 1.144 | 1.529 | 2.146 |
+| Generated text | 2.158 | 1.393 | 1.520 | 1.895 | 3.378 |
+| 16-bit counters | 1.388 | 1.683 | 2.060 | 3.401 | 8.584 |
+| 32-bit counters | 0.901 | 1.417 | 1.331 | 2.327 | 4.214 |
+| 64-bit counters | 5.546 | 1.190 | 1.952 | 6.141 | 8.904 |
+| Gaussian float32 | 0.727 | 0.836 | 1.057 | 2.207 | 7.163 |
+| Random bytes | 0.201 | 0.349 | 0.403 | 0.488 | 0.811 |
 
-Each median pools two runs of 16 calls after two warmups per run.
-Calls alternated with a comparison build. Every result passed status and
-byte checks. The [samples](benchmarks/results/rtx4090-resident-a712e8e.csv) include stream hashes and the
-Git tree ID for `src/cuda_zlib`.
+Each median combines two runs with two warmups per run. Each run
+timed 12 calls for 16- and 64-bit counters and 16 for other workloads.
+Calls alternated with a comparison build. Every result passed status
+and byte checks. The [samples](benchmarks/results/rtx4090-resident-95b44b8.csv)
+include stream hashes and the Git tree ID for `src/cuda_zlib`.
 
 Stream layout matters. For **8 MiB encoded by cuda-zlib** with 32 KiB
-chunks, 24 calls gave medians of **1.196 ms** for generated text,
-**1.643 ms** for counters and **1.721 ms** for float32.
+chunks, 24 calls gave medians of **1.177 ms** for generated text,
+**1.606 ms** for 32-bit counters and **1.746 ms** for float32.
 See the [Nsight stage breakdown](PROFILING.md#kernel-time-by-stage).
 
 ## Single-stream results on RTX 4090
@@ -140,9 +143,13 @@ retained 576 MiB after the run with no live scratch allocations.
 See [workspace limits](README.md#stream-and-memory-limits).
 
 The synthetic inputs are zeros, repeating ASCII request records,
-little-endian 32-bit counters, little-endian Gaussian float32 and uniform
+little-endian unsigned counters, little-endian Gaussian float32 and uniform
 random bytes. The seed was `20261008`. Batches add the file index to that
 seed. The text and zero generators produce identical files within a batch.
+Counters start at zero and wrap at their respective widths. All counters
+are 32-bit unless labeled otherwise. To generate `size` bytes of 16- or
+64-bit counters, use `np.arange(size // width, dtype=f"<u{width}").tobytes()`
+with `width` set to 2 or 8.
 
 The figures below use `d1ceefd`. The [resident report](benchmarks/results/resident-checked-rtx4090-20261218.json)
 for this revision covers six sizes and 31 samples per case. The
@@ -174,7 +181,7 @@ source and reports for the figures.
 
 Run from a clean checkout of the desired revision with [CUDA and JAX installed](README.md#installation).
 For the resident table, `git rev-parse HEAD:src/cuda_zlib` should start with
-`a712e8e`. The command below times one build. Use commit `d1ceefd` for
+`95b44b8`. The command below times one build. Use commit `d1ceefd` for
 the other measurements.
 
 ```sh

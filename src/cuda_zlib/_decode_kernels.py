@@ -789,10 +789,22 @@ __device__ __forceinline__ void mark_seed(u32* groups, u32 begin, u32 length) {
         atomicOr(groups + (last >> 5), bits >> (32 - (first & 31)));
 }
 
+// Sample the first group before choosing a replay loop. Equal matches
+// form a chain only if the second refers to the start of the first.
+__device__ __forceinline__ bool has_match_runs(const u32* tokens) {
+    const u32 token = tokens[threadIdx.x];
+    const u32 between = __shfl_up_sync(0xffffffffu, token, 1);
+    const u32 prior = __shfl_up_sync(0xffffffffu, token, 2);
+    const u32 gap = (between >> 16) ? (between & 65535u) : 1;
+    const bool repeat = threadIdx.x >= 2 && token == prior &&
+                        (token >> 16) == (token & 65535u) + gap;
+    return __popc(__ballot_sync(0xffffffffu, repeat)) >= 8;
+}
+
 // Only complete, successfully described dynamic blocks have entries.
 // Replay validates the actual prefix and declared window, both unknown to
 // the speculative parser. A token holds a literal or (distance << 16)|length.
-template <u32 Width, bool Mark>
+template <u32 Width, bool Mark, bool Fold = false>
 __device__ __noinline__ void replay_tokens(
     const u32* tokens, u32 count, u32 prefix, u32 size, u32 window,
     u32* roots, u32* status, u32 blocks, u32* groups, bool sparse) {
@@ -823,6 +835,24 @@ __device__ __noinline__ void replay_tokens(
             }
             return;
         }
+        bool head = true;
+        if constexpr (Fold) {
+            // Check original distances above. A match starting at the
+            // source of an identical later match must end before it.
+            // Both can copy the first match's seed, even when that
+            // shortcut is longer than the advertised window.
+            const u32 prior = __shfl_up_sync(mask, token, 2);
+            const u32 pos = __shfl_up_sync(mask, begin, 2);
+            const u32 source = begin - distance;
+            head = lane < 2 || !distance || token != prior || source != pos;
+            // Each parity has a head in the first two lanes. Ballot
+            // only within this group, including a partial final group.
+            const u32 heads = __ballot_sync(mask, head);
+            const u32 parity = (lane & 1) ? 0xaaaaaaaau : 0x55555555u;
+            const u32 through = mask >> (31 - lane);
+            const u32 first = 31 - __clz(heads & through & parity);
+            distance = begin - __shfl_sync(mask, source, first);
+        }
         if (distance) {
             const u32 seed = begin - distance;
             const u32 span = min(distance, length);
@@ -831,7 +861,7 @@ __device__ __noinline__ void replay_tokens(
             // A copied root from an earlier group is a literal or a link
             // whose target was already marked. Only new links need bits.
             // Each warp sees the same tokens, so the first warp suffices.
-            if (Mark && link && threadIdx.x < 32)
+            if (Mark && link && head && threadIdx.x < 32)
                 mark_seed(groups, seed, span);
         }
         if constexpr (Width > 1) {
@@ -886,6 +916,13 @@ __device__ __forceinline__ void emit_replay(
     const u32* tokens = replay.words + (ticket >> 32);
     const u32 count = u32(ticket);
     const bool sparse = blocks <= replay.target_limit || size - count <= size / 32;
+    if constexpr (Width == 1) {
+        if (replay.groups && !sparse && count >= 32 && has_match_runs(tokens)) {
+            replay_tokens<1, true, true>(tokens, count, prefix, size, window,
+                roots, status, blocks, replay.groups, true);
+            return;
+        }
+    }
     if (replay.groups && sparse)
         replay_tokens<Width, true>(tokens, count, prefix, size, window,
             roots, status, blocks, replay.groups, true);

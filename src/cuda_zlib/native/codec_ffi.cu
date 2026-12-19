@@ -1050,10 +1050,11 @@ cudaError_t Decompress(cudaStream_t stream, std::int64_t max_candidates,
   // per 32 roots, with no change to the replay capacity or workspace.
   const U32 group_bytes = sizeof(U32) * ((expected + 1023) / 1024);
   // On smaller high-expansion streams, marking dense seeds costs more
-  // than walking the cache-resident roots. Sparse replay marks few seeds.
+  // than walking the cache-resident roots. Single-warp replay can also
+  // use this space for sparse matches and runs sharing a seed.
   const bool mark_dense = pipeline_stream && expected >= (8u << 20);
   if (rounds && sort_bytes >= group_bytes &&
-      (mark_dense || (slots && expected < 2u * length))) {
+      (mark_dense || (slots && !pipeline_stream))) {
     replay.groups = reinterpret_cast<U32*>(sort_workspace);
     // Marking dense seeds pays off on large blocks. Limit the total
     // history windows to half the output and skip short independent chunks.

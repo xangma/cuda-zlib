@@ -225,6 +225,67 @@ def test_checked_replay_sparse_and_mixed(make_stream, parameter, cuda_device, mo
                 _assert_bytes(result, raw, device)
 
 
+def _match_runs(phase, last_distance=4):
+    output = bytearray(bytes(range(256)) * 32)
+    writer = _Writer()
+    writer.aligned(_stored(output, final=False))
+    ll, dd = _match_block_header(writer, "dynamic")
+    # Both lane parities, a partial final group and repeated matches
+    # whose shared seed is farther back than the 256-byte window.
+    for i in range(384 * 32 + 27):
+        group, lane = divmod(i, 32)
+        length = 18 if group % 8 == 0 else 3
+        if lane % 2 == phase:
+            distance = 1 if group and lane == 14 else length + 1
+            _match(writer, output, length, distance, ll, dd)
+        elif group % 3 == 1 and lane in (10, 11):
+            # Identical matches on either side now point to different
+            # bytes. Comparing token values alone would merge them.
+            _match(writer, output, 3, 11, ll, dd)
+        else:
+            writer.put(*ll[i & 255])
+            output.append(i & 255)
+    _match(writer, output, 3, last_distance, ll, dd)
+    writer.put(*ll[256])
+    return _header(cmf=0x08) + _wrap(writer.finish(), output)[2:], bytes(output)
+
+
+@pytest.mark.parametrize("phase", [0, 1])
+def test_match_run_oracle(phase):
+    stream, raw = _match_runs(phase)
+    assert 16384 <= len(raw) < 4 * (len(stream) - 6)
+    assert zlib.decompress(stream) == raw
+
+
+@pytest.mark.parametrize("phase", [0, 1])
+def test_checked_replay_match_runs(phase, cuda_device, monkeypatch):
+    import jax
+
+    device = jax.devices("gpu")[cuda_device]
+    stream, raw = _match_runs(phase)
+    invalid, _ = _match_runs(phase, last_distance=257)
+    decode = _limited_checked_decoder(device, len(raw), blocks=2)
+    with _no_cpu_codec(monkeypatch):
+        for data, expected in [(stream, 0), (invalid, 6), (stream, 0)]:
+            result, status = decode(jax.device_put(np.frombuffer(data, np.uint8), device))
+            np.testing.assert_array_equal(np.asarray(status), [expected, 0])
+            if not expected:
+                _assert_bytes(result, raw, device)
+
+
+@pytest.mark.parametrize("width", [4, 8])
+def test_checked_replay_counters(width, cuda_device, monkeypatch):
+    import cuda_zlib
+
+    # Cross many dynamic block boundaries and finish mid-counter.
+    raw = np.arange((8 << 20) // width + 1, dtype=f"<u{width}").tobytes()[:-1]
+    stream = zlib.compress(raw, 6)
+    with _no_cpu_codec(monkeypatch):
+        result, status = cuda_zlib.decompress_zlib_checked(stream, len(raw), cuda_device)
+        np.testing.assert_array_equal(np.asarray(status), [0, 0])
+        _assert_bytes(result, raw, cuda_device)
+
+
 def _paired_stream(length, distance):
     # Each tree has a one-bit zero code. Length 11 and distance 5
     # need extra bits and must bypass the two-bit shortcut.
