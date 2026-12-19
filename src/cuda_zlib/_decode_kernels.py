@@ -13,6 +13,8 @@ Bit offsets use uint64; counts, output offsets, sizes and roots use uint32.
 Output must be smaller than 2**31 bytes. Emission accepts the zlib header's
 declared window size (raw Deflate uses 32768). A root is an earlier output index or
 ``0x80000000 | literal``. Emission never reads another block's root workspace.
+Independent indexed chunks use 16-bit replay slots and write bytes directly.
+They require no root buffers or refinement passes.
 
 Initialize discover's count to zero; allocate starts[max_candidates]. A returned
 count greater than capacity is an error, and must not be passed to other kernels.
@@ -893,10 +895,50 @@ __device__ __forceinline__ void mark_seed(u32* groups, u32 begin, u32 length) {
         atomicOr(groups + (last >> 5), bits >> (32 - (first & 31)));
 }
 
+// Indexed chunks reserve one 16-bit slot per output byte. Literals and
+// matches at distances 1..64 use one slot. Longer distances use two, less
+// than the minimum match length. The extension has a distinct tag so a
+// group can start on either half, including across a vector store.
+//   0..255: literal                  256..511: length extension
+//   512..: (distance+1, length-3)    bit 15 set: distance-1, then extension
+__device__ __forceinline__ u32 token_slots(u32 token) {
+    return 1 + ((token >> 16) > 64);
+}
+
+__device__ __forceinline__ u32 pack_token(u32 token) {
+    const u32 d = token >> 16;
+    if (!d) return token;
+    const u32 len = (token & 65535u) - 3;
+    if (d <= 64) return ((d + 1) << 8) | len;
+    return ((256 + len) << 16) | 0x8000u | (d - 1);
+}
+
+__device__ __forceinline__ u32 store_token(u16* p, u32 token) {
+    const u32 packed = pack_token(token);
+    p[0] = packed;
+    if (packed >> 16) p[1] = packed >> 16;
+    return token_slots(token);
+}
+
+__device__ __forceinline__ u32 load_token(const u16* p) {
+    const u32 x = *p;
+    if (x >= 32768) return (((x & 32767u) + 1) << 16) | (p[1] - 256 + 3);
+    if (x >= 512) return (((x >> 8) - 1) << 16) | ((x & 255) + 3);
+    return min(x, 256u);  // 256 skips the length extension.
+}
+
+__device__ __forceinline__ u32 load_token(const u32* p) { return *p; }
+
+__device__ __forceinline__ u32 store_token(u32* p, u32 token) {
+    *p = token;
+    return 1;
+}
+
 // Sample the first group before choosing a replay loop. Equal matches
 // form a chain only if the second refers to the start of the first.
-__device__ __forceinline__ bool has_match_runs(const u32* tokens) {
-    const u32 token = tokens[threadIdx.x];
+template <class Slot>
+__device__ __forceinline__ bool has_match_runs(const Slot* tokens) {
+    const u32 token = load_token(tokens + threadIdx.x);
     const u32 between = __shfl_up_sync(0xffffffffu, token, 1);
     const u32 prior = __shfl_up_sync(0xffffffffu, token, 2);
     const u32 gap = (between >> 16) ? (between & 65535u) : 1;
@@ -912,8 +954,9 @@ struct ReplayRun {
     u32 key = 0, root = 0;
 
     // Zero consumed bytes leaves the entire group for the ordinary scan.
+    template <class Word>
     __device__ __forceinline__ u32 emit(u32 token, u32 base, u32 prefix, u32 end,
-        u32 window, u32* roots, u32* groups, bool& external) {
+        u32 window, Word* roots, u32* groups, bool& external) {
         constexpr u32 mask = 0xffffffffu;
         const u32 lane = threadIdx.x;
         const u32 matches = __ballot_sync(mask, token >> 16);
@@ -945,37 +988,90 @@ struct ReplayRun {
         const u32 shift = stride == 4 ? 2 : 3;
         for (u32 j = lane; j < 16 * stride; j += 32) {
             const u32 byte = __shfl_sync(mask, token, 2 * (j >> shift) + phase);
-            roots[base + j] = literal ? 0x80000000u | byte : root;
+            const u32 tag = sizeof(Word) == 1 ? 0 : 0x80000000u;
+            roots[base + j] = literal ? tag | byte : root;
         }
         __syncwarp(mask);
         return 16 * stride;
     }
 };
 
+// Only completed bytes in this chunk can supply a match. Publish every
+// token whose seed is ready, then advance to the first blocked token.
+// Its seed ends at or before its start, so each round makes progress.
+// All warps in a wide CTA scan the same group and take the same barriers.
+template <u32 Width>
+__device__ __forceinline__ void emit_indexed_group(
+    u8* output, u32 ready, u32 begin, u32 length, u32 distance, u32 token) {
+    constexpr u32 mask = 0xffffffffu;
+    bool pending = length != 0;
+    while (true) {
+        const bool wait = pending && distance && begin - distance + min(distance, length) > ready;
+        const u32 blocked = __ballot_sync(mask, wait);
+        u32 dst = begin, n = pending && !wait ? length : 0, d = distance;
+        u32 value = token;
+        if constexpr (Width > 1) {
+            const u32 owner = threadIdx.x / Width;
+            dst = __shfl_sync(mask, dst, owner);
+            n = __shfl_sync(mask, n, owner);
+            value = __shfl_sync(mask, value, owner);
+            d = value >> 16;
+        }
+        const u32 rank = threadIdx.x % Width;
+        if (n && !d) {
+            if (!rank) output[dst] = value;
+        } else if (n) {
+            // Overlapping copies repeat only the seed preceding the match.
+            u32 src = dst - d + (rank < d ? rank : rank % d);
+            const u32 step = Width <= d ? Width : Width % d;
+            for (u32 j = rank; j < n; j += Width) {
+                output[dst + j] = output[src];
+                src += step;
+                if (src >= dst) src -= d;
+            }
+        }
+        if constexpr (Width > 1) __syncthreads();
+        else __syncwarp(mask);
+        if (!blocked) break;
+        pending = wait;
+        ready = __shfl_sync(mask, begin, __ffs(blocked) - 1);
+    }
+}
+
 // Only complete, successfully described dynamic blocks have entries.
 // Replay validates the actual prefix and declared window, both unknown to
 // the speculative parser. A token holds a literal or (distance << 16)|length.
-template <u32 Width, bool Mark, bool Fold = false, bool Independent = false>
+template <u32 Width, bool Mark, bool Fold = false, class Slot, class Word>
 __device__ __noinline__ void replay_tokens(
-    const u32* tokens, u32 count, u32 prefix, u32 size, u32 window,
-    u32* roots, u32* status, u32 blocks, u32* groups, bool sparse) {
+    const Slot* tokens, u32 count, u32 prefix, u32 size, u32 window,
+    Word* roots, u32* status, u32 blocks, u32* groups, bool sparse) {
+    constexpr bool Independent = sizeof(Slot) == sizeof(u16);
+    static_assert(Independent == (sizeof(Word) == sizeof(u8)));
     constexpr u32 mask = 0xffffffffu;
     const u32 lane = threadIdx.x & 31u;
     u32 base = prefix;
     ReplayRun run;
     bool external = false;
     for (u32 t = 0; t < count; t += 32) {
-        // Each warp scans the same 32 tokens. All warps see the same
+        // Each warp scans the same 32 slots. All warps see the same
         // distances and extents, so an error exits the entire CTA together.
         const bool valid = t + lane < count;
-        u32 token = valid ? tokens[t + lane] : 0;
+        if constexpr (Independent && Width == 1 && !Fold) {
+            const u32 literal = valid ? tokens[t + lane] : 0;
+            if (t + 32 <= count && __all_sync(mask, literal < 256) && base + 32 <= prefix + size) {
+                roots[base + lane] = literal;
+                __syncwarp(mask);
+                base += 32;
+                continue;
+            }
+        }
+        u32 token = valid ? load_token(tokens + t + lane) : 0;
         u32 distance = token >> 16;
-        u32 length = !valid ? 0 : distance ? token & 65535u : 1;
+        u32 length = !valid || (Independent && token == 256) ? 0 :
+                     distance ? token & 65535u : 1;
         if constexpr (Fold) {
             static_assert(Width == 1);
-            // A folded group can reach eight bytes back. For independent
-            // chunks, use the ordinary distance checks near the boundary.
-            if (t + 32 <= count && (!Independent || base - prefix >= 8)) {
+            if (t + 32 <= count) {
                 const u32 bytes = run.emit(token, base, prefix, prefix + size,
                                            window, roots, groups, external);
                 if (bytes) {
@@ -993,8 +1089,9 @@ __device__ __noinline__ void replay_tokens(
         }
         u32 begin = base + scan - length;
         const u32 end = base + __shfl_sync(mask, scan, 31);
-        if (__any_sync(mask, distance > window || distance > (Independent ? begin - prefix : begin)) ||
-            end > prefix + size) {
+        // Indexed replay receives a chunk-local buffer and a zero prefix,
+        // so the same distance test also enforces independent history.
+        if (__any_sync(mask, distance > window || distance > begin) || end > prefix + size) {
             if (!threadIdx.x) {
                 status[0] = end > prefix + size ? 12 : 6;
                 status[blocks] = 0;
@@ -1018,6 +1115,11 @@ __device__ __noinline__ void replay_tokens(
             const u32 through = mask >> (31 - lane);
             const u32 first = 31 - __clz(heads & through & parity);
             distance = begin - __shfl_sync(mask, source, first);
+        }
+        if constexpr (Independent) {
+            emit_indexed_group<Width>(roots, base, begin, length, distance, token);
+            base = end;
+            continue;
         }
         if (distance) {
             const u32 seed = begin - distance;
@@ -1116,9 +1218,9 @@ __device__ __forceinline__ u32 short_match_token(const DecodeTables& tables) {
 
 // Record complete dynamic tokens while both codes fit their primary tables.
 // Leave the first miss, end marker or short tail for the checked parser.
-template <bool Pairs>
+template <bool Pairs, class Slot>
 __device__ __forceinline__ void record_primary(
-    BitReader& r, const DecodeTables& tables, u32* tokens, u32 capacity,
+    BitReader& r, const DecodeTables& tables, Slot* tokens, u32 capacity,
     u32& count, u32& produced, u32 limit, u32 pair = 0) {
     // A dynamic block can have an empty distance tree. Its primary table
     // is uninitialized. The literal/length table always contains EOB.
@@ -1128,7 +1230,8 @@ __device__ __forceinline__ void record_primary(
     u32 used = u32(r.pos & 7);
     // Each token consumes at least one bit and produces at most 258 bytes.
     // Reserve the worst case for 32 starting positions before each group.
-    if (remaining < 16 || capacity - count < 32 || limit - produced < 32 * 258)
+    constexpr u32 reserve = sizeof(Slot) == 2 ? 64 : 32;
+    if (remaining < 16 || capacity - count < reserve || limit - produced < 32 * 258)
         return;
     u32 lo = replay_word(input);
     u32 hi = replay_word(input + 4);
@@ -1180,7 +1283,7 @@ __device__ __forceinline__ void record_primary(
                     n += 2;
                 }
             }
-            tokens[count++] = token;
+            count += store_token(tokens + count, token);
             produced += length;
             used += n;
         }
@@ -1191,20 +1294,20 @@ __device__ __forceinline__ void record_primary(
         input += 4;
         remaining -= 4;
         used -= 32;
-    } while (remaining >= 16 && capacity - count >= 32 && limit - produced >= 32 * 258);
+    } while (remaining >= 16 && capacity - count >= reserve && limit - produced >= 32 * 258);
     r.seek(u64(input - r.data) * 8 + used);
 }
 
 // Metadata token counts use external; emission retains its history flag.
 template <bool Emit, bool Count = false, int Caller = 0, bool Record = false,
-          bool CheckPairs = false>
+          bool CheckPairs = false, class Slot = u32>
 __device__ __noinline__ BlockInfo parse_block(const u8* data, u32 bytes,
                                             u64 start, u32 limit,
                                             u32 prefix, u32* roots,
                                             DecodeTables& tables,
                                             u32 window_bytes = 32768,
                                             u32 fixed_budget = 0,
-                                            u32* tokens = nullptr,
+                                            Slot* tokens = nullptr,
                                             u32 capacity = 0) {
     static_assert(!Record || Count, "recording requires token counts");
     static_assert(!Emit || !Count, "token count is metadata only");
@@ -1314,10 +1417,12 @@ __device__ __noinline__ BlockInfo parse_block(const u8* data, u32 bytes,
                                  distance, length);
             }
             if constexpr (Record) {
-                if (result.external < capacity)
-                    tokens[result.external] = (distance << 16) | length;
-            }
-            if constexpr (Count) ++result.external;
+                const u32 token = (distance << 16) | length;
+                const u32 slots = sizeof(Slot) == 2 ? token_slots(token) : 1;
+                if (result.external + slots <= capacity)
+                    store_token(tokens + result.external, token);
+                result.external += slots;
+            } else if constexpr (Count) ++result.external;
             produced += length;
             if constexpr (!Emit) {
                 if (type == 2 && length == 258 && distance == 1) {
@@ -1326,7 +1431,7 @@ __device__ __noinline__ BlockInfo parse_block(const u8* data, u32 bytes,
                     if constexpr (Record) {
                         if (result.external + repeats <= capacity)
                             for (u32 k = 0; k < repeats; ++k)
-                                tokens[result.external + k] = (1u << 16) | 258u;
+                                store_token(tokens + result.external + k, (1u << 16) | 258u);
                     }
                     if constexpr (Count) result.external += repeats;
                 }
@@ -1742,7 +1847,9 @@ struct ReplayTrees {
 
 // The first pass only needs token widths and the end marker. Zero asks
 // the checked parser to handle an invalid prefix or a token over 32 bits.
-template<bool Emit>
+// When counting packed slots, length is the slot count. The second pass
+// recovers the actual output length from the same token.
+template <bool Emit, bool CountSlots = false>
 __device__ __forceinline__ u32 replay_token(
     const DecodeTables& tables, const ReplayTrees& trees, u32 bits,
     u32& token, u32& length) {
@@ -1772,6 +1879,9 @@ __device__ __forceinline__ u32 replay_token(
             1 + ((2 + (j & 1)) << distance_extra)
             + ((bits >> n) & ((1u << distance_extra) - 1));
         token = (d << 16) | length;
+    } else if constexpr (CountSlots) {
+        // Distance symbol 12 starts at 65.
+        length = 1 + (j >= 12);
     }
     return n + distance_extra;
 }
@@ -1825,9 +1935,11 @@ __device__ __forceinline__ u32 replay_warp_sum(u32 value) {
 
 // An empty result requests a serial retry. Until a complete block is
 // accepted, all writes are private to this candidate's replay slot.
+template <class Slot>
 __device__ __noinline__ BlockInfo describe_dynamic_warp(
-    const u8* data, u32 bytes, u32 start, u32 limit, u32* tokens, u32 capacity,
+    const u8* data, u32 bytes, u32 start, u32 limit, Slot* tokens, u32 capacity,
     DecodeTables& tables, ReplayTrees& trees) {
+    constexpr bool compact = sizeof(Slot) == sizeof(u16);
     constexpr u32 mask = 0xffffffffu, tile = 2048;
     const u32 lane = threadIdx.x, bits = bytes * 8;
     const u32 overlap = limit >= 2 * bytes ? 1536 : 768;
@@ -1899,7 +2011,7 @@ __device__ __noinline__ BlockInfo describe_dynamic_warp(
             if (count + 2 * pairs > capacity) return {};
             if (lane < pairs) {
                 tokens[count + 2 * lane] = symbol;
-                tokens[count + 2 * lane + 1] = second;
+                store_token(tokens + count + 2 * lane + 1, second);
             }
             total += pairs * (matches ? length + 1 : 2);
             count += 2 * pairs;
@@ -1923,9 +2035,10 @@ __device__ __noinline__ BlockInfo describe_dynamic_warp(
                     if (total > limit) return {};
                     return {cursor, total, final, 0, count};
                 }
-                if (count >= capacity) return {};
-                if (!lane) tokens[count] = token;
-                ++count;
+                const u32 slots = compact ? token_slots(token) : 1;
+                if (count + slots > capacity) return {};
+                if (!lane) store_token(tokens + count, token);
+                count += slots;
                 total += size;
             }
         }
@@ -1954,8 +2067,16 @@ __device__ __noinline__ BlockInfo describe_dynamic_warp(
             if (__shfl_sync(mask, u32(invalid), last)) return {};
             const bool done = __shfl_sync(mask, token, last) == 256;
             const u32 accepted = last + 1 - u32(done);
-            if (count + accepted > capacity) return {};
-            if (lane < accepted) tokens[count + lane] = token;
+            if constexpr (compact) {
+                const u32 extra = __ballot_sync(mask, lane < accepted && token_slots(token) > 1);
+                if (count + accepted + __popc(extra) > capacity) return {};
+                if (lane < accepted)
+                    store_token(tokens + count + lane + __popc(extra & ((1u << lane) - 1)), token);
+                count += __popc(extra);
+            } else {
+                if (count + accepted > capacity) return {};
+                if (lane < accepted) tokens[count + lane] = token;
+            }
             total += lane < accepted ? length : 0;
             count += accepted;
             cursor = __shfl_sync(mask, pos + n, last);
@@ -1985,11 +2106,12 @@ __device__ __noinline__ BlockInfo describe_dynamic_warp(
         u32 num = 0, state = MORE;
         while (pos < split + tile) {
             if (pos >= bits) { state = RETRY; break; }
-            const u32 n = replay_token<false>(tables, trees, window.at(pos), token, length);
+            const u32 n = replay_token<false, compact>(
+                tables, trees, window.at(pos), token, length);
             pos += n;
             if (!n || pos > bits) { state = RETRY; break; }
             if (token == 256) { state = EOB; break; }
-            ++num;
+            num += compact ? length : 1;
         }
 
         // Accept only the contiguous prefix starting at cursor. A mismatch
@@ -2019,28 +2141,41 @@ __device__ __noinline__ BlockInfo describe_dynamic_warp(
         pos = first;
         // Each lane owns a separate span, often hundreds of words from
         // its neighbours. Pack aligned groups to reduce scattered stores.
-        // Replay slot bases and capacities are multiples of four words.
-        u32 k = 0;
-        for (; k < num && ((offset + k) & 3u); ++k) {
+        // A long distance can leave one length slot for the next group.
+        u32 pending = 0;
+        auto next_slot = [&]() -> u32 {
+            if constexpr (compact) {
+                if (pending) {
+                    const u32 extra = pending;
+                    pending = 0;
+                    return extra;
+                }
+            }
             pos += replay_token<true>(tables, trees, window.at(pos), token, length);
-            tokens[offset + k] = token;
             produced += length;
-        }
+            if constexpr (compact) {
+                const u32 packed = pack_token(token);
+                pending = packed >> 16;
+                return packed & 65535u;
+            }
+            return token;
+        };
+        Slot* dest = tokens + offset;
+        u32 k = 0;
+        for (; k < num && (uintptr_t(dest + k) & (4 * sizeof(Slot) - 1)); ++k)
+            dest[k] = next_slot();
         for (; k + 4 <= num; k += 4) {
             u32 group[4];
             #pragma unroll
-            for (u32 j = 0; j < 4; ++j) {
-                pos += replay_token<true>(tables, trees, window.at(pos), group[j], length);
-                produced += length;
-            }
-            *reinterpret_cast<uint4*>(tokens + offset + k) =
-                make_uint4(group[0], group[1], group[2], group[3]);
+            for (u32 j = 0; j < 4; ++j) group[j] = next_slot();
+            if constexpr (compact)
+                *reinterpret_cast<ushort4*>(dest + k) =
+                    make_ushort4(group[0], group[1], group[2], group[3]);
+            else
+                *reinterpret_cast<uint4*>(dest + k) =
+                    make_uint4(group[0], group[1], group[2], group[3]);
         }
-        for (; k < num; ++k) {
-            pos += replay_token<true>(tables, trees, window.at(pos), token, length);
-            tokens[offset + k] = token;
-            produced += length;
-        }
+        for (; k < num; ++k) dest[k] = next_slot();
         total += replay_warp_sum(produced);
         if (total > limit) return {};
         count = next;

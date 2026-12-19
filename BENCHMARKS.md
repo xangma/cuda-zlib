@@ -4,8 +4,9 @@ The cost of moving data often determines whether CUDA helps. Choose the
 measurement that matches your application.
 
 All measurements used a shared RTX 4090 on 2026-12-19. Sizes refer to
-uncompressed data. The two paired comparisons use
-[package tree `5c2ca56`](src/cuda_zlib). The earlier size sweeps and figures use
+uncompressed data. The indexed comparison uses [package tree `e684116`](src/cuda_zlib).
+The Python bytes comparison uses [package tree `5c2ca56`](https://github.com/xangma/cuda-zlib/tree/a8aef9538b3bb27f27e05e20b75c9a5114f0f9d1/src/cuda_zlib).
+The earlier size sweeps and figures use
 [package tree `fd4a826`](benchmarks/sources/fd4a82651a141c68f8af13748b01c79900952a26/src/cuda_zlib).
 Each speedup compares medians from the same experiment.
 
@@ -26,19 +27,21 @@ byte comparisons were outside timing.
 
 | Workload | Standard ms | Indexed ms | Speedup | Standard peak MiB | Indexed peak MiB |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| 16-bit counters | 4.705 | 3.393 | 1.39× | 569.3 | 512.5 |
-| 32-bit counters | 2.291 | 1.883 | 1.22× | 545.2 | 512.5 |
-| 64-bit counters | 3.300 | 2.801 | 1.18× | 540.9 | 512.5 |
-| Gaussian float32 | 4.119 | 2.788 | 1.48× | 568.4 | 512.5 |
-| Generated text | 4.092 | 3.183 | 1.29× | 538.6 | 512.5 |
-| Zeros | 1.540 | 1.156 | 1.33× | 533.4 | 512.5 |
-| Random bytes | 0.782 | 0.504 | 1.55× | 571.6 | 512.5 |
+| 16-bit counters | 4.692 | 2.864 | 1.64× | 569.3 | 128.3 |
+| 32-bit counters | 2.212 | 1.141 | 1.94× | 545.2 | 128.3 |
+| 64-bit counters | 3.315 | 1.002 | 3.31× | 540.9 | 128.3 |
+| Gaussian float32 | 4.049 | 2.025 | 2.00× | 568.4 | 128.3 |
+| Generated text | 4.097 | 1.904 | 2.15× | 538.6 | 128.3 |
+| Zeros | 1.554 | 0.526 | 2.95× | 533.4 | 128.3 |
+| Random bytes | 0.785 | 0.474 | 1.65× | 571.6 | 128.3 |
 
 Peak scratch is the CUDA pool high-water mark for a warmed call. It excludes
 JAX inputs, outputs and the index. The index adds 8 KiB to the usual two
-metadata words. Producing it changed the median padded encode time by at
-most 0.018 ms at 64 MiB. Each stream matched the ordinary encoder byte
-for byte and decoded with Python zlib. [Encode and decode samples at 1 and 64 MiB](benchmarks/results/rtx4090-indexed-20261219-5c2ca56.json).
+metadata words at 64 MiB. The largest absolute change in median padded
+encode time was 0.032 ms. Both encoders produced identical streams
+that decoded with Python zlib.
+
+[Paired samples at 1 and 64 MiB](benchmarks/results/rtx4090-indexed-20261219-e684116.json) · [Earlier samples at `5c2ca56`](benchmarks/results/rtx4090-indexed-20261219-5c2ca56.json)
 
 ## Direct Python bytes
 

@@ -9,7 +9,7 @@ import pytest
 
 import cuda_zlib as codec
 from test_decode import _stored, _wrap, cuda_device
-from test_regressions import _FIXED, _Writer, _match
+from test_regressions import _FIXED, _Writer, _literals, _match
 
 
 def _put(values):
@@ -20,6 +20,7 @@ def _put(values):
 @pytest.mark.parametrize("size,chunk", [
     (0, 256), (1, 256), (256, 256), (257, 256), (1023, 257), (65535, 65535),
     (65536, 32768), (65537, 32768), (100000, 32767), (200003, 65535),
+    (128 * 1023, 1023), (128 * 1023 + 1, 1023),
 ])
 @pytest.mark.parametrize("kind", ["uniform", "stored", "counter", "float"])
 def test_indexed_exact_roundtrip(cuda_device, size, chunk, kind):
@@ -112,6 +113,40 @@ def test_indexed_host_output(cuda_device):
     assert codec.decompress_zlib_host(stream, len(raw), cuda_device, index=index).tobytes() == raw
 
 
+@pytest.mark.parametrize("length", [3, 100, 258])
+def test_indexed_dependent_matches(cuda_device, length):
+    # 95 literals put the first long distance in lane 31. Its length
+    # extension starts the next group. Exercise both replay widths and buffers.
+    raw = bytearray(range(95))
+    writer = _Writer()
+    writer.put(3, 3)
+    _literals(writer, raw)
+    _match(writer, raw, length, 65)
+    for _ in range(40):
+        for distance in (1, 2, 64, 65):
+            _match(writer, raw, length, distance)
+    writer.put(*_FIXED[256])
+    stream = _wrap(writer.finish(), raw)
+    assert zlib.decompress(stream) == raw
+    index = _put([len(stream), 0, 65535])
+    assert codec.decompress_zlib_bytes(stream, len(raw), cuda_device, index=index) == raw
+
+
+def test_indexed_maximum_distance(cuda_device):
+    raw = bytearray(range(128))
+    writer = _Writer()
+    writer.put(3, 3)
+    _literals(writer, raw)
+    while len(raw) < 32768:
+        _match(writer, raw, 128, 128)
+    _match(writer, raw, 258, 32768)
+    writer.put(*_FIXED[256])
+    stream = _wrap(writer.finish(), raw)
+    assert zlib.decompress(stream) == raw
+    index = _put([len(stream), 0, 65535])
+    assert codec.decompress_zlib_bytes(stream, len(raw), cuda_device, index=index) == raw
+
+
 def test_no_cross_chunk_history_even_with_valid_adler(cuda_device):
     # A legal Deflate stream with a match referring to the preceding block
     # must fail if presented as two independent chunks.
@@ -144,6 +179,7 @@ def test_peak_workspace_excludes_cached_allocations(cuda_device):
     result = codec.decompress_zlib(stream, len(data), cuda_device, index=index)
     assert np.asarray(result).tobytes() == data
     stats = codec.workspace_pool_stats(cuda_device, reset_peak=True)
-    assert stats["peak_used_bytes"] >= len(data) * 8
+    # One 16-bit slot per output byte plus per-chunk and checksum scratch.
+    assert 0 < stats["peak_used_bytes"] <= len(data) * 2 + 4096
     assert stats["used_bytes"] == 0
     assert codec.workspace_pool_stats(cuda_device)["peak_used_bytes"] == 0

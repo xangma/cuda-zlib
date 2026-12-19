@@ -1243,10 +1243,10 @@ __global__ void IndexedHeader(const U8* input, U32 capacity, const U32* index,
 }
 
 // Every chunk owns disjoint output and token ranges even when its input
-// offsets are corrupt. Round the token stride up for the parser's uint4 stores.
+// offsets are corrupt.
 __global__ void IndexedParse(const U8* input, U32 capacity, const U32* index, U32 expected,
-                             const checksum::DecodeState* state, U32* tokens,
-                             U32* counts, U32* status, U32* roots) {
+                             const checksum::DecodeState* state, decoder::u16* tokens,
+                             U32* counts, U32* status, U8* output) {
   if (state->status) return;
   const U32 i = blockIdx.x, stride = index[2], prefix = i * stride;
   const U32 size = min(stride, expected - prefix);
@@ -1278,7 +1278,7 @@ __global__ void IndexedParse(const U8* input, U32 capacity, const U32* index, U3
     // chunk is stored, so the checksum kernel can gather directly.
     if (index[0] != expected + 5 * gridDim.x + 6) {
       for (U32 j = threadIdx.x; j < size; j += 32)
-        roots[prefix + j] = 0x80000000u | data[j + 5];
+        output[prefix + j] = data[j + 5];
     }
     if (!threadIdx.x) status[i] = 0;
     return;
@@ -1286,7 +1286,7 @@ __global__ void IndexedParse(const U8* input, U32 capacity, const U32* index, U3
   if (type == 3 || bytes == size + 5) return;
   __shared__ decoder::DecodeTables tables;
   __shared__ decoder::ReplayTrees trees;
-  U32* words = tokens + i * ((stride + 3) & ~3u);
+  decoder::u16* words = tokens + i * stride;
   decoder::BlockInfo info = {};
   if (type == 2) {
     info = decoder::describe_dynamic_warp(
@@ -1307,44 +1307,65 @@ __global__ void IndexedParse(const U8* input, U32 capacity, const U32* index, U3
   counts[i] = info.external;
 }
 
+// Small grids cannot hide a long chain of dependent reads. In a dense
+// chunk, five output bytes per slot leave room for the entire token list
+// beside a default-sized output in 48 KiB of shared memory.
+constexpr U32 kIndexedHistory = 32768;
+constexpr U32 kIndexedSlots = 8192;
+__host__ __device__ constexpr U32 IndexedSharedBytes(U32 chunks) {
+  return chunks <= 128 ? kIndexedHistory + 2 * kIndexedSlots : 0;
+}
+
 // Replay checks distances against the current chunk's own history. Dense
 // matches use several warps, while literal-heavy chunks use just one.
 template <U32 Width>
 __global__ void IndexedEmit(const U32* index, U32 expected,
-                            const checksum::DecodeState* state, const U32* tokens,
-                            const U32* counts, U32* status, U32* roots, U32* groups) {
+                            const checksum::DecodeState* state, const decoder::u16* tokens,
+                            const U32* counts, U32* status, U8* output) {
   if (state->status) return;
   const U32 i = blockIdx.x, count = counts[i];
   if (!count) return;
   const U32 stride = index[2], prefix = i * stride;
   const U32 size = min(stride, expected - prefix);
-  if ((size >= decoder::DENSE_BYTES_PER_TOKEN * count) != (Width > 1)) return;
-  const U32* words = tokens + i * ((stride + 3) & ~3u);
+  // Long-distance matches take two slots. Dispatch by output bytes per
+  // slot so that chunks with long copies still use cooperative writes.
+  if ((size >= 5 * count) != (Width > 1)) return;
+  const decoder::u16* words = tokens + i * stride;
   if constexpr (Width > 1) {
-    // One literal followed by copies at distance one (and possibly
-    // identical tail literals) needs no backward links or refinement.
+    // A run of identical bytes can be filled by the entire CTA.
     if (count <= blockDim.x && words[0] < 256) {
-      const U32 token = threadIdx.x < count ? words[threadIdx.x] : words[0];
+      const U32 token = threadIdx.x < count ?
+          decoder::load_token(words + threadIdx.x) : words[0];
       if (__syncthreads_and(token == words[0] || (token >> 16) == 1)) {
         for (U32 j = threadIdx.x; j < size; j += blockDim.x)
-          roots[prefix + j] = 0x80000000u | words[0];
+          output[prefix + j] = words[0];
         return;
       }
     }
-  } else {
-    if (count >= 32 && decoder::has_match_runs(words)) {
-      decoder::replay_tokens<1, true, true, true>(words, count, prefix, size, 32768,
-          roots, status + i, gridDim.x, groups, true);
-      return;
-    }
-    if (size - count <= size / 32) {
-      decoder::replay_tokens<1, true, false, true>(words, count, prefix, size, 32768,
-          roots, status + i, gridDim.x, groups, true);
-      return;
-    }
   }
-  decoder::replay_tokens<Width, false, false, true>(words, count, prefix, size, 32768,
-      roots, status + i, gridDim.x, nullptr, false);
+  extern __shared__ decoder::u16 cache[];
+  const bool stage = Width > 1 && IndexedSharedBytes(gridDim.x) &&
+                     size <= kIndexedHistory && count <= kIndexedSlots;
+  U8* dest = output + prefix;
+  if (stage) {
+    for (U32 j = threadIdx.x; j < count; j += blockDim.x) cache[j] = words[j];
+    __syncthreads();
+    words = cache;
+    dest = reinterpret_cast<U8*>(cache + kIndexedSlots);
+  }
+  // A chunk can start with an irregular group before a long match run.
+  if (Width == 1 && count >= 32 && (size >= count * 2 || decoder::has_match_runs(words)))
+    decoder::replay_tokens<1, false, true>(words, count, 0, size, 32768,
+        dest, status + i, gridDim.x, nullptr, false);
+  else
+    decoder::replay_tokens<Width, false>(words, count, 0, size, 32768,
+        dest, status + i, gridDim.x, nullptr, false);
+  if (stage) {
+    __syncthreads();
+    if (status[i]) return;
+    for (U32 j = threadIdx.x; j < size; j += blockDim.x)
+      output[prefix + j] = dest[j];
+  }
 }
 
 ffi::Error DecompressIndexedImpl(cudaStream_t stream, ffi::Buffer<ffi::U8> input,
@@ -1360,36 +1381,33 @@ ffi::Error DecompressIndexedImpl(cudaStream_t stream, ffi::Buffer<ffi::U8> input
     const U32 expected = U32(output->element_count());
     const U32* offsets = index.typed_data();
     if (expected) CUDA_TRY(cudaMemsetAsync(output->typed_data(), 0, expected, stream));
-    U32 *roots, *tokens, *counts, *status, *control, *groups;
+    decoder::u16* tokens;
+    U32 *counts, *status, *control;
     checksum::DecodeState* state;
     CUDA_TRY(workspace.Allocate(&state, 1));
     CUDA_TRY(workspace.Allocate(&control, 3));
     CUDA_TRY(workspace.Allocate(&counts, chunks));
     CUDA_TRY(workspace.Allocate(&status, 2 * chunks));
-    CUDA_TRY(workspace.Allocate(&tokens, expected + 3 * chunks));
-    CUDA_TRY(workspace.Allocate(&roots, expected));
-    const U32 words = (expected + 1023) / 1024;
-    CUDA_TRY(workspace.Allocate(&groups, words));
-    CUDA_TRY(cudaMemsetAsync(groups, 0, words * sizeof(U32), stream));
+    // Each chunk consumes at most one 16-bit slot per output byte.
+    CUDA_TRY(workspace.Allocate(&tokens, expected));
     IndexedHeader<<<1, 1, 0, stream>>>(input.typed_data(), U32(input.element_count()),
                                        offsets, chunks, expected, control, state);
     CUDA_TRY(cudaGetLastError());
     IndexedParse<<<chunks, 32, 0, stream>>>(input.typed_data(), U32(input.element_count()),
-        offsets, expected, state, tokens, counts, status, roots);
+        offsets, expected, state, tokens, counts, status, output->typed_data());
     CUDA_TRY(cudaGetLastError());
+    const U32 shared = IndexedSharedBytes(chunks);
     IndexedEmit<1><<<chunks, 32, 0, stream>>>(
-        offsets, expected, state, tokens, counts, status, roots, groups);
+        offsets, expected, state, tokens, counts, status, output->typed_data());
     CUDA_TRY(cudaGetLastError());
-    constexpr U32 wide = decoder::REPLAY_LANES;
-    IndexedEmit<wide><<<chunks, 32 * wide, 0, stream>>>(
-        offsets, expected, state, tokens, counts, status, roots, groups);
+    constexpr U32 wide = 8;
+    IndexedEmit<wide><<<chunks, 32 * wide, shared, stream>>>(
+        offsets, expected, state, tokens, counts, status, output->typed_data());
     CUDA_TRY(cudaGetLastError());
     EmissionStatus<<<1, 256, 0, stream>>>(status, control, state, nullptr, nullptr, 0);
     CUDA_TRY(cudaGetLastError());
-    // Links cannot cross a chunk. The token plane is free after replay.
-    return FinishDecode(stream, workspace, expected, roots, tokens,
-                        RefinementRounds(std::min(expected, 65535u)), groups, state,
-                        output->typed_data(), control + 2, control + 1,
+    return FinishDecode(stream, workspace, expected, nullptr, nullptr, 0,
+                        nullptr, state, output->typed_data(), control + 2, control + 1,
                         metadata->typed_data(), nullptr, input.typed_data(), offsets, chunks);
   });
 }

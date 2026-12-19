@@ -193,9 +193,10 @@ and omit `encoded_metadata`. Decoded bytes are packed without padding.
 - Batches support up to 262,144 files, subject to combined chunk and
   padded capacity limits. Single-stream decoding allows up to 262,144
   candidates and blocks.
-- Workspace can exceed the payload size. Compression caches four bytes
-  per input byte. Parallel decoding can need eight bytes per output byte
-  for references alone, up to **2 GiB**, plus temporary tables and metadata.
+- Compression caches four bytes per input byte. Indexed decoding reserves
+  two bytes per output byte for tokens, plus chunk metadata and checksum
+  buffers. Without an index, parallel decoding can need eight bytes per
+  output byte for references alone, up to **2 GiB**.
 
 The CUDA workspace pool retains freed pages for reuse. Its default 1 GiB
 release threshold allows higher peak usage. Set
@@ -213,9 +214,10 @@ and `BackendUnavailable` for device or native backend failures.
 ## Performance
 
 On an RTX 4090, [indexed decoding](BENCHMARKS.md#indexed-decoding)
-of 64 MiB of GPU-resident float32 data took **2.79 ms** with the index
-and **4.12 ms** without it. For 32-bit counters, the medians were
-**1.88 ms** and **2.29 ms**. Both used cuda-zlib streams with 32 KiB chunks.
+of 64 MiB of GPU-resident float32 data took **2.02 ms** with the index
+and **4.05 ms** without it. For 32-bit counters, the medians were
+**1.14 ms** and **2.21 ms**. With 32 KiB chunks, indexed decoding
+used **128.3 MiB** of peak CUDA scratch on all seven workloads.
 
 With Python zlib level-6 streams and fresh Python `bytes` output,
 [direct downloads](BENCHMARKS.md#direct-python-bytes) took **26.28 ms**
