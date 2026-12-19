@@ -1692,6 +1692,63 @@ __device__ __noinline__ BlockInfo describe_dynamic_warp(
     u32 cursor = __shfl_sync(mask, u32(r.pos), 0);
     u32 count = 0, total = 0;
 
+    // A one-bit length can leave most of the other half of the code
+    // space to nine-bit literals. Predict a literal and a short match per
+    // lane. If both one-bit distances cover 1..8, try the larger one.
+    const u32 ll = tables.ll.primary[0], one = tables.dd.primary[1];
+    const u32 distance_bit = (one >> 9) == 1 && (one & 511u) <= 5;
+    const u32 dd = tables.dd.primary[distance_bit];
+    const u32 index = (ll & 511u) - 257, code = dd & 511u;
+    if ((ll >> 9) == 1 && index < 8 && (dd >> 9) == 1 && code <= 5 &&
+        tables.ll.count[9] >= 224) {
+        // Distance symbols 4 and 5 encode 5..6 and 7..8 with one extra bit.
+        const u32 extra = code >= 4;
+        const u32 base = code < 4 ? code + 1 : 5 + 2 * (code - 4);
+        const u32 stride = 9 + 2 + extra;
+        const u32 length = index + 3;
+        for (u32 step = 0; step < 2048 && cursor < bits; ++step) {
+            const u32 pos = cursor + lane * stride;
+            ReplayWindow window = {data, bytes};
+            window.start(pos);
+            const u32 word = window.at(pos);
+            const u32 entry = tables.ll.primary[word & 511u];
+            const u32 symbol = entry & 511u;
+            // Verify both codes after the literal, including the one-bit
+            // zero code for length. Padding cannot complete a pair.
+            const bool pair = (entry >> 9) == 9 && symbol < 256 &&
+                              ((word >> 9) & 3u) == 2 * distance_bit && pos + stride <= bits;
+            const u32 stop = __ballot_sync(mask, !pair);
+            const u32 pairs = stop ? __ffs(stop) - 1 : 32;
+            if (count + 2 * pairs > capacity) return {};
+            if (lane < pairs) {
+                const u32 distance = base + ((word >> 11) & extra);
+                tokens[count + 2 * lane] = symbol;
+                tokens[count + 2 * lane + 1] = (distance << 16) | length;
+            }
+            total += pairs * (length + 1);
+            count += 2 * pairs;
+            cursor += stride * pairs;
+            if (stop) {
+                // The first miss is still at an exact boundary. Consume one
+                // ordinary token and restart at its actual end.
+                const u32 next = __shfl_sync(mask, word, pairs);
+                u32 token, size;
+                const u32 n = replay_token<true>(tables, trees, next, token, size);
+                cursor += n;
+                if (!n || cursor > bits) return {};
+                if (token == 256) {
+                    if (total > limit) return {};
+                    return {cursor, total, final, 0, count};
+                }
+                if (count >= capacity) return {};
+                if (!lane) tokens[count] = token;
+                ++count;
+                total += size;
+            }
+        }
+        return {};
+    }
+
     // If one width covers at least 7/8 of the code space, speculative
     // starts can stay out of phase for the entire block.
     // Instead try one token per lane at the dominant width. The first
@@ -1797,11 +1854,7 @@ __device__ __forceinline__ void describe_candidates_impl(
     const u32* count_device, const u32* discovery_status,
     u32* token_counts, DecodeTables& tables, Replay replay, ReplayTrees* trees = nullptr) {
     if (*discovery_status) return;
-    // With many independent blocks and moderate expansion, the serial
-    // two-bit match shortcut beats the cost of speculative passes.
-    const bool parallel = replay.slots && blockDim.x == 32 &&
-        (expected_bytes < 2 * input_bytes || expected_bytes >= 4 * input_bytes ||
-         *replay.dynamic_count <= 256);
+    const bool parallel = replay.slots && blockDim.x == 32;
     if (!parallel && threadIdx.x) return;
     const u32 count = *count_device;
     const bool wide = replay.slots && *replay.dynamic_count <= replay.slots / 2;

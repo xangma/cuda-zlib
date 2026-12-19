@@ -181,8 +181,9 @@ and `BackendUnavailable` for device or native backend failures.
 ## Performance
 
 On an RTX 4090, the median [checked decode time](BENCHMARKS.md#resident-checked-decoding-on-rtx-4090)
-for 64 MiB was **3.38 ms** for generated text, **4.21 ms** for 32-bit counters
-and **7.16 ms** for Gaussian float32. Input and output stayed on the GPU.
+for 64 MiB was **3.35 ms** for generated text, **2.92 ms** for 32-bit counters,
+**4.44 ms** for 64-bit counters and **7.01 ms** for Gaussian float32.
+Input and output stayed on the GPU.
 For applications using host data, see the
 [CPU comparisons](BENCHMARKS.md#single-stream-results-on-rtx-4090),
 [output formats](BENCHMARKS.md#consumer-output-formats-on-rtx-4090) and

@@ -274,16 +274,69 @@ def test_checked_replay_match_runs(phase, cuda_device, monkeypatch):
 
 
 @pytest.mark.parametrize("width", [4, 8])
-def test_checked_replay_counters(width, cuda_device, monkeypatch):
+@pytest.mark.parametrize("size", [49152, 65536, (8 << 20) + 3])
+def test_checked_replay_counters(width, size, cuda_device, monkeypatch):
     import cuda_zlib
 
-    # Cross many dynamic block boundaries and finish mid-counter.
-    raw = np.arange((8 << 20) // width + 1, dtype=f"<u{width}").tobytes()[:-1]
+    # Cover short streams as well as many blocks ending mid-counter.
+    raw = np.arange(size // width + 1, dtype=f"<u{width}").tobytes()[:size]
     stream = zlib.compress(raw, 6)
     with _no_cpu_codec(monkeypatch):
         result, status = cuda_zlib.decompress_zlib_checked(stream, len(raw), cuda_device)
         np.testing.assert_array_equal(np.asarray(status), [0, 0])
         _assert_bytes(result, raw, cuda_device)
+
+
+def _counter_pairs(length, code, count):
+    # Literal 255 and EOB need ten bits. The other literals take nine.
+    literals = [9] * 255 + [10, 10] + [0] * (length - 3) + [1]
+    distances = [0] * 7
+    other = 0 if code == 5 else 6
+    distances[code] = distances[other] = 1
+    widths = [2 if i in (0, 1, 9, 10) else 0 for i in range(19)]
+    writer = _Writer()
+    writer.fields(_dynamic_header(len(literals), len(distances), widths))
+    codes = _codes(widths)
+    writer.fields(codes[w] for w in literals + distances)
+    ll, dd = _codes(literals), _codes(distances)
+    prefix = bytes(range(12))
+    output = bytearray(prefix)
+    for i in range(count):
+        # Interrupt runs with a longer literal and the other distance code.
+        # Vary both values of the distance extra bit within each warp.
+        value = 255 if i % 257 == 31 else i % 255
+        writer.put(*ll[value])
+        output.append(value)
+        distance = 4 if code == 3 else 5 + 2 * (code - 4) + (i & 1)
+        if i % 193 == 32:
+            distance = 1 if other == 0 else 9
+        _match(writer, output, length, distance, ll, dd)
+    writer.put(*ll[256])
+    body = writer.finish()
+    return (_wrap(_stored(prefix, final=False) + body, output),
+            _wrap(body, output[len(prefix):]), bytes(output))
+
+
+@pytest.mark.parametrize("length,code,count", [(3, 3, 8191), (10, 4, 8192), (7, 5, 8193)])
+def test_checked_replay_counter_pairs(length, code, count, cuda_device, monkeypatch):
+    import jax
+
+    device = jax.devices("gpu")[cuda_device]
+    stream, missing, raw = _counter_pairs(length, code, count)
+    truncated = stream[:-7] + stream[-4:]
+    assert zlib.decompress(stream) == raw
+    for bad in (missing, truncated):
+        with pytest.raises(zlib.error):
+            zlib.decompress(bad)
+    decode = _limited_checked_decoder(device, len(raw), blocks=2)
+    short = _limited_checked_decoder(device, len(raw) - 12, blocks=2)
+    with _no_cpu_codec(monkeypatch):
+        for fn, data, expected in [(decode, stream, 0), (short, missing, 6),
+                                   (decode, truncated, 1), (decode, stream, 0)]:
+            result, status = fn(jax.device_put(np.frombuffer(data, np.uint8), device))
+            np.testing.assert_array_equal(np.asarray(status), [expected, 0])
+            if not expected:
+                _assert_bytes(result, raw, device)
 
 
 def _paired_stream(length, distance):

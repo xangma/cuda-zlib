@@ -5,10 +5,9 @@ call times without the profiler, see the [benchmarks](BENCHMARKS.md).
 
 ## Kernel time by stage
 
-In the 2026-12-19 profile of [package tree `95b44b8`](src/cuda_zlib),
-parsing candidate blocks took **43.8%** of kernel time for 32-bit counters
-and **56.9%** for 64-bit counters. Resolving references took **3.9%** and
-**4.7%**, respectively.
+In the 2026-12-19 profile of [package tree `c84a304`](src/cuda_zlib),
+parsing took **16.3%** of kernel time for 32-bit counters and **7.3%** for
+64-bit counters. Emission took **26.7%** and **44.2%**, respectively.
 
 The table gives mean **milliseconds per call** for five traced checked
 decodes, including two warmups, on each GPU-resident zlib level-6 stream.
@@ -17,20 +16,23 @@ checksums and status checks. Transfers and gaps between kernels are excluded.
 
 | 64 MiB output | Discover | Parse | Select chain | Emit | Refine | All kernels |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Zeros | 0.008 | 0.237 | 0.010 | 0.986 | 0.139 | 1.804 |
-| Generated text | 0.298 | 0.828 | 0.113 | 0.874 | 0.486 | 3.033 |
-| 32-bit counters | 0.377 | 1.643 | 0.482 | 0.674 | 0.148 | 3.753 |
-| 64-bit counters | 0.643 | 5.089 | 0.519 | 1.840 | 0.421 | 8.949 |
-| Gaussian float32 | 1.543 | 2.638 | 1.258 | 0.821 | 0.140 | 6.841 |
+| Zeros | 0.008 | 0.237 | 0.010 | 0.980 | 0.139 | 1.797 |
+| Generated text | 0.300 | 0.827 | 0.113 | 0.875 | 0.487 | 3.035 |
+| 32-bit counters | 0.395 | 0.425 | 0.502 | 0.696 | 0.154 | 2.604 |
+| 64-bit counters | 0.644 | 0.303 | 0.517 | 1.838 | 0.419 | 4.155 |
+| Gaussian float32 | 1.536 | 2.570 | 1.255 | 0.827 | 0.140 | 6.769 |
 
-Discovery locates possible block starts. Parsing identifies tokens and
-block boundaries, then chain selection finds the valid sequence of blocks.
+Discovery locates possible block starts. For counter streams, a warp can
+decode up to 32 literal and match pairs at once. It checks each pair’s
+Huffman codes and resumes at the first mismatch. Chain selection then
+finds the valid sequence of blocks.
+
 During emission, repeated matches that copy one another can share a
 source. Each original distance is checked first. Refinement resolves
 marked groups of 32 bytes, and the checksum kernel can follow one last
 link as it writes each byte.
 
-[Kernel measurements](benchmarks/results/nsight/rtx4090-kernels-95b44b8.csv) ·
+[Kernel measurements](benchmarks/results/nsight/rtx4090-kernels-c84a304.csv) ·
 [Completed call timings](BENCHMARKS.md#resident-checked-decoding-on-rtx-4090)
 
 ## Synchronized workflow timelines

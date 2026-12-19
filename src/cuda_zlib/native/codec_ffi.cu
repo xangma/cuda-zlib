@@ -343,9 +343,13 @@ __global__ void DecompressionFraming(const U8* input, U32 size, U32* framing,
                (U32(input[size - 2]) << 8) | U32(input[size - 1]);
     }
   }
-  // Only try parallel small decoding for a nonfinal dynamic first
-  // block. Single-block streams have no inter-block parallelism.
-  if (!error && parallel_small && (input[2] & 7u) != 4u) error = kUseSmallDecoder;
+  if (!error && parallel_small) {
+    // Even one dynamic block can use warp parsing. A final block with
+    // HLIT=0 only has literals and EOB, so keep it on the fused decoder.
+    const U32 first = input[2];
+    const bool literal_only = (first & 1u) && (first >> 3) == 0;
+    if ((first & 6u) != 4u || literal_only) error = kUseSmallDecoder;
+  }
   const bool fast_complete = !error && fast_metadata && !fast_metadata[0];
   // Skip both split discovery and exact-chain parsing after fast success.
   // The final verifier checks fast_metadata before any queued-path status.
@@ -799,10 +803,9 @@ cudaError_t Decompress(cudaStream_t stream, std::int64_t max_candidates,
   if (full_size < 8) return fail(kTruncatedZlib);
   const bool default_limits = max_candidates == kMaxCandidates && max_blocks == kMaxBlocks;
   const bool small = default_limits && expected <= 65536 && full_size <= 131072;
-  // Larger compressed bodies often contain several independent blocks.
-  // Keep the fused path for short, highly compressed and stored streams.
+  // The device checks the first block type before attempting token replay.
   const bool parallel_small = small && expected >= 24576 &&
-                              full_size >= 16384 && full_size < expected;
+                              full_size >= 8192 && full_size < expected;
   auto decode_small = [&](bool retry) -> cudaError_t {
     U32 shared_limit = 0;
     CUDA_TRY(SmallSharedLimit(workspace, &shared_limit));

@@ -5,7 +5,7 @@ measurement that matches your application.
 
 | Where the data lives | Measurement | Measured source |
 | --- | --- | --- |
-| Arrays stay on the GPU | [Checked decode latency](#resident-checked-decoding-on-rtx-4090) | [Package](src/cuda_zlib) tree `95b44b8` |
+| Arrays stay on the GPU | [Checked decode latency](#resident-checked-decoding-on-rtx-4090) | [Package](src/cuda_zlib) tree `c84a304` |
 | Python `bytes` in and out | [Single-stream speedup over CPU zlib](#single-stream-results-on-rtx-4090) and [encoded size](#64-mib-encoded-size) | [`d1ceefd`](https://github.com/xangma/cuda-zlib/tree/d1ceefdd050d68615c34624938d0b94b64a3310a) |
 | CPU consumers can use a buffer | [Pinned output and copy costs](#consumer-output-formats-on-rtx-4090) | `d1ceefd` |
 | Many small files | [Batch latency per file](#independent-small-files-on-rtx-4090) | `d1ceefd` |
@@ -24,23 +24,23 @@ compilation and host checks are excluded.
 
 | Workload | 64 KiB | 1 MiB | 4 MiB | 16 MiB | 64 MiB |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Zeros | 0.203 | 0.558 | 1.144 | 1.529 | 2.146 |
-| Generated text | 2.158 | 1.393 | 1.520 | 1.895 | 3.378 |
-| 16-bit counters | 1.388 | 1.683 | 2.060 | 3.401 | 8.584 |
-| 32-bit counters | 0.901 | 1.417 | 1.331 | 2.327 | 4.214 |
-| 64-bit counters | 5.546 | 1.190 | 1.952 | 6.141 | 8.904 |
-| Gaussian float32 | 0.727 | 0.836 | 1.057 | 2.207 | 7.163 |
-| Random bytes | 0.201 | 0.349 | 0.403 | 0.488 | 0.811 |
+| Zeros | 0.201 | 0.546 | 1.169 | 1.584 | 2.144 |
+| Generated text | 2.148 | 1.379 | 1.530 | 1.903 | 3.354 |
+| 16-bit counters | 1.386 | 1.695 | 2.131 | 3.513 | 8.593 |
+| 32-bit counters | 0.635 | 0.964 | 0.874 | 1.284 | 2.916 |
+| 64-bit counters | 0.823 | 0.961 | 1.758 | 1.855 | 4.442 |
+| Gaussian float32 | 0.723 | 0.828 | 1.089 | 2.221 | 7.014 |
+| Random bytes | 0.198 | 0.358 | 0.402 | 0.481 | 0.848 |
 
 Each median combines two runs with two warmups per run. Each run
 timed 12 calls for 16- and 64-bit counters and 16 for other workloads.
 Calls alternated with a comparison build. Every result passed status
-and byte checks. The [samples](benchmarks/results/rtx4090-resident-95b44b8.csv)
+and byte checks. The [samples](benchmarks/results/rtx4090-resident-c84a304.csv)
 include stream hashes and the Git tree ID for `src/cuda_zlib`.
 
 Stream layout matters. For **8 MiB encoded by cuda-zlib** with 32 KiB
-chunks, 24 calls gave medians of **1.177 ms** for generated text,
-**1.606 ms** for 32-bit counters and **1.746 ms** for float32.
+chunks, 24 calls gave medians of **1.194 ms** for generated text,
+**1.161 ms** for 32-bit counters and **1.732 ms** for float32.
 See the [Nsight stage breakdown](PROFILING.md#kernel-time-by-stage).
 
 ## Single-stream results on RTX 4090
@@ -181,7 +181,7 @@ source and reports for the figures.
 
 Run from a clean checkout of the desired revision with [CUDA and JAX installed](README.md#installation).
 For the resident table, `git rev-parse HEAD:src/cuda_zlib` should start with
-`95b44b8`. The command below times one build. Use commit `d1ceefd` for
+`c84a304`. The command below times one build. Use commit `d1ceefd` for
 the other measurements.
 
 ```sh
