@@ -28,23 +28,31 @@ boundaries, independent history and the stream checksum on every call.
 
 ## Host output
 
-Use `decompress_zlib_bytes` when you need Python `bytes`. Use the
-`_host` functions when a consumer accepts an array or a buffer.
+Use the `_bytes` functions for Python `bytes`. Compression returns the
+exact zlib stream, with no padding. Use the `_host` functions when a
+consumer accepts an array or a buffer.
 
 ```python
 import zlib
 import cuda_zlib
 
 data = b"hello" * 1000
+encoded = cuda_zlib.compress_zlib_bytes(data, device=0)
+assert zlib.decompress(encoded) == data
+assert cuda_zlib.decompress_zlib_bytes(encoded, len(data), device=0) == data
+
 stream = cuda_zlib.compress_zlib_host(data, device=0)
 assert zlib.decompress(memoryview(stream)) == data
 payload = zlib.compress(data)
 host = cuda_zlib.decompress_zlib_host(payload, len(data), device=0)
 assert memoryview(host) == data
-assert cuda_zlib.decompress_zlib_bytes(payload, len(data), device=0) == data
 ```
 
-The host functions return read-only, contiguous NumPy `uint8` arrays.
+For [repeated decoding](#repeated-decoding), `compress_zlib_bytes` also
+accepts `return_index=True`. It returns the stream as `bytes` and a separate
+JAX chunk index on the GPU.
+
+The `_host` functions return read-only, contiguous NumPy `uint8` arrays.
 Nonempty results use pinned memory. A `memoryview` or `np.frombuffer` view
 keeps the storage alive. Calling `.tobytes()` makes a separate copy.
 
@@ -59,13 +67,15 @@ python examples/decompress_file.py input.zlib output.bin --expected-bytes 671088
 ### Large transfers
 
 For Python `bytes` input and output, install CPython development headers
-before the first build. This enables native calls without an XLA compilation
-for each compressed length. Builds without the headers use JAX and a pinned
-host array.
+before the first build. Native calls avoid compiling an XLA executable
+for each input length. Compression with JAX input or `return_index=True`
+uses the JAX encoder and downloads only the encoded prefix. Builds without
+the headers use JAX and a pinned host array.
 
-Uploads from 12 MiB and downloads from 32 MiB can share a 6 MiB pinned
-buffer per CUDA context. Small transfers and calls that find the buffer
-busy use a direct copy.
+Native bytes calls can share a 6 MiB pinned buffer per CUDA context for
+uploads from 12 MiB, compressed downloads from 12 MiB and decoded downloads
+from 32 MiB. Small transfers and calls that find the buffer busy use a
+direct copy.
 
 For exact indexed streams producing at least 32 MiB, decoding can overlap
 with transfers. With at least 64 MiB of output and enough chunks, the GPU
@@ -183,8 +193,8 @@ Python `bytes`.
 
 Use `workspace_pool_stats(device, reset_peak=True)` before a measurement.
 After all calls finish, read `workspace_pool_stats(device)["peak_used_bytes"]`.
-This sums per-pool peaks and includes the native bytes decoder's input and
-output buffers. It excludes JAX allocations and pinned host memory.
+This sums per-pool peaks and includes input and output buffers for native
+bytes calls. It excludes JAX allocations and pinned host memory.
 `trim_workspace_pool(device)` requests release of unused GPU pages and
 frees the pinned buffer when idle.
 

@@ -6,14 +6,15 @@ on a shared RTX 4090 and Threadripper PRO 3995WX.
 
 | Workload | Measurement | Package tree |
 | --- | --- | --- |
-| Python `bytes` in and out | [Cold and warm decode times, including transfers](#python-bytes-output) | [`1ad12d4`](src/cuda_zlib) |
+| Python `bytes` in and out | [Cold and warm compression](#compression-to-python-bytes) | [`00ce33d`](src/cuda_zlib) |
+| Python `bytes` in and out | [Cold and warm decompression](#python-bytes-output) | [`1ad12d4`](https://github.com/xangma/cuda-zlib/tree/bbf529b8fb9654b207f7b968dbe2c9fe4582ed95/src/cuda_zlib) |
 | Arrays stay on the GPU | [Decode with and without a chunk index](#indexed-decoding) | [`e684116`](https://github.com/xangma/cuda-zlib/tree/35e0c3d2d6e8300997bfeaa87e1b862939f1a951/src/cuda_zlib) |
 | GPU decoding across input sizes | [Checked calls without an index](#resident-checked-decoding-on-rtx-4090) | [`fd4a826`](benchmarks/sources/fd4a82651a141c68f8af13748b01c79900952a26/src/cuda_zlib) |
 | Single files | [CPU comparisons](#single-stream-results-on-rtx-4090) and [encoded size](#64-mib-encoded-size) | `fd4a826` |
 | CPU consumers that accept a buffer | [Pinned arrays, views and copies](#consumer-output-formats-on-rtx-4090) | `fd4a826` |
 | Many small files | [Batch latency per file](#independent-small-files-on-rtx-4090) | `fd4a826` |
 
-The Python bytes run was measured on 2026-12-20. The other tables and
+The Python bytes runs were measured on 2026-12-20. The other tables and
 figures use data from 2026-12-19. See [hardware and workloads](#recorded-cuda-results),
 [reproduction commands](benchmarks/README.md) and [Nsight profiles](PROFILING.md).
 
@@ -42,6 +43,42 @@ encode time was 0.032 ms. Both encoders produced identical streams
 that decoded with Python zlib.
 
 [Paired samples at 1 and 64 MiB](benchmarks/results/rtx4090-indexed-20261219-e684116.json) · [Earlier measurements](benchmarks/README.md#earlier-measurements)
+
+## Compression to Python bytes
+
+Median **milliseconds** from Python `bytes` to a fresh zlib stream in
+Python `bytes`, including upload, encoding, status checks and download.
+All three paths used the RTX 4090, 32 KiB chunks and no chunk index.
+
+- **Ordinary** uses `np.asarray(compress_zlib(data)).tobytes()`.
+- **Pinned** uses `compress_zlib_host(data).tobytes()`.
+- **Direct** uses `compress_zlib_bytes(data)` with CPython development headers.
+
+| Workload | Input | Ordinary cold | Pinned cold | Direct cold | Ordinary warm | Pinned warm | Direct warm |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Gaussian float32 | 64 KiB | 54.880 | 53.132 | 1.733 | 2.217 | 2.231 | 1.181 |
+| 32-bit counters | 64 KiB | 54.890 | 55.950 | 1.707 | 2.168 | 2.192 | 1.152 |
+| Gaussian float32 | 1 MiB | 54.246 | 54.479 | 1.950 | 2.418 | 2.316 | 1.335 |
+| 32-bit counters | 1 MiB | 53.848 | 53.611 | 1.851 | 2.181 | 2.128 | 1.254 |
+| Gaussian float32 | 64 MiB | 164.087 | 122.363 | 16.864 | 114.620 | 75.111 | 13.927 |
+| 32-bit counters | 64 MiB | 83.602 | 78.399 | 12.849 | 35.445 | 38.367 | 10.185 |
+| 16-bit counters | 64 MiB | 171.520 | 124.173 | 17.528 | 116.893 | 76.452 | 14.158 |
+| 64-bit counters | 64 MiB | 65.066 | 65.133 | 14.676 | 18.279 | 16.687 | 11.556 |
+| Generated text | 64 MiB | 62.697 | 61.324 | 12.228 | 16.313 | 14.673 | 9.500 |
+| Zeros | 64 MiB | 56.265 | 54.828 | 6.807 | 7.259 | 7.274 | 3.724 |
+| Random bytes | 64 MiB | 126.695 | 82.196 | 15.087 | 119.938 | 77.535 | 11.706 |
+
+Each path ran six **cold** calls with JAX compilation caches cleared and
+codec pools trimmed before each call. The native library and CUDA context
+were already loaded. Timing excludes resets and includes any per-shape JAX
+compilation. **Warm** medians use 18 calls per path after two warmups.
+Both phases cycled through all six call orders. Each result matched the
+same reference stream byte for byte. Python zlib decoded the reference
+back to the original input outside timing.
+
+Call order affected pinned copies. For 64 MiB of 32-bit counters, warm
+pinned times ranged from 15.44 to 38.84 ms. Direct times ranged from
+9.94 to 10.44 ms. See the [samples and call order](benchmarks/results/rtx4090-compress-bytes-20261220-00ce33d.json).
 
 ## Python bytes output
 
@@ -110,7 +147,8 @@ See the [Nsight stage breakdown](PROFILING.md#kernel-time-by-stage).
 ## Single-stream results on RTX 4090
 
 This earlier comparison used `decompress_zlib_host(...).tobytes()` on CUDA.
-For the current decoder, see [Python bytes output](#python-bytes-output).
+For direct Python output, see [compression](#compression-to-python-bytes)
+and [decompression](#python-bytes-output).
 Both paths start and finish with Python `bytes`. **Speedup** divides median
 CPU time by median CUDA time, so values above 1× favor CUDA. Compression
 compares with CPU zlib level 1. Both decoders use identical level-6 streams.
@@ -150,8 +188,8 @@ smaller. CUDA uses independent 32 KiB chunks and has no compression level.
 
 ### Pinned compression output
 
-If you need compressed data on the host, `compress_zlib_host` transfers
-only the exact stream into pinned memory. In a separate [16-pair comparison](benchmarks/results/host-outputs/rtx4090-compression-20261219-fd4a826.csv)
+`compress_zlib_host` transfers only the exact stream into pinned memory.
+In a separate [16-pair comparison](benchmarks/results/host-outputs/rtx4090-compression-20261219-fd4a826.csv)
 on 64 MiB of float32, this took **69.76 ms** at the median, compared with
 **116.57 ms** via `np.asarray`. Both paths returned fresh Python bytes.
 The run alternated call order and checked every stream after timing.

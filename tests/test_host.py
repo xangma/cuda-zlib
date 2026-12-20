@@ -1,7 +1,7 @@
 # Copyright (c) 2026 xangma
 # SPDX-License-Identifier: MIT
 
-"""Validated host arrays retain their storage without a bytes conversion."""
+"""Validated host arrays and exact-length Python bytes."""
 
 import builtins
 import gc
@@ -10,8 +10,8 @@ import zlib
 import numpy as np
 import pytest
 
-from cuda_zlib import (CodecError, compress_zlib, compress_zlib_host,
-                       decompress_zlib_bytes, decompress_zlib_host)
+from cuda_zlib import (CodecError, compress_zlib, compress_zlib_bytes,
+                       compress_zlib_host, decompress_zlib_bytes, decompress_zlib_host)
 
 
 @pytest.fixture(scope="module")
@@ -55,6 +55,8 @@ def test_host_encoding_matches_exact_device_stream(cuda_device, monkeypatch, res
     expected = np.asarray(compress_zlib(data, cuda_device, chunk_bytes=chunk))
     for name in ("compress", "compressobj"):
         monkeypatch.setattr(zlib, name, lambda *a, **kw: pytest.fail("CPU compression"))
+    stream = compress_zlib_bytes(data, cuda_device, chunk_bytes=chunk)
+    assert type(stream) is bytes and stream == expected.tobytes()
     result = compress_zlib_host(data, cuda_device, chunk_bytes=chunk)
     assert isinstance(result, np.ndarray) and result.dtype == np.uint8
     assert result.flags.c_contiguous and not result.flags.writeable
@@ -67,11 +69,81 @@ def test_host_encoding_matches_exact_device_stream(cuda_device, monkeypatch, res
     assert zlib.decompress(view) == raw
 
 
-def test_host_encoding_rejects_invalid_inputs():
+@pytest.mark.parametrize("encode", [compress_zlib_host, compress_zlib_bytes])
+def test_host_encoding_rejects_invalid_inputs(encode):
     with pytest.raises(ValueError, match="chunk_bytes"):
-        compress_zlib_host(b"", chunk_bytes=255)
+        encode(b"", chunk_bytes=255)
     with pytest.raises(TypeError, match="bytes"):
-        compress_zlib_host("text")
+        encode("text")
+
+
+@pytest.mark.parametrize("size", [1, 65536, 65537])
+def test_bytes_encoding_with_chunk_index(cuda_device, size):
+    raw = np.random.default_rng(29).bytes(size)
+    stream = compress_zlib_bytes(raw, cuda_device, chunk_bytes=4096)
+    encoded, index = compress_zlib_bytes(raw, cuda_device, chunk_bytes=4096, return_index=True)
+    expected, offsets = compress_zlib(raw, cuda_device, chunk_bytes=4096, return_index=True)
+    assert type(encoded) is bytes and stream == encoded == np.asarray(expected).tobytes()
+    assert index.devices() == {cuda_device}
+    np.testing.assert_array_equal(index, offsets)
+    assert zlib.decompress(stream) == raw
+    assert decompress_zlib_bytes(stream, size, cuda_device, index=index) == raw
+
+
+def test_bytes_encoding_without_python_headers(cuda_device, monkeypatch):
+    from cuda_zlib import _ffi
+
+    monkeypatch.setattr(_ffi, "bytes_encoder", lambda device: None)
+    monkeypatch.setattr(_ffi, "bytes_download", lambda device: None)
+    raw = _raw(65537)
+    stream = compress_zlib_bytes(raw, cuda_device)
+    assert type(stream) is bytes
+    assert stream == np.asarray(compress_zlib(raw, cuda_device)).tobytes()
+
+
+def test_bytes_encoding_status_and_bounds(monkeypatch):
+    from types import SimpleNamespace
+    from cuda_zlib import _codec, _ffi
+
+    with pytest.raises(TypeError, match="return_index"):
+        compress_zlib_bytes(b"", return_index=1)
+    monkeypatch.setattr(_codec, "_select_device", lambda d: SimpleNamespace(local_hardware_id=0))
+    monkeypatch.setattr(_ffi, "bytes_encoder", lambda d: lambda *args: 22)
+    with pytest.raises(CodecError, match="CUDA compression"):
+        compress_zlib_bytes(b"test")
+    monkeypatch.setattr(_ffi, "bytes_encoder", lambda d: None)
+    for length in (0, 7, 12):
+        metadata = np.array([length, 0], dtype=np.uint32)
+        monkeypatch.setattr(_codec, "compress_zlib_padded",
+                            lambda *a, **kw: (np.empty(11, np.uint8), metadata))
+        with pytest.raises(CodecError, match="invalid stream length"):
+            compress_zlib_bytes(b"")
+
+
+def test_bytes_encoding_concurrent_transfers(cuda_device):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+    from cuda_zlib import trim_workspace_pool, workspace_pool_stats
+
+    # Incompressible data exercises both staging directions and a partial tail.
+    rng = np.random.default_rng(29)
+    raws = [rng.bytes((12 << 20) + i) for i in (0, 17)]
+    first = compress_zlib_bytes(raws[0], cuda_device)
+    gate = Barrier(3)
+
+    def encode(raw):
+        gate.wait(timeout=30)
+        return compress_zlib_bytes(raw, cuda_device)
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results = [pool.submit(encode, raw) for raw in raws]
+        gate.wait(timeout=30)
+        trim_workspace_pool(cuda_device)
+        for future, raw in zip(results, raws):
+            assert zlib.decompress(future.result()) == raw
+    assert workspace_pool_stats(cuda_device)["used_bytes"] == 0
+    trim_workspace_pool(cuda_device)
+    assert first == results[0].result()
 
 
 def test_host_encoding_checks_status_before_download(monkeypatch):

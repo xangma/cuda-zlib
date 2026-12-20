@@ -148,13 +148,28 @@ def workspace_pool_stats(device=0, *, reset_peak=False):
 def trim_workspace_pool(device=0):
     """Try to release unused codec scratch memory on the requested device.
 
-    Also releases idle pinned transfer buffers used by decompress_zlib_bytes.
+    Also releases idle pinned transfer buffers used by the Python bytes APIs.
     Complete outstanding codec results first to make their scratch eligible.
     This leaves JAX's allocation pool unchanged.
     CUDA may retain pages containing live or pending allocations.
     """
     from ._ffi import trim_workspace_pool as trim
     trim(_select_device(device))
+
+
+def _compression_shape(data, chunk_bytes, return_index):
+    if type(return_index) is not bool:
+        raise TypeError("return_index must be a bool")
+    if type(chunk_bytes) is not int or not 256 <= chunk_bytes <= 65535:
+        raise ValueError("chunk_bytes must be an integer in [256, 65535]")
+    size = _input_size(data)
+    chunks = max(1, (size + chunk_bytes - 1) // chunk_bytes)
+    if 2 * chunks - 1 > _MAX_BLOCKS:
+        raise ValueError("chunk count exceeds decoder block limit")
+    capacity = size + chunks * 5 + 6
+    if capacity > _MAX_BYTES:
+        raise ValueError("worst-case compressed extent exceeds 2**28 bytes")
+    return chunks, capacity
 
 
 def compress_zlib_padded(data, device=0, *, chunk_bytes=32768, return_index=False):
@@ -167,17 +182,7 @@ def compress_zlib_padded(data, device=0, *, chunk_bytes=32768, return_index=Fals
     as index to decompress_zlib_checked. Device, chunk size and return_index
     must be static when tracing.
     """
-    if type(return_index) is not bool:
-        raise TypeError("return_index must be a bool")
-    if type(chunk_bytes) is not int or not 256 <= chunk_bytes <= 65535:
-        raise ValueError("chunk_bytes must be an integer in [256, 65535]")
-    size = _input_size(data)
-    chunks = max(1, (size + chunk_bytes - 1) // chunk_bytes)
-    if 2 * chunks - 1 > _MAX_BLOCKS:
-        raise ValueError("chunk count exceeds decoder block limit")
-    capacity = size + chunks * 5 + 6
-    if capacity > _MAX_BYTES:
-        raise ValueError("worst-case compressed extent exceeds 2**28 bytes")
+    chunks, capacity = _compression_shape(data, chunk_bytes, return_index)
     selected = _select_device(device)
     jax = _jax()
     raw = _device_input(data, jax, selected)
@@ -427,6 +432,17 @@ def decompress_zlib_checked(payload, expected_bytes, device=0, *, index=None):
                     max_blocks=np.int64(_MAX_BLOCKS))
 
 
+def _checked_compression(data, device, chunk_bytes, return_index):
+    output, metadata = compress_zlib_padded(
+        data, device, chunk_bytes=chunk_bytes, return_index=return_index)
+    length, status = np.asarray(metadata[:2] if return_index else metadata)
+    _check_value(int(status), "CUDA compression")
+    length = int(length)
+    if not 8 <= length <= output.size:
+        raise CodecError("CUDA compression returned an invalid stream length")
+    return output, length, metadata
+
+
 def compress_zlib(data, device=0, *, chunk_bytes=32768, return_index=False):
     """Encode bytes/JAX uint8 to a completed, exact-length JAX CUDA array.
 
@@ -434,11 +450,8 @@ def compress_zlib(data, device=0, *, chunk_bytes=32768, return_index=False):
     This synchronous API checks status on the host. For jax.jit use
     compress_zlib_padded and handle its length/status metadata explicitly.
     """
-    output, metadata = compress_zlib_padded(
-        data, device, chunk_bytes=chunk_bytes, return_index=return_index)
-    length, status = np.asarray(metadata[:2] if return_index else metadata)
-    _check_value(int(status), "CUDA compression")
-    result = output[:int(length)]
+    output, length, metadata = _checked_compression(data, device, chunk_bytes, return_index)
+    result = output[:length]
     result.block_until_ready()
     return (result, metadata) if return_index else result
 
@@ -467,6 +480,28 @@ def compress_zlib_host(data, device=0, *, chunk_bytes=32768) -> np.ndarray:
     return _pinned_array(compress_zlib(data, device, chunk_bytes=chunk_bytes))
 
 
+def compress_zlib_bytes(data, device=0, *, chunk_bytes=32768, return_index=False):
+    """Compress bytes or a JAX uint8 array to an exact-length Python bytes object.
+
+    Set return_index=True for (stream, index), with the same CUDA chunk index as
+    compress_zlib. This synchronous host operation cannot run inside jax.jit.
+    """
+    if isinstance(data, bytes) and return_index is False:
+        from ._ffi import bytes_encoder
+        _compression_shape(data, chunk_bytes, return_index)
+        selected = _select_device(device)
+        encode = bytes_encoder(selected)
+        if encode is not None:
+            result = encode(int(selected.local_hardware_id), data, chunk_bytes)
+            if isinstance(result, int):
+                _check_value(result, "CUDA compression")
+            return result
+    output, length, metadata = _checked_compression(data, device, chunk_bytes, return_index)
+    # Download the checked prefix without a device slice for each encoded length.
+    result = _download_bytes(output.block_until_ready(), length)
+    return (result, metadata) if return_index else result
+
+
 def decompress_zlib_host(payload, expected_bytes, device=0, *, index=None) -> np.ndarray:
     """Decode to a completed, read-only, contiguous NumPy uint8 array.
 
@@ -491,7 +526,7 @@ def decompress_zlib_bytes(payload, expected_bytes, device=0, *, index=None) -> b
     An optional index has the same meaning as in decompress_zlib_checked.
     This is a synchronous host operation and cannot run inside jax.jit.
     """
-    from ._ffi import bytes_decoder, bytes_download
+    from ._ffi import bytes_decoder
     if isinstance(payload, bytes):
         _framing(payload, expected_bytes)
         selected = _select_device(device)
@@ -512,15 +547,20 @@ def decompress_zlib_bytes(payload, expected_bytes, device=0, *, index=None) -> b
                 _check_value(result, "CUDA decompression")
             return result
     output = decompress_zlib(payload, expected_bytes, device, index=index)
-    if not expected_bytes:
+    return _download_bytes(output, expected_bytes)
+
+
+def _download_bytes(output, length):
+    """Copy a checked prefix of a completed, contiguous FFI output."""
+    from ._ffi import bytes_download
+    if not length:
         return b""
     selected = next(iter(output.devices()))
     download = bytes_download(selected)
     if download is None or not hasattr(output, "unsafe_buffer_pointer"):
-        return _pinned_array(output).tobytes()
-    # The fresh FFI output is contiguous and ready. Keep its only owner alive
-    # until the synchronous download has completed.
-    return download(int(selected.local_hardware_id), output.unsafe_buffer_pointer(), expected_bytes)
+        return _pinned_array(output if length == output.size else output[:length]).tobytes()
+    # Keep the owning array alive until the synchronous download has completed.
+    return download(int(selected.local_hardware_id), output.unsafe_buffer_pointer(), length)
 
 
 def _pinned_array(output, device=None):

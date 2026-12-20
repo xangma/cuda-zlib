@@ -21,7 +21,7 @@ use `--sizes 65536 1048576 67108864 --cpu-samples 5 --seed 20261006`.
 Use a clean checkout with [CUDA and JAX installed](../README.md#installation).
 The recorded revision identifies the Git tree for `src/cuda_zlib`. To repeat
 a published measurement, select its revision before running this setup.
-The Python bytes benchmark also needs CPython development headers at build time.
+The Python bytes benchmarks also need CPython development headers at build time.
 
 ```sh
 out="$(mktemp -d)"
@@ -33,15 +33,20 @@ python -c "import cuda_zlib; cuda_zlib.compile_kernels(0)"
 
 ## Single-stream comparisons
 
-The [Python bytes run](../BENCHMARKS.md#python-bytes-output) used tree
-`1ad12d4`. The [resident indexed run](../BENCHMARKS.md#indexed-decoding)
+The Python bytes runs used tree `00ce33d` for [compression](../BENCHMARKS.md#compression-to-python-bytes)
+and tree `1ad12d4` at [`bbf529b`](https://github.com/xangma/cuda-zlib/tree/bbf529b8fb9654b207f7b968dbe2c9fe4582ed95)
+for [decompression](../BENCHMARKS.md#python-bytes-output).
+The [resident indexed run](../BENCHMARKS.md#indexed-decoding)
 used tree `e684116` at [`35e0c3d`](https://github.com/xangma/cuda-zlib/tree/35e0c3d2d6e8300997bfeaa87e1b862939f1a951).
 Each command can also measure the current checkout.
 
 ```sh
 (
-  export CUDA_ZLIB_WORKSPACE_RETENTION_BYTES=773849088
   export OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1
+  CUDA_ZLIB_WORKSPACE_RETENTION_BYTES=536870912 XLA_PYTHON_CLIENT_MEM_FRACTION=0.018 \
+    python benchmarks/bench_compress_bytes.py \
+    --revision "$CUDA_ZLIB_SOURCE_REVISION" --output "$out/compress-bytes.json"
+  export CUDA_ZLIB_WORKSPACE_RETENTION_BYTES=773849088
   XLA_PYTHON_CLIENT_MEM_FRACTION=0.015 python benchmarks/bench_bytes.py \
     --revision "$CUDA_ZLIB_SOURCE_REVISION" --output "$out/bytes.json"
   XLA_PYTHON_CLIENT_MEM_FRACTION=0.022 python benchmarks/bench_indexed.py \
@@ -152,7 +157,7 @@ The dates link to raw JSON samples. Each report records the full package tree ID
 
 | Package tree | Python bytes | Resident indexed |
 | --- | --- | --- |
-| `3ed7f21` | [2026-12-20](results/rtx4090-bytes-20261220-3ed7f21.json) | — |
+| [`3ed7f21`](https://github.com/xangma/cuda-zlib/tree/7e070659cb81a70bda0e1815a9b9af0a5e488845/src/cuda_zlib) | [2026-12-20](results/rtx4090-bytes-20261220-3ed7f21.json) | — |
 | [`8c795e8`](https://github.com/xangma/cuda-zlib/tree/f21e2f79feffdba30ebfccdc7bf70613d16179b4/src/cuda_zlib) | [2026-12-20](results/rtx4090-bytes-20261220-8c795e8.json) | — |
 | [`c6eeba5`](https://github.com/xangma/cuda-zlib/tree/d25360a65c2317f855e88c7d9a1297914f09bcc9/src/cuda_zlib) | [2026-12-19](results/rtx4090-bytes-20261219-c6eeba5.json) | — |
 | [`b65e03b`](https://github.com/xangma/cuda-zlib/tree/28efb509f4f537b3e9459515f7c6745856ed16ba/src/cuda_zlib) | [2026-12-19](results/rtx4090-bytes-20261219-b65e03b.json) | — |

@@ -765,6 +765,67 @@ __global__ void VerifyFusedChecksum(const U8* input, U32 input_size,
   metadata[1] = 0;
 }
 
+static bool CompressionLayout(U64 size, std::int64_t chunk_bytes,
+                              U32* chunks, U32* capacity) {
+  if (size > kMaxBytes || chunk_bytes < 256 || chunk_bytes > 65535) return false;
+  const U32 chunk = U32(chunk_bytes);
+  *chunks = U32(std::max<U64>(1, (size + chunk - 1) / chunk));
+  const U64 bound = size + U64(*chunks) * 5 + 6;
+  if (2 * U64(*chunks) - 1 > kMaxBlocks || bound > kMaxBytes) return false;
+  *capacity = U32(bound);
+  return true;
+}
+
+static cudaError_t EncodeChunks(cudaStream_t stream, const U8* input, U32 size,
+                                U32 chunk, U32 chunks, U8* output, U32 capacity,
+                                U32* result, bool indexed, Workspace& workspace,
+                                std::array<U32, 2>* info = nullptr) {
+  const U32 slot_bytes = (chunk * 9 + 7) / 8 + 16;
+  U8* scratch = nullptr;
+  U32 *tokens = nullptr, *sizes = nullptr, *status = nullptr, *adler = nullptr;
+  U64 *ends = nullptr, *partial_a = nullptr, *partial_b = nullptr;
+  CUDA_TRY(workspace.Allocate(&scratch, std::size_t(chunks) * slot_bytes));
+  CUDA_TRY(workspace.Allocate(&tokens, size));
+  CUDA_TRY(workspace.Allocate(&sizes, chunks));
+  CUDA_TRY(workspace.Allocate(&status, chunks));
+  encoder::encode_chunks<<<chunks, 128, 0, stream>>>(
+      input, size, chunk, chunks, slot_bytes, scratch,
+      sizes, status, tokens);
+  CUDA_TRY(cudaGetLastError());
+  if (size <= 65536) {
+    SmallFinish<<<1, 256, 0, stream>>>(
+        input, size, chunks, slot_bytes, scratch, sizes,
+        status, output, capacity, result, indexed ? chunk : 0);
+    CUDA_TRY(cudaGetLastError());
+    // Keep the small JAX path asynchronous. Only host calls need the length now.
+    return info ? ReadWords(stream, result, info->data(), info->size()) : cudaSuccess;
+  }
+  CUDA_TRY(workspace.Allocate(&ends, chunks));
+  CompressionPrefix<<<1, 1, 0, stream>>>(sizes, status, chunks, slot_bytes,
+                                         capacity, ends, result, indexed ? chunk : 0);
+  CUDA_TRY(cudaGetLastError());
+  std::array<U32, 2> host{};
+  CUDA_TRY(ReadWords(stream, result, host.data(), host.size()));
+  if (info) *info = host;
+  if (host[1]) return cudaSuccess;
+  encoder::pack_chunks<<<chunks, 256, 0, stream>>>(
+      scratch, slot_bytes, sizes, ends, output);
+  CUDA_TRY(cudaGetLastError());
+  const U32 parts = U32(std::max<U64>(1, (size + 4095) / 4096));
+  CUDA_TRY(workspace.Allocate(&partial_a, parts));
+  CUDA_TRY(workspace.Allocate(&partial_b, parts));
+  CUDA_TRY(workspace.Allocate(&adler, 1));
+  checksum::adler_parts<<<parts, 256, 0, stream>>>(
+      input, size, partial_a, partial_b);
+  CUDA_TRY(cudaGetLastError());
+  checksum::adler_finish<<<1, 256, 0, stream>>>(
+      partial_a, partial_b, parts, size, adler);
+  CUDA_TRY(cudaGetLastError());
+  encoder::write_wrapper<<<1, 1, 0, stream>>>(
+      output, U64(host[0]), adler);
+  return cudaGetLastError();
+}
+
 cudaError_t Compress(cudaStream_t stream, std::int64_t chunk_bytes,
                       ffi::Buffer<ffi::U8> input,
                       ffi::ResultBuffer<ffi::U8> output,
@@ -775,60 +836,17 @@ cudaError_t Compress(cudaStream_t stream, std::int64_t chunk_bytes,
     return SetStatus(stream, result, kInvalidBounds, true);
   const U64 capacity = U64(output->element_count());
   if (capacity) CUDA_TRY(cudaMemsetAsync(output->typed_data(), 0, capacity, stream));
-  if (!IsVector(input) || input.element_count() > kMaxBytes ||
-      chunk_bytes < 256 || chunk_bytes > 65535)
-    return SetStatus(stream, result, kInvalidBounds, true);
-  const U64 size = U64(input.element_count());
-  const U32 chunk = U32(chunk_bytes);
-  const U32 chunks = U32(std::max<U64>(1, (size + chunk - 1) / chunk));
-  if (2u * U64(chunks) - 1 > kMaxBlocks ||
-      size + U64(chunks) * 5 + 6 > kMaxBytes ||
-      capacity != size + U64(chunks) * 5 + 6)
+  U32 chunks, bound;
+  if (!IsVector(input) ||
+      !CompressionLayout(input.element_count(), chunk_bytes, &chunks, &bound) ||
+      capacity != bound)
     return SetStatus(stream, result, kInvalidBounds, true);
   const bool indexed = metadata->element_count() != 2;
   if (indexed && metadata->element_count() != chunks + 2)
     return SetStatus(stream, result, kInvalidBounds, true);
-  const U32 slot_bytes = (chunk * 9 + 7) / 8 + 16;
-  U8* scratch = nullptr;
-  U32 *tokens = nullptr, *sizes = nullptr, *status = nullptr, *adler = nullptr;
-  U64 *ends = nullptr, *partial_a = nullptr, *partial_b = nullptr;
-  CUDA_TRY(workspace.Allocate(&scratch, std::size_t(chunks) * slot_bytes));
-  CUDA_TRY(workspace.Allocate(&tokens, size));
-  CUDA_TRY(workspace.Allocate(&sizes, chunks));
-  CUDA_TRY(workspace.Allocate(&status, chunks));
-  encoder::encode_chunks<<<chunks, 128, 0, stream>>>(
-      input.typed_data(), U32(size), chunk, chunks, slot_bytes, scratch,
-      sizes, status, tokens);
-  CUDA_TRY(cudaGetLastError());
-  if (size <= 65536) {
-    SmallFinish<<<1, 256, 0, stream>>>(
-        input.typed_data(), U32(size), chunks, slot_bytes, scratch, sizes,
-        status, output->typed_data(), U32(capacity), result, indexed ? chunk : 0);
-    return cudaGetLastError();
-  }
-  CUDA_TRY(workspace.Allocate(&ends, chunks));
-  CompressionPrefix<<<1, 1, 0, stream>>>(sizes, status, chunks, slot_bytes,
-                                         capacity, ends, result, indexed ? chunk : 0);
-  CUDA_TRY(cudaGetLastError());
-  std::array<U32, 2> host{};
-  CUDA_TRY(ReadWords(stream, result, host.data(), host.size()));
-  if (host[1]) return cudaSuccess;
-  encoder::pack_chunks<<<chunks, 256, 0, stream>>>(
-      scratch, slot_bytes, sizes, ends, output->typed_data());
-  CUDA_TRY(cudaGetLastError());
-  const U32 parts = U32(std::max<U64>(1, (size + 4095) / 4096));
-  CUDA_TRY(workspace.Allocate(&partial_a, parts));
-  CUDA_TRY(workspace.Allocate(&partial_b, parts));
-  CUDA_TRY(workspace.Allocate(&adler, 1));
-  checksum::adler_parts<<<parts, 256, 0, stream>>>(
-      input.typed_data(), U32(size), partial_a, partial_b);
-  CUDA_TRY(cudaGetLastError());
-  checksum::adler_finish<<<1, 256, 0, stream>>>(
-      partial_a, partial_b, parts, U32(size), adler);
-  CUDA_TRY(cudaGetLastError());
-  encoder::write_wrapper<<<1, 1, 0, stream>>>(
-      output->typed_data(), U64(host[0]), adler);
-  return cudaGetLastError();
+  return EncodeChunks(stream, input.typed_data(), U32(input.element_count()),
+                      U32(chunk_bytes), chunks, output->typed_data(), bound,
+                      result, indexed, workspace);
 }
 
 cudaError_t FinishDecode(cudaStream_t stream, Workspace& workspace,
@@ -1663,6 +1681,8 @@ static std::shared_ptr<TransferBuffer> FindTransferBuffer(CUcontext owner) {
 
 constexpr std::size_t kUploadThreshold = 12u << 20;
 constexpr std::size_t kDownloadThreshold = 32u << 20;
+// The upload has already primed staging for mid-sized compressed results.
+constexpr std::size_t kEncodedDownloadThreshold = 12u << 20;
 
 // Large indexed calls share the same pinned area between both directions.
 // Four workers upload, then join the others downloading completed output.
@@ -1794,12 +1814,13 @@ static cudaError_t DownloadChunks(const char* src, char* dest, std::size_t size,
 }
 
 static cudaError_t CopyBytes(CUcontext owner, const char* src, char* dest,
-                             std::size_t size, cudaStream_t upload = nullptr) {
+                             std::size_t size, cudaStream_t upload = nullptr,
+                             std::size_t download_threshold = kDownloadThreshold) {
   auto direct = [&]() -> cudaError_t {
     if (upload) return cudaMemcpyAsync(dest, src, size, cudaMemcpyHostToDevice, upload);
     return cudaMemcpy(dest, src, size, cudaMemcpyDeviceToHost);
   };
-  if (size < (upload ? kUploadThreshold : kDownloadThreshold)) return direct();
+  if (size < (upload ? kUploadThreshold : download_threshold)) return direct();
   return WithTransferBuffer(owner, direct, [&](char* data) -> cudaError_t {
     // Publish stream-ordered allocations only after allocation completes.
     if (upload) CUDA_TRY(cudaStreamSynchronize(upload));
@@ -1876,6 +1897,59 @@ struct HostStream {
     }
   }
 };
+
+extern "C" PyObject* CudaZlibCompressBytes(int ordinal, PyObject* data, U32 chunk) {
+  U32 chunks, capacity;
+  if (!PyBytes_Check(data) ||
+      !CompressionLayout(PyBytes_GET_SIZE(data), chunk, &chunks, &capacity)) {
+    PyErr_SetString(PyExc_ValueError, "invalid CUDA encode buffer or chunk size");
+    return nullptr;
+  }
+  const U32 size = U32(PyBytes_GET_SIZE(data));
+  const char* src = PyBytes_AS_STRING(data);
+  PyObject* result = nullptr;
+  std::array<U32, 2> info{};
+  cudaError_t error;
+  Py_BEGIN_ALLOW_THREADS
+  error = InPrimaryContext(ordinal, [&](CUcontext owner) -> cudaError_t {
+    HostStream host;
+    CUDA_TRY(cudaStreamCreateWithFlags(&host.stream, cudaStreamNonBlocking));
+    cudaStream_t stream = host.stream;
+    Workspace workspace(stream);
+    U8 *input, *output;
+    U32* metadata;
+    CUDA_TRY(workspace.Allocate(&input, size));
+    CUDA_TRY(workspace.Allocate(&output, capacity));
+    CUDA_TRY(workspace.Allocate(&metadata, 2));
+    if (size) CUDA_TRY(CopyBytes(owner, src, reinterpret_cast<char*>(input), size, stream));
+    CUDA_TRY(EncodeChunks(stream, input, size, chunk, chunks, output, capacity,
+                          metadata, false, workspace, &info));
+    if (info[1]) return cudaSuccess;
+    if (info[0] < 8 || info[0] > capacity) return cudaErrorInvalidValue;
+
+    // Reacquire the GIL only to allocate the exact, still private bytes object.
+    char* dest = nullptr;
+    Py_BLOCK_THREADS
+    result = PyBytes_FromStringAndSize(nullptr, Py_ssize_t(info[0]));
+    if (result) dest = PyBytes_AS_STRING(result);
+    Py_UNBLOCK_THREADS
+    if (!result) return cudaSuccess;  // Preserve the Python allocation error.
+    PreferLargePages(dest, info[0]);
+    // Packing and the checksum can run during allocation. Finish both before
+    // the download workers read the output from their own streams.
+    CUDA_TRY(cudaStreamSynchronize(stream));
+    CUDA_TRY(CopyBytes(owner, reinterpret_cast<const char*>(output), dest,
+                       info[0], nullptr, kEncodedDownloadThreshold));
+    CUDA_TRY(workspace.Release());
+    return cudaStreamSynchronize(stream);
+  });
+  Py_END_ALLOW_THREADS
+  if (error == cudaSuccess && !info[1]) return result;
+  Py_XDECREF(result);
+  if (error == cudaSuccess) return PyLong_FromUnsignedLong(info[1]);
+  PyErr_SetString(PyExc_RuntimeError, cudaGetErrorString(error));
+  return nullptr;
+}
 
 // Keep enough chunks per grid to hide the cost of parsing literal-heavy
 // streams. Compression ratio is only a scheduling hint. The GPU checks

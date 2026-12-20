@@ -30,7 +30,7 @@ Codec calls require a GPU and have no CPU fallback.
 import cuda_zlib
 
 data = b"hello" * 1000
-encoded = cuda_zlib.compress_zlib(data, device=0)
+encoded = cuda_zlib.compress_zlib_bytes(data, device=0)
 decoded = cuda_zlib.decompress_zlib_bytes(encoded, len(data), device=0)
 assert decoded == data
 ```
@@ -42,12 +42,12 @@ preset dictionaries and trailing data.
 
 ## Choosing an output
 
-- Use `decompress_zlib` to keep the result on the GPU.
-- Use `decompress_zlib_host` for a read-only NumPy buffer.
-- For Python `bytes` input and output, install CPython development headers
-  before the first build to avoid compilation for each compressed length.
+- Use `compress_zlib` and `decompress_zlib` to keep results on the GPU.
+- Use the `_host` functions for read-only NumPy buffers.
+- For fast `bytes` input and output, install CPython development headers
+  before the first build. The `_bytes` functions still use CUDA without them.
 
-For repeated decoding, `compress_zlib(..., return_index=True)` returns a
+For repeated decoding, `compress_zlib_bytes(..., return_index=True)` returns a
 standard stream and a separate chunk index. Pass the matching index to
 the decoder with `index=`.
 

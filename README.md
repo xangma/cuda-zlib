@@ -49,7 +49,7 @@ Pass a CUDA ordinal or a JAX device as `device`.
 | --- | --- |
 | Keep data on the GPU | `compress_zlib` and `decompress_zlib` |
 | Decode a stream repeatedly | [Keep its chunk index](examples/README.md#repeated-decoding) with `return_index=True` |
-| Return Python `bytes` | [`decompress_zlib_bytes`](examples/README.md#host-output) |
+| Return Python `bytes` | [`compress_zlib_bytes` and `decompress_zlib_bytes`](examples/README.md#host-output) |
 | Share a buffer with NumPy or write a file | [`compress_zlib_host` and `decompress_zlib_host`](examples/README.md#host-output) |
 | Process many small files | [Batch APIs](examples/README.md#multiple-files) |
 | Call the codec inside `jax.jit` | [Padded compression and checked decoding](examples/README.md#compiled-workflows) |
@@ -69,11 +69,13 @@ Pass a CUDA ordinal or a JAX device as `device`.
 
 ## Performance
 
-On a shared RTX 4090 with 64 MiB of output and a chunk index, warm
-[Python bytes calls](BENCHMARKS.md#python-bytes-output) took **7.74 ms**
-for Gaussian float32 and **6.45 ms** for 32-bit counters. These medians
-include both transfers, index upload, validation and a fresh result.
-CPU zlib was faster for 64 KiB of float32.
+On a shared RTX 4090, [compression to Python bytes](BENCHMARKS.md#compression-to-python-bytes)
+took **13.93 ms** for 64 MiB of Gaussian float32 and **10.19 ms** for
+32-bit counters. [Indexed decompression](BENCHMARKS.md#python-bytes-output)
+of the same output sizes took **7.74 ms** and **6.45 ms** respectively.
+These warm medians include both transfers, validation and a fresh result.
+Compression ran without an index. Decoding included index upload.
+CPU zlib decoded 64 KiB of float32 faster.
 
 With data already on the GPU, a [separate indexed run](BENCHMARKS.md#indexed-decoding)
 measured **2.02 ms** for float32 and **1.14 ms** for counters. See the

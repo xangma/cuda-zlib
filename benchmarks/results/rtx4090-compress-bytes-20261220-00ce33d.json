@@ -1,0 +1,3465 @@
+{
+  "revision": "00ce33dee92faa541d62b973343dabda4dbc82ac",
+  "gpu": [
+    "NVIDIA GeForce RTX 4090, 610.57.04, 976, 24564, 0, 58"
+  ],
+  "cpu": "AMD Ryzen Threadripper PRO 3995WX 64-Cores",
+  "jax": "0.11.2",
+  "numpy": "2.2.6",
+  "python": "3.12.8",
+  "kernel": "6.8.0-147-generic",
+  "zlib": "1.3.1",
+  "seed": 20261008,
+  "library_sha256": "bcea6617e6390246986d9ad791a7eb54fb075ca309ef091da26f8142717f858b",
+  "retention_bytes": 536870912,
+  "chunk_bytes": 32768,
+  "cold_rounds": 6,
+  "warmups": 2,
+  "rounds": 18,
+  "unit": "ms",
+  "cases": [
+    {
+      "workload": "float32",
+      "size": 65536,
+      "stream_bytes": 60725,
+      "input_sha256": "03482e4531c51b520f8c3de13828568ab71be6e141d692fdeb62502dc182d5fe",
+      "encoded_sha256": "fc1922cea9132bb8995c739049e6b9562f970f650a75879fe659de0d028df1c2",
+      "median_ms": {
+        "cold": {
+          "ordinary": 54.880273,
+          "pinned": 53.1323765,
+          "bytes": 1.7327685
+        },
+        "warm": {
+          "ordinary": 2.216818,
+          "pinned": 2.2313455,
+          "bytes": 1.180765
+        }
+      },
+      "samples": {
+        "cold": [
+          {
+            "order": [
+              "ordinary",
+              "pinned",
+              "bytes"
+            ],
+            "ms": {
+              "ordinary": 133.673888,
+              "pinned": 56.660926,
+              "bytes": 2.081974
+            }
+          },
+          {
+            "order": [
+              "ordinary",
+              "bytes",
+              "pinned"
+            ],
+            "ms": {
+              "ordinary": 52.930231,
+              "bytes": 1.726576,
+              "pinned": 53.310587
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "ordinary",
+              "bytes"
+            ],
+            "ms": {
+              "pinned": 53.2754,
+              "ordinary": 56.468304,
+              "bytes": 1.741645
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "bytes",
+              "ordinary"
+            ],
+            "ms": {
+              "pinned": 52.973173,
+              "bytes": 1.729733,
+              "ordinary": 53.292242
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "ordinary",
+              "pinned"
+            ],
+            "ms": {
+              "bytes": 1.735804,
+              "ordinary": 53.196393,
+              "pinned": 52.989353
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "pinned",
+              "ordinary"
+            ],
+            "ms": {
+              "bytes": 1.725715,
+              "pinned": 52.537433,
+              "ordinary": 57.319274
+            }
+          }
+        ],
+        "warm": [
+          {
+            "order": [
+              "ordinary",
+              "pinned",
+              "bytes"
+            ],
+            "ms": {
+              "ordinary": 2.384132,
+              "pinned": 2.378762,
+              "bytes": 1.183746
+            }
+          },
+          {
+            "order": [
+              "ordinary",
+              "bytes",
+              "pinned"
+            ],
+            "ms": {
+              "ordinary": 2.327656,
+              "bytes": 1.184487,
+              "pinned": 2.304643
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "ordinary",
+              "bytes"
+            ],
+            "ms": {
+              "pinned": 2.369305,
+              "ordinary": 2.300816,
+              "bytes": 1.181231
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "bytes",
+              "ordinary"
+            ],
+            "ms": {
+              "pinned": 2.320153,
+              "bytes": 1.180971,
+              "ordinary": 2.366179
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "ordinary",
+              "pinned"
+            ],
+            "ms": {
+              "bytes": 1.180851,
+              "ordinary": 2.375136,
+              "pinned": 2.384433
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "pinned",
+              "ordinary"
+            ],
+            "ms": {
+              "bytes": 1.180519,
+              "pinned": 2.343687,
+              "ordinary": 2.314552
+            }
+          },
+          {
+            "order": [
+              "ordinary",
+              "pinned",
+              "bytes"
+            ],
+            "ms": {
+              "ordinary": 2.225364,
+              "pinned": 2.22834,
+              "bytes": 1.190759
+            }
+          },
+          {
+            "order": [
+              "ordinary",
+              "bytes",
+              "pinned"
+            ],
+            "ms": {
+              "ordinary": 2.200237,
+              "bytes": 1.179118,
+              "pinned": 2.211688
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "ordinary",
+              "bytes"
+            ],
+            "ms": {
+              "pinned": 2.240533,
+              "ordinary": 2.20129,
+              "bytes": 1.181512
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "bytes",
+              "ordinary"
+            ],
+            "ms": {
+              "pinned": 2.236154,
+              "bytes": 1.180099,
+              "ordinary": 2.20757
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "ordinary",
+              "pinned"
+            ],
+            "ms": {
+              "bytes": 1.18077,
+              "ordinary": 2.202431,
+              "pinned": 2.212901
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "pinned",
+              "ordinary"
+            ],
+            "ms": {
+              "bytes": 1.179447,
+              "pinned": 2.22868,
+              "ordinary": 2.191751
+            }
+          },
+          {
+            "order": [
+              "ordinary",
+              "pinned",
+              "bytes"
+            ],
+            "ms": {
+              "ordinary": 2.205567,
+              "pinned": 2.209785,
+              "bytes": 1.18076
+            }
+          },
+          {
+            "order": [
+              "ordinary",
+              "bytes",
+              "pinned"
+            ],
+            "ms": {
+              "ordinary": 2.223911,
+              "bytes": 1.179317,
+              "pinned": 2.222689
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "ordinary",
+              "bytes"
+            ],
+            "ms": {
+              "pinned": 2.220234,
+              "ordinary": 2.208533,
+              "bytes": 1.189336
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "bytes",
+              "ordinary"
+            ],
+            "ms": {
+              "pinned": 2.226586,
+              "bytes": 1.180199,
+              "ordinary": 2.203894
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "ordinary",
+              "pinned"
+            ],
+            "ms": {
+              "bytes": 1.18037,
+              "ordinary": 2.226266,
+              "pinned": 2.234011
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "pinned",
+              "ordinary"
+            ],
+            "ms": {
+              "bytes": 1.180048,
+              "pinned": 2.227809,
+              "ordinary": 2.209725
+            }
+          }
+        ]
+      }
+    },
+    {
+      "workload": "uint32",
+      "size": 65536,
+      "stream_bytes": 22721,
+      "input_sha256": "999b5382075e99fc59c39652a6d0776f0c73f49866ad762d450569c51a30f5db",
+      "encoded_sha256": "6218bf0bc545ea8dc54e48391e96aa676dea3504c9554300fe32d8df09c6d2e7",
+      "median_ms": {
+        "cold": {
+          "ordinary": 54.890367999999995,
+          "pinned": 55.950241000000005,
+          "bytes": 1.7070845000000001
+        },
+        "warm": {
+          "ordinary": 2.1684925,
+          "pinned": 2.192287,
+          "bytes": 1.1518959999999998
+        }
+      },
+      "samples": {
+        "cold": [
+          {
+            "order": [
+              "ordinary",
+              "pinned",
+              "bytes"
+            ],
+            "ms": {
+              "ordinary": 54.919252,
+              "pinned": 52.630048,
+              "bytes": 1.706919
+            }
+          },
+          {
+            "order": [
+              "ordinary",
+              "bytes",
+              "pinned"
+            ],
+            "ms": {
+              "ordinary": 52.193436,
+              "bytes": 1.706699,
+              "pinned": 53.169132
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "ordinary",
+              "bytes"
+            ],
+            "ms": {
+              "pinned": 59.895028,
+              "ordinary": 55.909513,
+              "bytes": 1.70725
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "bytes",
+              "ordinary"
+            ],
+            "ms": {
+              "pinned": 55.402231,
+              "bytes": 1.711128,
+              "ordinary": 54.95557
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "ordinary",
+              "pinned"
+            ],
+            "ms": {
+              "bytes": 1.709244,
+              "ordinary": 54.861484,
+              "pinned": 56.498251
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "pinned",
+              "ordinary"
+            ],
+            "ms": {
+              "bytes": 1.706459,
+              "pinned": 57.960021,
+              "ordinary": 54.254222
+            }
+          }
+        ],
+        "warm": [
+          {
+            "order": [
+              "ordinary",
+              "pinned",
+              "bytes"
+            ],
+            "ms": {
+              "ordinary": 2.160593,
+              "pinned": 2.184116,
+              "bytes": 1.155292
+            }
+          },
+          {
+            "order": [
+              "ordinary",
+              "bytes",
+              "pinned"
+            ],
+            "ms": {
+              "ordinary": 2.188995,
+              "bytes": 1.152307,
+              "pinned": 2.18615
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "ordinary",
+              "bytes"
+            ],
+            "ms": {
+              "pinned": 2.171624,
+              "ordinary": 2.198554,
+              "bytes": 1.153509
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "bytes",
+              "ordinary"
+            ],
+            "ms": {
+              "pinned": 2.1809,
+              "bytes": 1.145955,
+              "ordinary": 2.154792
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "ordinary",
+              "pinned"
+            ],
+            "ms": {
+              "bytes": 1.152727,
+              "ordinary": 2.198324,
+              "pinned": 2.200548
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "pinned",
+              "ordinary"
+            ],
+            "ms": {
+              "bytes": 1.144142,
+              "pinned": 2.185389,
+              "ordinary": 2.141377
+            }
+          },
+          {
+            "order": [
+              "ordinary",
+              "pinned",
+              "bytes"
+            ],
+            "ms": {
+              "ordinary": 2.163378,
+              "pinned": 2.194927,
+              "bytes": 1.152678
+            }
+          },
+          {
+            "order": [
+              "ordinary",
+              "bytes",
+              "pinned"
+            ],
+            "ms": {
+              "ordinary": 2.168177,
+              "bytes": 1.151876,
+              "pinned": 2.183897
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "ordinary",
+              "bytes"
+            ],
+            "ms": {
+              "pinned": 2.209425,
+              "ordinary": 2.151706,
+              "bytes": 1.145624
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "bytes",
+              "ordinary"
+            ],
+            "ms": {
+              "pinned": 2.188826,
+              "bytes": 1.145153,
+              "ordinary": 2.154361
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "ordinary",
+              "pinned"
+            ],
+            "ms": {
+              "bytes": 1.153419,
+              "ordinary": 2.202942,
+              "pinned": 2.189647
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "pinned",
+              "ordinary"
+            ],
+            "ms": {
+              "bytes": 1.153188,
+              "pinned": 2.175611,
+              "ordinary": 2.168267
+            }
+          },
+          {
+            "order": [
+              "ordinary",
+              "pinned",
+              "bytes"
+            ],
+            "ms": {
+              "ordinary": 2.188855,
+              "pinned": 2.197112,
+              "bytes": 1.151916
+            }
+          },
+          {
+            "order": [
+              "ordinary",
+              "bytes",
+              "pinned"
+            ],
+            "ms": {
+              "ordinary": 2.158088,
+              "bytes": 1.150724,
+              "pinned": 2.207961
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "ordinary",
+              "bytes"
+            ],
+            "ms": {
+              "pinned": 2.208934,
+              "ordinary": 2.17516,
+              "bytes": 1.179808
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "bytes",
+              "ordinary"
+            ],
+            "ms": {
+              "pinned": 2.223841,
+              "bytes": 1.145173,
+              "ordinary": 2.168718
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "ordinary",
+              "pinned"
+            ],
+            "ms": {
+              "bytes": 1.144111,
+              "ordinary": 2.177655,
+              "pinned": 2.229412
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "pinned",
+              "ordinary"
+            ],
+            "ms": {
+              "bytes": 1.144011,
+              "pinned": 2.211088,
+              "ordinary": 2.171403
+            }
+          }
+        ]
+      }
+    },
+    {
+      "workload": "float32",
+      "size": 1048576,
+      "stream_bytes": 971095,
+      "input_sha256": "658e0e5831a541889ce095b442575bba87ba8e016d0b9bc990dede25338da2b6",
+      "encoded_sha256": "5bd551ca7101e3348cfd5b2668ae600e4861a71ca147d88c72b0d7599cbb89a4",
+      "median_ms": {
+        "cold": {
+          "ordinary": 54.245741499999994,
+          "pinned": 54.478533999999996,
+          "bytes": 1.949976
+        },
+        "warm": {
+          "ordinary": 2.418227,
+          "pinned": 2.316265,
+          "bytes": 1.3347245
+        }
+      },
+      "samples": {
+        "cold": [
+          {
+            "order": [
+              "ordinary",
+              "pinned",
+              "bytes"
+            ],
+            "ms": {
+              "ordinary": 54.291022,
+              "pinned": 53.266656,
+              "bytes": 1.936241
+            }
+          },
+          {
+            "order": [
+              "ordinary",
+              "bytes",
+              "pinned"
+            ],
+            "ms": {
+              "ordinary": 54.200461,
+              "bytes": 1.957681,
+              "pinned": 55.861485
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "ordinary",
+              "bytes"
+            ],
+            "ms": {
+              "pinned": 53.999113,
+              "ordinary": 54.108008,
+              "bytes": 1.955346
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "bytes",
+              "ordinary"
+            ],
+            "ms": {
+              "pinned": 54.957955,
+              "bytes": 1.939316,
+              "ordinary": 55.49726
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "ordinary",
+              "pinned"
+            ],
+            "ms": {
+              "bytes": 1.959174,
+              "ordinary": 57.273229,
+              "pinned": 58.56621
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "pinned",
+              "ordinary"
+            ],
+            "ms": {
+              "bytes": 1.944606,
+              "pinned": 53.881331,
+              "ordinary": 54.154736
+            }
+          }
+        ],
+        "warm": [
+          {
+            "order": [
+              "ordinary",
+              "pinned",
+              "bytes"
+            ],
+            "ms": {
+              "ordinary": 2.665261,
+              "pinned": 2.549454,
+              "bytes": 1.376829
+            }
+          },
+          {
+            "order": [
+              "ordinary",
+              "bytes",
+              "pinned"
+            ],
+            "ms": {
+              "ordinary": 2.6646,
+              "bytes": 1.357793,
+              "pinned": 2.564823
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "ordinary",
+              "bytes"
+            ],
+            "ms": {
+              "pinned": 2.412015,
+              "ordinary": 2.550766,
+              "bytes": 1.363744
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "bytes",
+              "ordinary"
+            ],
+            "ms": {
+              "pinned": 2.482909,
+              "bytes": 1.35098,
+              "ordinary": 2.519598
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "ordinary",
+              "pinned"
+            ],
+            "ms": {
+              "bytes": 1.330031,
+              "ordinary": 2.501394,
+              "pinned": 2.31334
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "pinned",
+              "ordinary"
+            ],
+            "ms": {
+              "bytes": 1.320293,
+              "pinned": 2.23885,
+              "ordinary": 2.379795
+            }
+          },
+          {
+            "order": [
+              "ordinary",
+              "pinned",
+              "bytes"
+            ],
+            "ms": {
+              "ordinary": 2.436361,
+              "pinned": 2.307689,
+              "bytes": 1.336373
+            }
+          },
+          {
+            "order": [
+              "ordinary",
+              "bytes",
+              "pinned"
+            ],
+            "ms": {
+              "ordinary": 2.375417,
+              "bytes": 1.331113,
+              "pinned": 2.317698
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "ordinary",
+              "bytes"
+            ],
+            "ms": {
+              "pinned": 2.213773,
+              "ordinary": 2.369395,
+              "bytes": 1.341833
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "bytes",
+              "ordinary"
+            ],
+            "ms": {
+              "pinned": 2.319521,
+              "bytes": 1.323659,
+              "ordinary": 2.411915
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "ordinary",
+              "pinned"
+            ],
+            "ms": {
+              "bytes": 1.333076,
+              "ordinary": 2.464474,
+              "pinned": 2.322527
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "pinned",
+              "ordinary"
+            ],
+            "ms": {
+              "bytes": 1.341813,
+              "pinned": 2.250732,
+              "ordinary": 2.374033
+            }
+          },
+          {
+            "order": [
+              "ordinary",
+              "pinned",
+              "bytes"
+            ],
+            "ms": {
+              "ordinary": 2.424539,
+              "pinned": 2.289886,
+              "bytes": 1.344679
+            }
+          },
+          {
+            "order": [
+              "ordinary",
+              "bytes",
+              "pinned"
+            ],
+            "ms": {
+              "ordinary": 2.39326,
+              "bytes": 1.331263,
+              "pinned": 2.316796
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "ordinary",
+              "bytes"
+            ],
+            "ms": {
+              "pinned": 2.221057,
+              "ordinary": 2.371479,
+              "bytes": 1.343927
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "bytes",
+              "ordinary"
+            ],
+            "ms": {
+              "pinned": 2.316125,
+              "bytes": 1.331173,
+              "ordinary": 2.375036
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "ordinary",
+              "pinned"
+            ],
+            "ms": {
+              "bytes": 1.325592,
+              "ordinary": 2.460095,
+              "pinned": 2.316405
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "pinned",
+              "ordinary"
+            ],
+            "ms": {
+              "bytes": 1.325723,
+              "pinned": 2.224072,
+              "ordinary": 2.378552
+            }
+          }
+        ]
+      }
+    },
+    {
+      "workload": "uint32",
+      "size": 1048576,
+      "stream_bytes": 363025,
+      "input_sha256": "21b9bf484e8bb6ca346d2cd113f24594cadb15c31c3e6ea4bd99897b1e728282",
+      "encoded_sha256": "e4ec30e814d297285e424bb499878dd59f74a0b30780804f92fc17448231a3bd",
+      "median_ms": {
+        "cold": {
+          "ordinary": 53.848225,
+          "pinned": 53.6109485,
+          "bytes": 1.850775
+        },
+        "warm": {
+          "ordinary": 2.1805905,
+          "pinned": 2.1275355,
+          "bytes": 1.253517
+        }
+      },
+      "samples": {
+        "cold": [
+          {
+            "order": [
+              "ordinary",
+              "pinned",
+              "bytes"
+            ],
+            "ms": {
+              "ordinary": 54.184302,
+              "pinned": 53.594673,
+              "bytes": 1.806336
+            }
+          },
+          {
+            "order": [
+              "ordinary",
+              "bytes",
+              "pinned"
+            ],
+            "ms": {
+              "ordinary": 56.293668,
+              "bytes": 1.849989,
+              "pinned": 53.904656
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "ordinary",
+              "bytes"
+            ],
+            "ms": {
+              "pinned": 52.85934,
+              "ordinary": 53.146801,
+              "bytes": 1.850419
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "bytes",
+              "ordinary"
+            ],
+            "ms": {
+              "pinned": 53.848681,
+              "bytes": 1.85636,
+              "ordinary": 53.512148
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "ordinary",
+              "pinned"
+            ],
+            "ms": {
+              "bytes": 1.856962,
+              "ordinary": 57.305891,
+              "pinned": 53.469939
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "pinned",
+              "ordinary"
+            ],
+            "ms": {
+              "bytes": 1.851131,
+              "pinned": 53.627224,
+              "ordinary": 52.632323
+            }
+          }
+        ],
+        "warm": [
+          {
+            "order": [
+              "ordinary",
+              "pinned",
+              "bytes"
+            ],
+            "ms": {
+              "ordinary": 2.362192,
+              "pinned": 2.320633,
+              "bytes": 1.288132
+            }
+          },
+          {
+            "order": [
+              "ordinary",
+              "bytes",
+              "pinned"
+            ],
+            "ms": {
+              "ordinary": 2.342174,
+              "bytes": 1.273324,
+              "pinned": 2.314903
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "ordinary",
+              "bytes"
+            ],
+            "ms": {
+              "pinned": 2.242757,
+              "ordinary": 2.338237,
+              "bytes": 1.284987
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "bytes",
+              "ordinary"
+            ],
+            "ms": {
+              "pinned": 2.257184,
+              "bytes": 1.24954,
+              "ordinary": 2.27111
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "ordinary",
+              "pinned"
+            ],
+            "ms": {
+              "bytes": 1.257815,
+              "ordinary": 2.321185,
+              "pinned": 2.14826
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "pinned",
+              "ordinary"
+            ],
+            "ms": {
+              "bytes": 1.250451,
+              "pinned": 2.15409,
+              "ordinary": 2.19637
+            }
+          },
+          {
+            "order": [
+              "ordinary",
+              "pinned",
+              "bytes"
+            ],
+            "ms": {
+              "ordinary": 2.244259,
+              "pinned": 2.114846,
+              "bytes": 1.258676
+            }
+          },
+          {
+            "order": [
+              "ordinary",
+              "bytes",
+              "pinned"
+            ],
+            "ms": {
+              "ordinary": 2.181522,
+              "bytes": 1.249399,
+              "pinned": 2.130215
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "ordinary",
+              "bytes"
+            ],
+            "ms": {
+              "pinned": 2.088146,
+              "ordinary": 2.155222,
+              "bytes": 1.261922
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "bytes",
+              "ordinary"
+            ],
+            "ms": {
+              "pinned": 2.142608,
+              "bytes": 1.255771,
+              "ordinary": 2.17508
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "ordinary",
+              "pinned"
+            ],
+            "ms": {
+              "bytes": 1.247976,
+              "ordinary": 2.213692,
+              "pinned": 2.112432
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "pinned",
+              "ordinary"
+            ],
+            "ms": {
+              "bytes": 1.250471,
+              "pinned": 2.101,
+              "ordinary": 2.128593
+            }
+          },
+          {
+            "order": [
+              "ordinary",
+              "pinned",
+              "bytes"
+            ],
+            "ms": {
+              "ordinary": 2.162937,
+              "pinned": 2.109937,
+              "bytes": 1.251423
+            }
+          },
+          {
+            "order": [
+              "ordinary",
+              "bytes",
+              "pinned"
+            ],
+            "ms": {
+              "ordinary": 2.142548,
+              "bytes": 1.249108,
+              "pinned": 2.086483
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "ordinary",
+              "bytes"
+            ],
+            "ms": {
+              "pinned": 2.081955,
+              "ordinary": 2.148099,
+              "bytes": 1.250381
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "bytes",
+              "ordinary"
+            ],
+            "ms": {
+              "pinned": 2.124856,
+              "bytes": 1.255611,
+              "ordinary": 2.153469
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "ordinary",
+              "pinned"
+            ],
+            "ms": {
+              "bytes": 1.248528,
+              "ordinary": 2.179659,
+              "pinned": 2.099518
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "pinned",
+              "ordinary"
+            ],
+            "ms": {
+              "bytes": 1.258416,
+              "pinned": 2.13783,
+              "ordinary": 2.139984
+            }
+          }
+        ]
+      }
+    },
+    {
+      "workload": "float32",
+      "size": 67108864,
+      "stream_bytes": 62162219,
+      "input_sha256": "e8ea0f25863d5fa32c33f4b7f4ea93e85ac248f5e3f91b8dddf0e7849bb41766",
+      "encoded_sha256": "76fc05b97603509146acffcfd00329a6abf176a47ae9ed2ad93e8dca46580d58",
+      "median_ms": {
+        "cold": {
+          "ordinary": 164.08652,
+          "pinned": 122.36286150000001,
+          "bytes": 16.863834
+        },
+        "warm": {
+          "ordinary": 114.6204385,
+          "pinned": 75.111339,
+          "bytes": 13.927194
+        }
+      },
+      "samples": {
+        "cold": [
+          {
+            "order": [
+              "ordinary",
+              "pinned",
+              "bytes"
+            ],
+            "ms": {
+              "ordinary": 229.757333,
+              "pinned": 188.320401,
+              "bytes": 16.523169
+            }
+          },
+          {
+            "order": [
+              "ordinary",
+              "bytes",
+              "pinned"
+            ],
+            "ms": {
+              "ordinary": 157.809802,
+              "bytes": 16.758381,
+              "pinned": 122.296015
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "ordinary",
+              "bytes"
+            ],
+            "ms": {
+              "pinned": 113.718266,
+              "ordinary": 161.621248,
+              "bytes": 16.969287
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "bytes",
+              "ordinary"
+            ],
+            "ms": {
+              "pinned": 125.489521,
+              "bytes": 17.063174,
+              "ordinary": 166.551792
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "ordinary",
+              "pinned"
+            ],
+            "ms": {
+              "bytes": 16.643655,
+              "ordinary": 170.668072,
+              "pinned": 122.429708
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "pinned",
+              "ordinary"
+            ],
+            "ms": {
+              "bytes": 17.300861,
+              "pinned": 115.489369,
+              "ordinary": 161.093859
+            }
+          }
+        ],
+        "warm": [
+          {
+            "order": [
+              "ordinary",
+              "pinned",
+              "bytes"
+            ],
+            "ms": {
+              "ordinary": 114.556946,
+              "pinned": 74.818885,
+              "bytes": 13.7472
+            }
+          },
+          {
+            "order": [
+              "ordinary",
+              "bytes",
+              "pinned"
+            ],
+            "ms": {
+              "ordinary": 113.498176,
+              "bytes": 13.815258,
+              "pinned": 77.062314
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "ordinary",
+              "bytes"
+            ],
+            "ms": {
+              "pinned": 66.233432,
+              "ordinary": 114.010611,
+              "bytes": 14.112126
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "bytes",
+              "ordinary"
+            ],
+            "ms": {
+              "pinned": 75.729168,
+              "bytes": 13.946274,
+              "ordinary": 113.952431
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "ordinary",
+              "pinned"
+            ],
+            "ms": {
+              "bytes": 14.125501,
+              "ordinary": 125.209189,
+              "pinned": 76.986572
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "pinned",
+              "ordinary"
+            ],
+            "ms": {
+              "bytes": 13.799809,
+              "pinned": 66.631802,
+              "ordinary": 114.636929
+            }
+          },
+          {
+            "order": [
+              "ordinary",
+              "pinned",
+              "bytes"
+            ],
+            "ms": {
+              "ordinary": 123.583782,
+              "pinned": 75.815191,
+              "bytes": 13.70438
+            }
+          },
+          {
+            "order": [
+              "ordinary",
+              "bytes",
+              "pinned"
+            ],
+            "ms": {
+              "ordinary": 114.603948,
+              "bytes": 13.950823,
+              "pinned": 76.81434
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "ordinary",
+              "bytes"
+            ],
+            "ms": {
+              "pinned": 66.727162,
+              "ordinary": 115.017046,
+              "bytes": 13.854913
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "bytes",
+              "ordinary"
+            ],
+            "ms": {
+              "pinned": 80.763175,
+              "bytes": 14.096216,
+              "ordinary": 122.837791
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "ordinary",
+              "pinned"
+            ],
+            "ms": {
+              "bytes": 14.000767,
+              "ordinary": 126.442339,
+              "pinned": 75.313038
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "pinned",
+              "ordinary"
+            ],
+            "ms": {
+              "bytes": 13.874219,
+              "pinned": 66.471182,
+              "ordinary": 115.372655
+            }
+          },
+          {
+            "order": [
+              "ordinary",
+              "pinned",
+              "bytes"
+            ],
+            "ms": {
+              "ordinary": 120.701998,
+              "pinned": 74.652546,
+              "bytes": 13.722303
+            }
+          },
+          {
+            "order": [
+              "ordinary",
+              "bytes",
+              "pinned"
+            ],
+            "ms": {
+              "ordinary": 112.208145,
+              "bytes": 13.728375,
+              "pinned": 75.968681
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "ordinary",
+              "bytes"
+            ],
+            "ms": {
+              "pinned": 66.851326,
+              "ordinary": 114.302794,
+              "bytes": 13.913653
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "bytes",
+              "ordinary"
+            ],
+            "ms": {
+              "pinned": 76.365428,
+              "bytes": 14.017849,
+              "ordinary": 114.193711
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "ordinary",
+              "pinned"
+            ],
+            "ms": {
+              "bytes": 13.940735,
+              "ordinary": 123.873763,
+              "pinned": 74.90964
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "pinned",
+              "ordinary"
+            ],
+            "ms": {
+              "bytes": 14.029401,
+              "pinned": 65.980981,
+              "ordinary": 113.586429
+            }
+          }
+        ]
+      }
+    },
+    {
+      "workload": "uint32",
+      "size": 67108864,
+      "stream_bytes": 23233621,
+      "input_sha256": "d5f530811c8d9d406ad550cfcda607b89df0716df2e0561686c46283f4a1f3bd",
+      "encoded_sha256": "b9a773e07a84a228107ca985eec60852a2ec11b9e2d1d4518e7eaafea89f068f",
+      "median_ms": {
+        "cold": {
+          "ordinary": 83.60175699999999,
+          "pinned": 78.3986425,
+          "bytes": 12.8486455
+        },
+        "warm": {
+          "ordinary": 35.4449125,
+          "pinned": 38.3667625,
+          "bytes": 10.185218
+        }
+      },
+      "samples": {
+        "cold": [
+          {
+            "order": [
+              "ordinary",
+              "pinned",
+              "bytes"
+            ],
+            "ms": {
+              "ordinary": 106.882364,
+              "pinned": 72.220856,
+              "bytes": 12.621373
+            }
+          },
+          {
+            "order": [
+              "ordinary",
+              "bytes",
+              "pinned"
+            ],
+            "ms": {
+              "ordinary": 81.479526,
+              "bytes": 13.100565,
+              "pinned": 84.576429
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "ordinary",
+              "bytes"
+            ],
+            "ms": {
+              "pinned": 61.344744,
+              "ordinary": 82.581448,
+              "bytes": 12.801832
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "bytes",
+              "ordinary"
+            ],
+            "ms": {
+              "pinned": 97.349599,
+              "bytes": 12.528239,
+              "ordinary": 82.560771
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "ordinary",
+              "pinned"
+            ],
+            "ms": {
+              "bytes": 12.895459,
+              "ordinary": 104.865453,
+              "pinned": 85.409838
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "pinned",
+              "ordinary"
+            ],
+            "ms": {
+              "bytes": 12.982523,
+              "pinned": 61.880652,
+              "ordinary": 84.622066
+            }
+          }
+        ],
+        "warm": [
+          {
+            "order": [
+              "ordinary",
+              "pinned",
+              "bytes"
+            ],
+            "ms": {
+              "ordinary": 36.027798,
+              "pinned": 38.631364,
+              "bytes": 10.197195
+            }
+          },
+          {
+            "order": [
+              "ordinary",
+              "bytes",
+              "pinned"
+            ],
+            "ms": {
+              "ordinary": 35.364581,
+              "bytes": 10.283939,
+              "pinned": 38.195915
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "ordinary",
+              "bytes"
+            ],
+            "ms": {
+              "pinned": 15.987764,
+              "ordinary": 35.219187,
+              "bytes": 10.202796
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "bytes",
+              "ordinary"
+            ],
+            "ms": {
+              "pinned": 38.275275,
+              "bytes": 10.027406,
+              "ordinary": 35.448499
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "ordinary",
+              "pinned"
+            ],
+            "ms": {
+              "bytes": 10.163051,
+              "ordinary": 56.477062,
+              "pinned": 38.44813
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "pinned",
+              "ordinary"
+            ],
+            "ms": {
+              "bytes": 9.94436,
+              "pinned": 15.437058,
+              "ordinary": 35.298388
+            }
+          },
+          {
+            "order": [
+              "ordinary",
+              "pinned",
+              "bytes"
+            ],
+            "ms": {
+              "ordinary": 56.309838,
+              "pinned": 38.563146,
+              "bytes": 10.040981
+            }
+          },
+          {
+            "order": [
+              "ordinary",
+              "bytes",
+              "pinned"
+            ],
+            "ms": {
+              "ordinary": 35.251038,
+              "bytes": 10.237792,
+              "pinned": 38.510337
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "ordinary",
+              "bytes"
+            ],
+            "ms": {
+              "pinned": 15.753574,
+              "ordinary": 35.314267,
+              "bytes": 10.436726
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "bytes",
+              "ordinary"
+            ],
+            "ms": {
+              "pinned": 38.439754,
+              "bytes": 10.177478,
+              "ordinary": 35.355414
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "ordinary",
+              "pinned"
+            ],
+            "ms": {
+              "bytes": 10.235848,
+              "ordinary": 56.222995,
+              "pinned": 38.519364
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "pinned",
+              "ordinary"
+            ],
+            "ms": {
+              "bytes": 10.192958,
+              "pinned": 15.545643,
+              "ordinary": 35.13518
+            }
+          },
+          {
+            "order": [
+              "ordinary",
+              "pinned",
+              "bytes"
+            ],
+            "ms": {
+              "ordinary": 56.23099,
+              "pinned": 38.832593,
+              "bytes": 10.165516
+            }
+          },
+          {
+            "order": [
+              "ordinary",
+              "bytes",
+              "pinned"
+            ],
+            "ms": {
+              "ordinary": 35.56058,
+              "bytes": 10.096647,
+              "pinned": 38.445385
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "ordinary",
+              "bytes"
+            ],
+            "ms": {
+              "pinned": 16.040564,
+              "ordinary": 35.441326,
+              "bytes": 10.15684
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "bytes",
+              "ordinary"
+            ],
+            "ms": {
+              "pinned": 38.293771,
+              "bytes": 10.144487,
+              "ordinary": 35.611987
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "ordinary",
+              "pinned"
+            ],
+            "ms": {
+              "bytes": 10.232843,
+              "ordinary": 56.280834,
+              "pinned": 38.83585
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "pinned",
+              "ordinary"
+            ],
+            "ms": {
+              "bytes": 10.421417,
+              "pinned": 15.675117,
+              "ordinary": 35.394118
+            }
+          }
+        ]
+      }
+    },
+    {
+      "workload": "uint16",
+      "size": 67108864,
+      "stream_bytes": 63792130,
+      "input_sha256": "e3ee15ba14ecbcb6e2dc8d442d2b476298cef95e546f1764825365f71eb6c65d",
+      "encoded_sha256": "fe519b6c793173ddbd5861cff59a11b23db1d4522336125832f1da1f8fff0123",
+      "median_ms": {
+        "cold": {
+          "ordinary": 171.5203755,
+          "pinned": 124.173317,
+          "bytes": 17.5280165
+        },
+        "warm": {
+          "ordinary": 116.8925885,
+          "pinned": 76.452316,
+          "bytes": 14.1578545
+        }
+      },
+      "samples": {
+        "cold": [
+          {
+            "order": [
+              "ordinary",
+              "pinned",
+              "bytes"
+            ],
+            "ms": {
+              "ordinary": 173.368084,
+              "pinned": 123.87208,
+              "bytes": 17.769636
+            }
+          },
+          {
+            "order": [
+              "ordinary",
+              "bytes",
+              "pinned"
+            ],
+            "ms": {
+              "ordinary": 163.557177,
+              "bytes": 17.365926,
+              "pinned": 126.933798
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "ordinary",
+              "bytes"
+            ],
+            "ms": {
+              "pinned": 118.311904,
+              "ordinary": 169.672667,
+              "bytes": 17.109945
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "bytes",
+              "ordinary"
+            ],
+            "ms": {
+              "pinned": 126.99819,
+              "bytes": 17.542699,
+              "ordinary": 166.568062
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "ordinary",
+              "pinned"
+            ],
+            "ms": {
+              "bytes": 17.513334,
+              "ordinary": 175.449032,
+              "pinned": 124.474554
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "pinned",
+              "ordinary"
+            ],
+            "ms": {
+              "bytes": 18.038411,
+              "pinned": 119.283694,
+              "ordinary": 173.469262
+            }
+          }
+        ],
+        "warm": [
+          {
+            "order": [
+              "ordinary",
+              "pinned",
+              "bytes"
+            ],
+            "ms": {
+              "ordinary": 116.192713,
+              "pinned": 75.853053,
+              "bytes": 14.174255
+            }
+          },
+          {
+            "order": [
+              "ordinary",
+              "bytes",
+              "pinned"
+            ],
+            "ms": {
+              "ordinary": 118.263226,
+              "bytes": 14.230181,
+              "pinned": 77.648901
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "ordinary",
+              "bytes"
+            ],
+            "ms": {
+              "pinned": 67.814878,
+              "ordinary": 116.852536,
+              "bytes": 14.068156
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "bytes",
+              "ordinary"
+            ],
+            "ms": {
+              "pinned": 76.679448,
+              "bytes": 14.263764,
+              "ordinary": 115.747547
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "ordinary",
+              "pinned"
+            ],
+            "ms": {
+              "bytes": 14.3311,
+              "ordinary": 125.49609,
+              "pinned": 76.225184
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "pinned",
+              "ordinary"
+            ],
+            "ms": {
+              "bytes": 14.517271,
+              "pinned": 67.226492,
+              "ordinary": 115.93479
+            }
+          },
+          {
+            "order": [
+              "ordinary",
+              "pinned",
+              "bytes"
+            ],
+            "ms": {
+              "ordinary": 123.928754,
+              "pinned": 75.692915,
+              "bytes": 14.232185
+            }
+          },
+          {
+            "order": [
+              "ordinary",
+              "bytes",
+              "pinned"
+            ],
+            "ms": {
+              "ordinary": 115.285059,
+              "bytes": 14.128299,
+              "pinned": 77.374597
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "ordinary",
+              "bytes"
+            ],
+            "ms": {
+              "pinned": 67.430867,
+              "ordinary": 116.495155,
+              "bytes": 14.131465
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "bytes",
+              "ordinary"
+            ],
+            "ms": {
+              "pinned": 77.355922,
+              "bytes": 14.174806,
+              "ordinary": 116.031393
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "ordinary",
+              "pinned"
+            ],
+            "ms": {
+              "bytes": 14.033561,
+              "ordinary": 126.64837,
+              "pinned": 76.770282
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "pinned",
+              "ordinary"
+            ],
+            "ms": {
+              "bytes": 14.376005,
+              "pinned": 66.901653,
+              "ordinary": 117.251609
+            }
+          },
+          {
+            "order": [
+              "ordinary",
+              "pinned",
+              "bytes"
+            ],
+            "ms": {
+              "ordinary": 126.044936,
+              "pinned": 76.767306,
+              "bytes": 13.996151
+            }
+          },
+          {
+            "order": [
+              "ordinary",
+              "bytes",
+              "pinned"
+            ],
+            "ms": {
+              "ordinary": 116.814066,
+              "bytes": 13.934264,
+              "pinned": 77.570377
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "ordinary",
+              "bytes"
+            ],
+            "ms": {
+              "pinned": 67.639301,
+              "ordinary": 116.470402,
+              "bytes": 13.950485
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "bytes",
+              "ordinary"
+            ],
+            "ms": {
+              "pinned": 77.05064,
+              "bytes": 14.040114,
+              "ordinary": 116.932641
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "ordinary",
+              "pinned"
+            ],
+            "ms": {
+              "bytes": 14.273031,
+              "ordinary": 126.656318,
+              "pinned": 76.838772
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "pinned",
+              "ordinary"
+            ],
+            "ms": {
+              "bytes": 14.141454,
+              "pinned": 67.120556,
+              "ordinary": 117.59706
+            }
+          }
+        ]
+      }
+    },
+    {
+      "workload": "uint64",
+      "size": 67108864,
+      "stream_bytes": 12760959,
+      "input_sha256": "a05c1540b3660942e0e29b540320a6f93f62b480ce1ff5ec8dba219ec0727b7f",
+      "encoded_sha256": "3783fa6bc1db7cb93aa81f661225c028cca1d4f5b1769d5167c027ccc863e7a4",
+      "median_ms": {
+        "cold": {
+          "ordinary": 65.0664795,
+          "pinned": 65.133456,
+          "bytes": 14.676486
+        },
+        "warm": {
+          "ordinary": 18.2793165,
+          "pinned": 16.687413,
+          "bytes": 11.556468500000001
+        }
+      },
+      "samples": {
+        "cold": [
+          {
+            "order": [
+              "ordinary",
+              "pinned",
+              "bytes"
+            ],
+            "ms": {
+              "ordinary": 91.865642,
+              "pinned": 72.533366,
+              "bytes": 14.58056
+            }
+          },
+          {
+            "order": [
+              "ordinary",
+              "bytes",
+              "pinned"
+            ],
+            "ms": {
+              "ordinary": 64.864584,
+              "bytes": 14.610075,
+              "pinned": 63.345046
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "ordinary",
+              "bytes"
+            ],
+            "ms": {
+              "pinned": 66.625676,
+              "ordinary": 63.561554,
+              "bytes": 14.791026
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "bytes",
+              "ordinary"
+            ],
+            "ms": {
+              "pinned": 63.152224,
+              "bytes": 14.626397,
+              "ordinary": 65.268375
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "ordinary",
+              "pinned"
+            ],
+            "ms": {
+              "bytes": 14.726575,
+              "ordinary": 65.759478,
+              "pinned": 65.879524
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "pinned",
+              "ordinary"
+            ],
+            "ms": {
+              "bytes": 14.93114,
+              "pinned": 64.387388,
+              "ordinary": 63.979961
+            }
+          }
+        ],
+        "warm": [
+          {
+            "order": [
+              "ordinary",
+              "pinned",
+              "bytes"
+            ],
+            "ms": {
+              "ordinary": 18.540828,
+              "pinned": 16.897026,
+              "bytes": 11.967215
+            }
+          },
+          {
+            "order": [
+              "ordinary",
+              "bytes",
+              "pinned"
+            ],
+            "ms": {
+              "ordinary": 18.559634,
+              "bytes": 12.006118,
+              "pinned": 17.034075
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "ordinary",
+              "bytes"
+            ],
+            "ms": {
+              "pinned": 17.199095,
+              "ordinary": 18.677936,
+              "bytes": 11.583494
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "bytes",
+              "ordinary"
+            ],
+            "ms": {
+              "pinned": 16.735193,
+              "bytes": 11.612348,
+              "ordinary": 18.325243
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "ordinary",
+              "pinned"
+            ],
+            "ms": {
+              "bytes": 11.590938,
+              "ordinary": 18.184999,
+              "pinned": 16.569992
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "pinned",
+              "ordinary"
+            ],
+            "ms": {
+              "bytes": 11.33664,
+              "pinned": 16.714314,
+              "ordinary": 18.367893
+            }
+          },
+          {
+            "order": [
+              "ordinary",
+              "pinned",
+              "bytes"
+            ],
+            "ms": {
+              "ordinary": 18.223672,
+              "pinned": 16.633321,
+              "bytes": 11.404217
+            }
+          },
+          {
+            "order": [
+              "ordinary",
+              "bytes",
+              "pinned"
+            ],
+            "ms": {
+              "ordinary": 18.268476,
+              "bytes": 11.32128,
+              "pinned": 16.757284
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "ordinary",
+              "bytes"
+            ],
+            "ms": {
+              "pinned": 16.6434,
+              "ordinary": 18.245573,
+              "bytes": 11.515857
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "bytes",
+              "ordinary"
+            ],
+            "ms": {
+              "pinned": 16.62201,
+              "bytes": 11.476002,
+              "ordinary": 18.332176
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "ordinary",
+              "pinned"
+            ],
+            "ms": {
+              "bytes": 11.542668,
+              "ordinary": 18.230144,
+              "pinned": 16.645665
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "pinned",
+              "ordinary"
+            ],
+            "ms": {
+              "bytes": 11.672873,
+              "pinned": 16.741514,
+              "ordinary": 18.282903
+            }
+          },
+          {
+            "order": [
+              "ordinary",
+              "pinned",
+              "bytes"
+            ],
+            "ms": {
+              "ordinary": 18.293664,
+              "pinned": 16.662156,
+              "bytes": 11.561042
+            }
+          },
+          {
+            "order": [
+              "ordinary",
+              "bytes",
+              "pinned"
+            ],
+            "ms": {
+              "ordinary": 18.320294,
+              "bytes": 11.599485,
+              "pinned": 16.600609
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "ordinary",
+              "bytes"
+            ],
+            "ms": {
+              "pinned": 16.614767,
+              "ordinary": 18.271161,
+              "bytes": 11.4856
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "bytes",
+              "ordinary"
+            ],
+            "ms": {
+              "pinned": 16.710276,
+              "bytes": 11.551895,
+              "ordinary": 18.17485
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "ordinary",
+              "pinned"
+            ],
+            "ms": {
+              "bytes": 11.500559,
+              "ordinary": 18.27573,
+              "pinned": 16.692463
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "pinned",
+              "ordinary"
+            ],
+            "ms": {
+              "bytes": 11.564989,
+              "pinned": 16.682363,
+              "ordinary": 18.181804
+            }
+          }
+        ]
+      }
+    },
+    {
+      "workload": "text",
+      "size": 67108864,
+      "stream_bytes": 8844221,
+      "input_sha256": "6df94f72745a92553e849f8ec118de0e5e530ccfb585fe873ed0034c66198bc2",
+      "encoded_sha256": "ac97967fbd7931dfa0958831145fbd815a24d9303dfee22a7683a7ba7891e4a2",
+      "median_ms": {
+        "cold": {
+          "ordinary": 62.6973165,
+          "pinned": 61.323792999999995,
+          "bytes": 12.2279665
+        },
+        "warm": {
+          "ordinary": 16.313325,
+          "pinned": 14.67307,
+          "bytes": 9.4996355
+        }
+      },
+      "samples": {
+        "cold": [
+          {
+            "order": [
+              "ordinary",
+              "pinned",
+              "bytes"
+            ],
+            "ms": {
+              "ordinary": 62.974181,
+              "pinned": 67.176575,
+              "bytes": 12.365926
+            }
+          },
+          {
+            "order": [
+              "ordinary",
+              "bytes",
+              "pinned"
+            ],
+            "ms": {
+              "ordinary": 62.570954,
+              "bytes": 12.220162,
+              "pinned": 65.41908
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "ordinary",
+              "bytes"
+            ],
+            "ms": {
+              "pinned": 60.026859,
+              "ordinary": 60.907815,
+              "bytes": 12.094716
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "bytes",
+              "ordinary"
+            ],
+            "ms": {
+              "pinned": 61.47915,
+              "bytes": 12.24601,
+              "ordinary": 62.823679
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "ordinary",
+              "pinned"
+            ],
+            "ms": {
+              "bytes": 12.205394,
+              "ordinary": 65.398241,
+              "pinned": 59.712688
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "pinned",
+              "ordinary"
+            ],
+            "ms": {
+              "bytes": 12.235771,
+              "pinned": 61.168436,
+              "ordinary": 61.96833
+            }
+          }
+        ],
+        "warm": [
+          {
+            "order": [
+              "ordinary",
+              "pinned",
+              "bytes"
+            ],
+            "ms": {
+              "ordinary": 16.243739,
+              "pinned": 14.625936,
+              "bytes": 9.616545
+            }
+          },
+          {
+            "order": [
+              "ordinary",
+              "bytes",
+              "pinned"
+            ],
+            "ms": {
+              "ordinary": 16.339539,
+              "bytes": 9.314628,
+              "pinned": 14.736995
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "ordinary",
+              "bytes"
+            ],
+            "ms": {
+              "pinned": 14.753086,
+              "ordinary": 16.367452,
+              "bytes": 9.537587
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "bytes",
+              "ordinary"
+            ],
+            "ms": {
+              "pinned": 14.722638,
+              "bytes": 9.510536,
+              "ordinary": 16.301778
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "ordinary",
+              "pinned"
+            ],
+            "ms": {
+              "bytes": 9.296904,
+              "ordinary": 16.209224,
+              "pinned": 14.613052
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "pinned",
+              "ordinary"
+            ],
+            "ms": {
+              "bytes": 9.352239,
+              "pinned": 14.684296,
+              "ordinary": 16.308361
+            }
+          },
+          {
+            "order": [
+              "ordinary",
+              "pinned",
+              "bytes"
+            ],
+            "ms": {
+              "ordinary": 16.330572,
+              "pinned": 14.677904,
+              "bytes": 9.37434
+            }
+          },
+          {
+            "order": [
+              "ordinary",
+              "bytes",
+              "pinned"
+            ],
+            "ms": {
+              "ordinary": 16.394412,
+              "bytes": 9.474168,
+              "pinned": 14.661623
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "ordinary",
+              "bytes"
+            ],
+            "ms": {
+              "pinned": 14.703863,
+              "ordinary": 16.362733,
+              "bytes": 9.595195
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "bytes",
+              "ordinary"
+            ],
+            "ms": {
+              "pinned": 14.690869,
+              "bytes": 9.616556,
+              "ordinary": 16.285818
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "ordinary",
+              "pinned"
+            ],
+            "ms": {
+              "bytes": 9.625131,
+              "ordinary": 16.340671,
+              "pinned": 14.699164
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "pinned",
+              "ordinary"
+            ],
+            "ms": {
+              "bytes": 9.569898,
+              "pinned": 14.69153,
+              "ordinary": 16.277302
+            }
+          },
+          {
+            "order": [
+              "ordinary",
+              "pinned",
+              "bytes"
+            ],
+            "ms": {
+              "ordinary": 16.31846,
+              "pinned": 14.657205,
+              "bytes": 9.524513
+            }
+          },
+          {
+            "order": [
+              "ordinary",
+              "bytes",
+              "pinned"
+            ],
+            "ms": {
+              "ordinary": 16.344739,
+              "bytes": 9.499775,
+              "pinned": 14.613423
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "ordinary",
+              "bytes"
+            ],
+            "ms": {
+              "pinned": 14.611208,
+              "ordinary": 16.291018,
+              "bytes": 9.382505
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "bytes",
+              "ordinary"
+            ],
+            "ms": {
+              "pinned": 14.557187,
+              "bytes": 9.34787,
+              "ordinary": 16.169639
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "ordinary",
+              "pinned"
+            ],
+            "ms": {
+              "bytes": 9.499496,
+              "ordinary": 16.189627,
+              "pinned": 14.572887
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "pinned",
+              "ordinary"
+            ],
+            "ms": {
+              "bytes": 9.495147,
+              "pinned": 14.668236,
+              "ordinary": 16.318289
+            }
+          }
+        ]
+      }
+    },
+    {
+      "workload": "zeros",
+      "size": 67108864,
+      "stream_bytes": 102402,
+      "input_sha256": "3b6a07d0d404fab4e23b6d34bc6696a6a312dd92821332385e5af7c01c421351",
+      "encoded_sha256": "99d306210f5e927bb4c7443a5758371edde455d54ce117a12c26329ea85389a4",
+      "median_ms": {
+        "cold": {
+          "ordinary": 56.2647855,
+          "pinned": 54.8277785,
+          "bytes": 6.8068165
+        },
+        "warm": {
+          "ordinary": 7.259262,
+          "pinned": 7.2735544999999995,
+          "bytes": 3.724139
+        }
+      },
+      "samples": {
+        "cold": [
+          {
+            "order": [
+              "ordinary",
+              "pinned",
+              "bytes"
+            ],
+            "ms": {
+              "ordinary": 70.989326,
+              "pinned": 56.202449,
+              "bytes": 6.616193
+            }
+          },
+          {
+            "order": [
+              "ordinary",
+              "bytes",
+              "pinned"
+            ],
+            "ms": {
+              "ordinary": 60.145895,
+              "bytes": 6.862847,
+              "pinned": 55.076892
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "ordinary",
+              "bytes"
+            ],
+            "ms": {
+              "pinned": 53.306211,
+              "ordinary": 53.563445,
+              "bytes": 6.750786
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "bytes",
+              "ordinary"
+            ],
+            "ms": {
+              "pinned": 55.18232,
+              "bytes": 6.730618,
+              "ordinary": 58.045855
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "ordinary",
+              "pinned"
+            ],
+            "ms": {
+              "bytes": 6.894716,
+              "ordinary": 54.483716,
+              "pinned": 54.04448
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "pinned",
+              "ordinary"
+            ],
+            "ms": {
+              "bytes": 6.948588,
+              "pinned": 54.578665,
+              "ordinary": 53.865874
+            }
+          }
+        ],
+        "warm": [
+          {
+            "order": [
+              "ordinary",
+              "pinned",
+              "bytes"
+            ],
+            "ms": {
+              "ordinary": 7.36452,
+              "pinned": 7.388285,
+              "bytes": 4.188998
+            }
+          },
+          {
+            "order": [
+              "ordinary",
+              "bytes",
+              "pinned"
+            ],
+            "ms": {
+              "ordinary": 7.359601,
+              "bytes": 4.171966,
+              "pinned": 7.324165
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "ordinary",
+              "bytes"
+            ],
+            "ms": {
+              "pinned": 7.306341,
+              "ordinary": 7.320527,
+              "bytes": 4.081055
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "bytes",
+              "ordinary"
+            ],
+            "ms": {
+              "pinned": 7.326929,
+              "bytes": 4.047853,
+              "ordinary": 7.256046
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "ordinary",
+              "pinned"
+            ],
+            "ms": {
+              "bytes": 3.844892,
+              "ordinary": 7.248342,
+              "pinned": 7.260234
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "pinned",
+              "ordinary"
+            ],
+            "ms": {
+              "bytes": 3.864037,
+              "pinned": 7.24186,
+              "ordinary": 7.222623
+            }
+          },
+          {
+            "order": [
+              "ordinary",
+              "pinned",
+              "bytes"
+            ],
+            "ms": {
+              "ordinary": 7.251488,
+              "pinned": 7.274772,
+              "bytes": 3.734183
+            }
+          },
+          {
+            "order": [
+              "ordinary",
+              "bytes",
+              "pinned"
+            ],
+            "ms": {
+              "ordinary": 7.27417,
+              "bytes": 3.692044,
+              "pinned": 7.264342
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "ordinary",
+              "bytes"
+            ],
+            "ms": {
+              "pinned": 7.239996,
+              "ordinary": 7.222102,
+              "bytes": 3.699027
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "bytes",
+              "ordinary"
+            ],
+            "ms": {
+              "pinned": 7.272337,
+              "bytes": 3.710769,
+              "ordinary": 7.263811
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "ordinary",
+              "pinned"
+            ],
+            "ms": {
+              "bytes": 3.660835,
+              "ordinary": 7.260705,
+              "pinned": 7.281213
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "pinned",
+              "ordinary"
+            ],
+            "ms": {
+              "bytes": 3.764229,
+              "pinned": 7.262558,
+              "ordinary": 7.292926
+            }
+          },
+          {
+            "order": [
+              "ordinary",
+              "pinned",
+              "bytes"
+            ],
+            "ms": {
+              "ordinary": 7.257819,
+              "pinned": 7.240718,
+              "bytes": 3.714095
+            }
+          },
+          {
+            "order": [
+              "ordinary",
+              "bytes",
+              "pinned"
+            ],
+            "ms": {
+              "ordinary": 7.257489,
+              "bytes": 3.694428,
+              "pinned": 7.254804
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "ordinary",
+              "bytes"
+            ],
+            "ms": {
+              "pinned": 7.248272,
+              "ordinary": 7.22644,
+              "bytes": 3.644904
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "bytes",
+              "ordinary"
+            ],
+            "ms": {
+              "pinned": 7.276095,
+              "bytes": 3.648011,
+              "ordinary": 7.262338
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "ordinary",
+              "pinned"
+            ],
+            "ms": {
+              "bytes": 3.652069,
+              "ordinary": 7.268309,
+              "pinned": 7.277076
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "pinned",
+              "ordinary"
+            ],
+            "ms": {
+              "bytes": 3.825645,
+              "pinned": 7.290571,
+              "ordinary": 7.229477
+            }
+          }
+        ]
+      }
+    },
+    {
+      "workload": "random",
+      "size": 67108864,
+      "stream_bytes": 67119110,
+      "input_sha256": "3c024afd96a3eceb45a6434ae0efd69f0a23ec24a6b2bc7b3b4a5b62cfdbd2cc",
+      "encoded_sha256": "2aa8cb6cbb48b33d0ef719b1e67225b8dc71b75cda7ab5a46ccd460006ff9ad7",
+      "median_ms": {
+        "cold": {
+          "ordinary": 126.6951665,
+          "pinned": 82.19565650000001,
+          "bytes": 15.0871645
+        },
+        "warm": {
+          "ordinary": 119.938191,
+          "pinned": 77.5353865,
+          "bytes": 11.706056
+        }
+      },
+      "samples": {
+        "cold": [
+          {
+            "order": [
+              "ordinary",
+              "pinned",
+              "bytes"
+            ],
+            "ms": {
+              "ordinary": 263.417195,
+              "pinned": 209.419445,
+              "bytes": 15.086803
+            }
+          },
+          {
+            "order": [
+              "ordinary",
+              "bytes",
+              "pinned"
+            ],
+            "ms": {
+              "ordinary": 127.211607,
+              "bytes": 15.553131,
+              "pinned": 82.81485
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "ordinary",
+              "bytes"
+            ],
+            "ms": {
+              "pinned": 73.518556,
+              "ordinary": 125.960715,
+              "bytes": 14.981736
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "bytes",
+              "ordinary"
+            ],
+            "ms": {
+              "pinned": 82.944323,
+              "bytes": 15.033323,
+              "ordinary": 126.178726
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "ordinary",
+              "pinned"
+            ],
+            "ms": {
+              "bytes": 15.250863,
+              "ordinary": 135.689483,
+              "pinned": 81.576463
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "pinned",
+              "ordinary"
+            ],
+            "ms": {
+              "bytes": 15.087526,
+              "pinned": 74.568863,
+              "ordinary": 125.906194
+            }
+          }
+        ],
+        "warm": [
+          {
+            "order": [
+              "ordinary",
+              "pinned",
+              "bytes"
+            ],
+            "ms": {
+              "ordinary": 119.647405,
+              "pinned": 76.436537,
+              "bytes": 11.6975
+            }
+          },
+          {
+            "order": [
+              "ordinary",
+              "bytes",
+              "pinned"
+            ],
+            "ms": {
+              "ordinary": 117.929604,
+              "bytes": 11.795114,
+              "pinned": 77.711154
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "ordinary",
+              "bytes"
+            ],
+            "ms": {
+              "pinned": 67.959574,
+              "ordinary": 120.083084,
+              "bytes": 11.659779
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "bytes",
+              "ordinary"
+            ],
+            "ms": {
+              "pinned": 77.965011,
+              "bytes": 11.758675,
+              "ordinary": 118.653097
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "ordinary",
+              "pinned"
+            ],
+            "ms": {
+              "bytes": 11.733257,
+              "ordinary": 129.743334,
+              "pinned": 78.176781
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "pinned",
+              "ordinary"
+            ],
+            "ms": {
+              "bytes": 11.785656,
+              "pinned": 67.628763,
+              "ordinary": 120.121599
+            }
+          },
+          {
+            "order": [
+              "ordinary",
+              "pinned",
+              "bytes"
+            ],
+            "ms": {
+              "ordinary": 129.091228,
+              "pinned": 77.332674,
+              "bytes": 11.667333
+            }
+          },
+          {
+            "order": [
+              "ordinary",
+              "bytes",
+              "pinned"
+            ],
+            "ms": {
+              "ordinary": 119.211507,
+              "bytes": 11.678174,
+              "pinned": 78.379433
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "ordinary",
+              "bytes"
+            ],
+            "ms": {
+              "pinned": 68.073009,
+              "ordinary": 119.961009,
+              "bytes": 11.848875
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "bytes",
+              "ordinary"
+            ],
+            "ms": {
+              "pinned": 78.093225,
+              "bytes": 11.751271,
+              "ordinary": 119.549414
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "ordinary",
+              "pinned"
+            ],
+            "ms": {
+              "bytes": 11.435437,
+              "ordinary": 131.039725,
+              "pinned": 77.511921
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "pinned",
+              "ordinary"
+            ],
+            "ms": {
+              "bytes": 11.652225,
+              "pinned": 67.565194,
+              "ordinary": 119.915373
+            }
+          },
+          {
+            "order": [
+              "ordinary",
+              "pinned",
+              "bytes"
+            ],
+            "ms": {
+              "ordinary": 130.032483,
+              "pinned": 77.634233,
+              "bytes": 11.843055
+            }
+          },
+          {
+            "order": [
+              "ordinary",
+              "bytes",
+              "pinned"
+            ],
+            "ms": {
+              "ordinary": 119.20607,
+              "bytes": 11.562898,
+              "pinned": 78.290357
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "ordinary",
+              "bytes"
+            ],
+            "ms": {
+              "pinned": 67.852295,
+              "ordinary": 120.798155,
+              "bytes": 11.714612
+            }
+          },
+          {
+            "order": [
+              "pinned",
+              "bytes",
+              "ordinary"
+            ],
+            "ms": {
+              "pinned": 78.229944,
+              "bytes": 11.873221,
+              "ordinary": 119.189269
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "ordinary",
+              "pinned"
+            ],
+            "ms": {
+              "bytes": 11.5964,
+              "ordinary": 131.034639,
+              "pinned": 77.558852
+            }
+          },
+          {
+            "order": [
+              "bytes",
+              "pinned",
+              "ordinary"
+            ],
+            "ms": {
+              "bytes": 11.662925,
+              "pinned": 67.544236,
+              "ordinary": 119.868889
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
