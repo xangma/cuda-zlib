@@ -70,8 +70,8 @@ Pass a CUDA ordinal or a JAX device as `device`.
 ## Performance
 
 On a shared RTX 4090 with 64 MiB of output and a chunk index, warm
-[Python bytes calls](BENCHMARKS.md#python-bytes-output) took **8.73 ms**
-for Gaussian float32 and **6.77 ms** for 32-bit counters. These medians
+[Python bytes calls](BENCHMARKS.md#python-bytes-output) took **7.74 ms**
+for Gaussian float32 and **6.45 ms** for 32-bit counters. These medians
 include both transfers, index upload, validation and a fresh result.
 CPU zlib was faster for 64 KiB of float32.
 

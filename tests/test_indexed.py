@@ -115,11 +115,17 @@ def test_only_zero_padding_is_accepted(cuda_device):
     assert int(status[0]) != 0
 
 
-def test_large_indexed_bytes_validates_both_ranges(cuda_device):
-    # An odd chunk count, a partial tail and both stored and compressed
-    # blocks on each side of the split. The upload is large enough to stage.
-    half = random.Random(18).randbytes(8 << 20) + bytes(8 << 20)
-    raw = half + half[::-1] + b"partial tail"
+@pytest.mark.parametrize("ranges", [2, 3, 4])
+def test_large_indexed_bytes_validates_each_range(cuda_device, ranges):
+    # An odd chunk count and a partial tail. The zero-filled middle puts
+    # several range boundaries inside a single upload on the four-way path.
+    if ranges == 3:
+        # A larger, nearly uncompressed stream uses wider grids.
+        raw = np.arange(48 << 20, dtype="<u2").tobytes() + b"partial tail"
+    else:
+        size = ranges * (4 << 20)
+        half = random.Random(18).randbytes(size) + bytes(size)
+        raw = half + half[::-1] + b"partial tail"
     padded, index = codec.compress_zlib_padded(raw, cuda_device, return_index=True)
     offsets = np.asarray(index)
     stream = np.asarray(padded).tobytes()
@@ -128,13 +134,16 @@ def test_large_indexed_bytes_validates_both_ranges(cuda_device):
     assert zlib.decompress(exact) == raw
     assert codec.decompress_zlib_bytes(stream, len(raw), cuda_device, index=index) == raw
 
-    mid = 2 + (len(offsets) - 2) // 2
-    for field, value in ((mid, 0), (mid, 0xffffffff), (mid - 1, int(offsets[mid]) + 1),
-                         (mid + 1, int(offsets[mid]))):
-        bad = offsets.copy()
-        bad[field] = value
-        with pytest.raises(codec.CodecError):
-            codec.decompress_zlib_bytes(exact, len(raw), cuda_device, index=_put(bad))
+    step = (len(offsets) - 2) // ranges
+    for i in range(1, ranges):
+        split = 2 + i * step
+        end = int(offsets[split])
+        for field, value in ((split, 0), (split, 0xffffffff), (split - 1, end + 1),
+                             (split + 1, end)):
+            bad = offsets.copy()
+            bad[field] = value
+            with pytest.raises(codec.CodecError):
+                codec.decompress_zlib_bytes(exact, len(raw), cuda_device, index=_put(bad))
 
     damaged = exact[:-1] + bytes([exact[-1] ^ 1])
     with pytest.raises(codec.CodecError, match="Adler32 mismatch"):

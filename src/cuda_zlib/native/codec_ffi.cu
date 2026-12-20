@@ -6,8 +6,9 @@
 #ifdef CUDA_ZLIB_PYTHON
 #include <Python.h>
 #include <atomic>
+#include <condition_variable>
 #include <cstring>
-#include <functional>
+
 #include <memory>
 #include <thread>
 #include <sys/mman.h>
@@ -1452,7 +1453,7 @@ __global__ void IndexedEmit(const U32* index, U32 expected,
   }
 }
 
-// A device call launches the whole grid. The host path can schedule two
+// A device call launches the whole grid. The host path can schedule several
 // disjoint ranges with the same global offsets and a single final checksum.
 template <typename Schedule = std::nullptr_t>
 cudaError_t DecompressIndexed(cudaStream_t stream, const U8* input, U32 size,
@@ -1471,7 +1472,8 @@ cudaError_t DecompressIndexed(cudaStream_t stream, const U8* input, U32 size,
   // Each chunk consumes at most one 16-bit slot per output byte.
   CUDA_TRY(workspace.Allocate(&tokens, expected));
   const U32 shared = IndexedSharedBytes(chunks);
-  auto launch = [&](U32 first, U32 count, U32 limit) -> cudaError_t {
+  auto launch = [&](U32 first, U32 count, U32 limit,
+                    cudaEvent_t ready = nullptr) -> cudaError_t {
     if (!first) {
       IndexedHeader<<<1, 1, 0, stream>>>(
           input, size, offsets, chunks, expected, control, state);
@@ -1486,19 +1488,23 @@ cudaError_t DecompressIndexed(cudaStream_t stream, const U8* input, U32 size,
     constexpr U32 wide = 8;
     IndexedEmit<wide, split><<<count, 32 * wide, shared, stream>>>(
         offsets, expected, state, tokens, counts, status, output, first, chunks);
-    return cudaGetLastError();
+    CUDA_TRY(cudaGetLastError());
+    // Replay has finished writing this range. The private download may
+    // overlap the final checksum, but Python still waits for validation.
+    if (ready) CUDA_TRY(cudaEventRecord(ready, stream));
+    if (first + count < chunks) return cudaSuccess;
+    EmissionStatus<<<1, 256, 0, stream>>>(status, control, state, nullptr, nullptr, 0);
+    CUDA_TRY(cudaGetLastError());
+    return FinishDecode(stream, workspace, expected, nullptr, nullptr, 0,
+                        nullptr, state, output, control + 2, control + 1,
+                        metadata, nullptr, input, offsets, chunks);
   };
 
   if constexpr (split) {
-    CUDA_TRY(schedule(launch));
+    return schedule(launch);
   } else {
-    CUDA_TRY(launch(0, chunks, size));
+    return launch(0, chunks, size);
   }
-  EmissionStatus<<<1, 256, 0, stream>>>(status, control, state, nullptr, nullptr, 0);
-  CUDA_TRY(cudaGetLastError());
-  return FinishDecode(stream, workspace, expected, nullptr, nullptr, 0,
-                      nullptr, state, output, control + 2, control + 1,
-                      metadata, nullptr, input, offsets, chunks);
 }
 
 ffi::Error DecompressIndexedImpl(cudaStream_t stream, ffi::Buffer<ffi::U8> input,
@@ -1658,40 +1664,111 @@ static std::shared_ptr<TransferBuffer> FindTransferBuffer(CUcontext owner) {
 constexpr std::size_t kUploadThreshold = 12u << 20;
 constexpr std::size_t kDownloadThreshold = 32u << 20;
 
-// Upload workers can finish out of order. Only the worker completing the
-// last outstanding byte of the prefix may enqueue the first decode grid.
-struct UploadPrefix {
-  std::size_t size;
-  std::function<cudaError_t()> launch;
-  std::atomic<std::size_t> completed{0};
+// Large indexed calls share the same pinned area between both directions.
+// Four workers upload, then join the others downloading completed output.
+constexpr int kUploadWorkers = 4;
+constexpr int kDuplexWorkers = 9;
+constexpr U32 kDuplexRanges = 4;
 
-  cudaError_t Complete(std::size_t pos, std::size_t bytes) {
+template <typename Direct, typename Staged>
+static cudaError_t WithTransferBuffer(CUcontext owner, Direct direct, Staged staged) {
+  auto buffer = FindTransferBuffer(owner);
+  if (!buffer) return direct();
+  std::unique_lock<std::mutex> lock(buffer->mutex, std::try_to_lock);
+  if (!lock) return direct();
+  if (!buffer->data) {
+    cudaError_t error = buffer->Allocate();
+    if (error == cudaErrorMemoryAllocation) {
+      cudaGetLastError();
+      return direct();
+    }
+    if (error != cudaSuccess) return error;
+  }
+  return staged(buffer->data);
+}
+
+// Uploads complete out of order. Publish a range only after the whole input
+// prefix has arrived and its event has been recorded on the decode stream.
+struct IndexedRanges {
+  U32 input[kDuplexRanges]{}, output[kDuplexRanges]{};
+  cudaEvent_t ready[kDuplexRanges]{};
+  U32 received[kDuplexRanges]{}, published = 0;
+  std::mutex mutex;
+  std::condition_variable changed;
+  cudaError_t failure = cudaSuccess;
+
+  ~IndexedRanges() {
+    for (auto event : ready)
+      if (event) cudaEventDestroy(event);
+  }
+
+  void Cancel(cudaError_t reason) {
+    std::lock_guard<std::mutex> lock(mutex);
+    if (failure == cudaSuccess) failure = reason;
+    changed.notify_all();
+  }
+
+  cudaError_t Wait(std::size_t end, std::size_t& available) {
+    std::unique_lock<std::mutex> lock(mutex);
+    changed.wait(lock, [&] {
+      return failure != cudaSuccess || (published && output[published - 1] >= end);
+    });
+    if (failure != cudaSuccess) return failure;
+    U32 i = 0;
+    while (output[i] < end) ++i;
+    available = output[i];
+    lock.unlock();
+    return cudaStreamWaitEvent(cudaStreamPerThread, ready[i], 0);
+  }
+};
+
+template <typename Copy>
+static cudaError_t RunTransfers(CUcontext owner, int count, Copy copy,
+                                IndexedRanges* ranges = nullptr) {
+  std::array<cudaError_t, kDuplexWorkers> errors{};
+  auto run = [&](int i) {
+    ScopedContext context;
+    auto& error = errors[i];
+    error = context.Enter(owner);
+    if (error == cudaSuccess) error = copy(i);
+    if (error != cudaSuccess && ranges) ranges->Cancel(error);
+  };
+  std::array<std::thread, kDuplexWorkers - 1> workers;
+  try {
+    for (int i = 1; i < count; ++i) workers[i - 1] = std::thread(run, i);
+  } catch (...) {
+    // Worker zero can drain both queues if thread creation fails.
+  }
+  run(0);
+  for (auto& worker : workers)
+    if (worker.joinable()) worker.join();
+  for (auto error : errors)
+    if (error != cudaSuccess) return error;
+  return cudaSuccess;
+}
+
+template <typename Complete>
+static cudaError_t UploadChunks(const char* src, char* dest, std::size_t size,
+                                char* slot, std::size_t chunk, std::atomic<std::size_t>& next,
+                                Complete complete) {
+  for (;;) {
+    const auto pos = next.fetch_add(chunk, std::memory_order_relaxed);
     if (pos >= size) return cudaSuccess;
-    const auto n = std::min(bytes, size - pos);
-    return completed.fetch_add(n) + n == size ? launch() : cudaSuccess;
+    const auto bytes = std::min(chunk, size - pos);
+    std::memcpy(slot, src + pos, bytes);
+    CUDA_TRY(cudaMemcpyAsync(dest + pos, slot, bytes, cudaMemcpyHostToDevice,
+                             cudaStreamPerThread));
+    CUDA_TRY(cudaStreamSynchronize(cudaStreamPerThread));
+    CUDA_TRY(complete(pos, bytes));
   }
-};
-
-// Both events have been recorded before the download workers start. Each
-// worker waits at most once per range, including copies crossing the split.
-struct DownloadRanges {
-  std::size_t split = 0;
-  cudaEvent_t first = nullptr, last = nullptr;
-
-  ~DownloadRanges() {
-    if (first) cudaEventDestroy(first);
-    if (last) cudaEventDestroy(last);
-  }
-};
+}
 
 // Group adjacent copies to reduce contention when faulting in output pages.
-// Two 480 KiB slots fit in the same worker slice as one upload chunk.
+// Each slot holds two chunks. A transfer can cross a decoded range boundary.
+template <std::size_t chunk = 480u << 10, std::size_t group = 5 * chunk>
 static cudaError_t DownloadChunks(const char* src, char* dest, std::size_t size,
                                   char* slot, std::atomic<std::size_t>& next,
-                                  const DownloadRanges* ranges) {
-  constexpr std::size_t chunk = 480u << 10;
-  constexpr std::size_t group = 5 * chunk;
-  static_assert(2 * chunk <= kTransferChunk);
+                                  IndexedRanges* ranges = nullptr) {
   char* ready = slot + chunk;
   std::size_t available = ranges ? 0 : size;
   std::size_t previous = 0, pending = 0;
@@ -1701,12 +1778,7 @@ static cudaError_t DownloadChunks(const char* src, char* dest, std::size_t size,
     const auto end = std::min(start + group, size);
     for (auto pos = start; pos < end; pos += chunk) {
       const auto bytes = std::min(chunk, end - pos);
-      if (pos + bytes > available) {
-        const bool first = pos + bytes <= ranges->split;
-        const auto ready = first ? ranges->first : ranges->last;
-        CUDA_TRY(cudaStreamWaitEvent(cudaStreamPerThread, ready, 0));
-        available = first ? ranges->split : size;
-      }
+      if (pos + bytes > available) CUDA_TRY(ranges->Wait(pos + bytes, available));
       CUDA_TRY(cudaMemcpyAsync(slot, src + pos, bytes, cudaMemcpyDeviceToHost,
                                cudaStreamPerThread));
       // Only the other slot is ready. Copy it while the GPU fills this one.
@@ -1722,71 +1794,23 @@ static cudaError_t DownloadChunks(const char* src, char* dest, std::size_t size,
 }
 
 static cudaError_t CopyBytes(CUcontext owner, const char* src, char* dest,
-                             std::size_t size, cudaStream_t upload = nullptr,
-                             UploadPrefix* prefix = nullptr,
-                             const DownloadRanges* ranges = nullptr) {
+                             std::size_t size, cudaStream_t upload = nullptr) {
   auto direct = [&]() -> cudaError_t {
-    if (ranges) CUDA_TRY(cudaEventSynchronize(ranges->last));
     if (upload) return cudaMemcpyAsync(dest, src, size, cudaMemcpyHostToDevice, upload);
     return cudaMemcpy(dest, src, size, cudaMemcpyDeviceToHost);
   };
-  // Skip thread startup on small copies. The upload and download
-  // thresholds refer to compressed and uncompressed sizes respectively.
-  const std::size_t threshold = upload ? kUploadThreshold : kDownloadThreshold;
-  if (size < threshold) return direct();
-  auto buffer = FindTransferBuffer(owner);
-  if (!buffer) return direct();
-  std::unique_lock<std::mutex> lock(buffer->mutex, std::try_to_lock);
-  if (!lock) return direct();
-  if (!buffer->data) {
-    cudaError_t error = buffer->Allocate();
-    if (error == cudaErrorMemoryAllocation) {
-      cudaGetLastError();
-      return direct();
-    }
-    if (error != cudaSuccess) return error;
-  }
-
-  // The input allocation is stream-ordered. Publish it to the upload
-  // workers only after allocation completes.
-  if (upload) CUDA_TRY(cudaStreamSynchronize(upload));
-  const int count = upload ? 4 : kTransferWorkers;
-  std::atomic<std::size_t> next{0};
-  std::array<cudaError_t, kTransferWorkers> errors{};
-  auto copy = [&](int worker) {
-    ScopedContext context;
-    cudaError_t& error = errors[worker];
-    error = context.Enter(owner);
-    if (error != cudaSuccess) return;
-    char* slot = buffer->data + worker * kTransferChunk;
-    if (!upload) {
-      error = DownloadChunks(src, dest, size, slot, next, ranges);
-      return;
-    }
-    while (true) {
-      const auto pos = next.fetch_add(kTransferChunk, std::memory_order_relaxed);
-      if (pos >= size) return;
-      const auto bytes = std::min(kTransferChunk, size - pos);
-      std::memcpy(slot, src + pos, bytes);
-      error = cudaMemcpyAsync(dest + pos, slot, bytes, cudaMemcpyHostToDevice,
-                              cudaStreamPerThread);
-      if (error == cudaSuccess) error = cudaStreamSynchronize(cudaStreamPerThread);
-      if (error == cudaSuccess && prefix) error = prefix->Complete(pos, bytes);
-      if (error != cudaSuccess) return;
-    }
-  };
-  std::array<std::thread, kTransferWorkers - 1> workers;
-  try {
-    for (int i = 1; i < count; ++i) workers[i - 1] = std::thread(copy, i);
-  } catch (...) {
-    // The calling thread can drain all remaining work if creation fails.
-  }
-  copy(0);
-  for (auto& worker : workers)
-    if (worker.joinable()) worker.join();
-  for (auto error : errors)
-    if (error != cudaSuccess) return error;
-  return cudaSuccess;
+  if (size < (upload ? kUploadThreshold : kDownloadThreshold)) return direct();
+  return WithTransferBuffer(owner, direct, [&](char* data) -> cudaError_t {
+    // Publish stream-ordered allocations only after allocation completes.
+    if (upload) CUDA_TRY(cudaStreamSynchronize(upload));
+    std::atomic<std::size_t> next{0};
+    return RunTransfers(owner, upload ? kUploadWorkers : kTransferWorkers, [&](int i) {
+      char* slot = data + i * kTransferChunk;
+      if (!upload) return DownloadChunks(src, dest, size, slot, next);
+      return UploadChunks(src, dest, size, slot, kTransferChunk, next,
+                          [](std::size_t, std::size_t) { return cudaSuccess; });
+    });
+  });
 }
 
 // Enter the selected device's primary context for the synchronous Python
@@ -1853,46 +1877,104 @@ struct HostStream {
   }
 };
 
-// Only exact, non-stored streams use this path. IndexedHeader then either
-// accepts the exact size or rejects the index before any chunk reads input.
+// Keep enough chunks per grid to hide the cost of parsing literal-heavy
+// streams. Compression ratio is only a scheduling hint. The GPU checks
+// every offset and validates the full stream regardless of the split.
+static U32 IndexedRangeCount(U32 size, U32 expected, U32 chunks) {
+  if (size < kUploadThreshold + 4 || expected < (64u << 20)) return 2;
+  const U32 minimum = size >= expected - expected / 16 ? 1024 : 512;
+  return std::clamp(chunks / minimum, 2u, kDuplexRanges);
+}
+
+// Exact, non-stored streams produce final bytes during replay. Keep them
+// private until the single checksum over all ranges has also succeeded.
 template <typename Launch>
 static cudaError_t ScheduleIndexed(CUcontext owner, cudaStream_t stream, const char* src,
-                                   U8* input, U32 size, const U32* index, U32 chunks,
-                                   U32 expected, DownloadRanges& ranges, Launch launch) {
-  const U32 half = chunks / 2;
-  auto* device = reinterpret_cast<char*>(input);
-  bool started = false;
-  if (size >= kUploadThreshold + 4) {
-    // The header kernel reads the trailer. Upload it first and fetch just
-    // the split offset from the index. All offsets are still checked on GPU.
-    U32 end;
-    CUDA_TRY(cudaMemcpyAsync(device + size - 4, src + size - 4, 4,
-                             cudaMemcpyHostToDevice, stream));
-    CUDA_TRY(cudaMemcpyAsync(&end, index + 2 + half, sizeof(end),
-                             cudaMemcpyDeviceToHost, stream));
+                                   char* input, U32 size, const U32* index, U32 chunks,
+                                   U32 expected, const char* output, char* dest, Launch launch) {
+  const bool staged = size >= kUploadThreshold + 4;
+  const U32 count = IndexedRangeCount(size, expected, chunks);
+  const U32 step = chunks / count;
+  const bool duplex = count > 2;
+  IndexedRanges ranges;
+  if (staged) {
+    // The header kernel also reads the trailer. Fetch the range boundaries
+    // from the device index in one strided copy before starting workers.
+    CUDA_TRY(cudaMemcpyAsync(input + size - 4, src + size - 4, 4, cudaMemcpyHostToDevice, stream));
+    CUDA_TRY(cudaMemcpy2DAsync(ranges.input, sizeof(U32), index + 2 + step,
+                               step * sizeof(U32), sizeof(U32), count - 1,
+                               cudaMemcpyDeviceToHost, stream));
     CUDA_TRY(cudaStreamSynchronize(stream));
-    UploadPrefix prefix{end, [&] {
-      started = true;
-      return launch(0, half, end);
-    }};
-    CUDA_TRY(CopyBytes(owner, src, device, size - 4, stream,
-                       end > 2 && end < size - 4 ? &prefix : nullptr));
-  } else {
-    CUDA_TRY(CopyBytes(owner, src, device, size, stream));
+    ranges.input[count - 1] = size - 4;
   }
 
-  // Direct uploads stay on the decode stream. Staged uploads have joined
-  // their workers here, including the one that may have launched the prefix.
-  if (!started) CUDA_TRY(launch(0, half, size));
-  // Any valid stride is at least ceil(expected / chunks). A rejected header
-  // leaves the zero-initialized output untouched. Never trust a host offset
-  // to decide how much of the decoded output is safe to read.
-  ranges.split = half * ((expected + chunks - 1) / chunks);
-  CUDA_TRY(cudaEventCreateWithFlags(&ranges.first, cudaEventDisableTiming));
-  CUDA_TRY(cudaEventCreateWithFlags(&ranges.last, cudaEventDisableTiming));
-  CUDA_TRY(cudaEventRecord(ranges.first, stream));
-  CUDA_TRY(launch(half, chunks - half, size));
-  return cudaEventRecord(ranges.last, stream);
+  auto direct = [&]() -> cudaError_t {
+    if (staged) {
+      CUDA_TRY(cudaMemcpyAsync(input, src, size, cudaMemcpyHostToDevice, stream));
+      CUDA_TRY(launch(0, chunks, size));
+    }
+    CUDA_TRY(cudaStreamSynchronize(stream));
+    return cudaMemcpy(dest, output, expected, cudaMemcpyDeviceToHost);
+  };
+  for (U32 i = 0; i < count; ++i) {
+    // Leave malformed offsets to the normal device validation path.
+    if (staged && ranges.input[i] <= (i ? ranges.input[i - 1] : 2)) return direct();
+    // A valid stride is at least ceil(expected / chunks). Never trust an
+    // offset from the index to determine the safe extent of a download.
+    ranges.output[i] = i + 1 == count ? expected :
+        (i + 1) * step * ((expected + chunks - 1) / chunks);
+    CUDA_TRY(cudaEventCreateWithFlags(&ranges.ready[i], cudaEventDisableTiming));
+  }
+
+  auto publish = [&](U32 i) -> cudaError_t {
+    const U32 first = i * step;
+    CUDA_TRY(launch(first, i + 1 == count ? chunks - first : step,
+                    staged ? ranges.input[i] : size, ranges.ready[i]));
+    ++ranges.published;
+    return cudaSuccess;
+  };
+  if (!staged) {
+    // Let a small input decode while allocating the download buffer.
+    CUDA_TRY(cudaMemcpyAsync(input, src, size, cudaMemcpyHostToDevice, stream));
+    for (U32 i = 0; i < count; ++i) CUDA_TRY(publish(i));
+  }
+  PreferLargePages(dest, expected);
+  return WithTransferBuffer(owner, direct, [&](char* data) -> cudaError_t {
+    auto complete = [&](std::size_t pos, std::size_t bytes) -> cudaError_t {
+      std::lock_guard<std::mutex> lock(ranges.mutex);
+      if (ranges.failure != cudaSuccess) return ranges.failure;
+      for (U32 i = ranges.published; i < count; ++i) {
+        if (pos >= ranges.input[i]) continue;
+        ranges.received[i] += std::min(bytes, ranges.input[i] - pos);
+      }
+      while (ranges.published < count &&
+             ranges.received[ranges.published] == ranges.input[ranges.published]) {
+        CUDA_TRY(publish(ranges.published));
+        ranges.changed.notify_all();
+      }
+      return cudaSuccess;
+    };
+
+    constexpr std::size_t slice = (kTransferScratch / kDuplexWorkers) & ~std::size_t(4095);
+    constexpr std::size_t chunk = slice / 2;
+    std::atomic<std::size_t> up{0}, down{0};
+    auto upload = [&](int i) {
+      const auto bytes = duplex ? slice : kTransferChunk;
+      return UploadChunks(src, input, size - 4, data + i * bytes, bytes, up, complete);
+    };
+    if (duplex) {
+      // Upload workers switch to downloading once they exhaust the input.
+      return RunTransfers(owner, kDuplexWorkers, [&](int i) -> cudaError_t {
+        if (i < kUploadWorkers) CUDA_TRY(upload(i));
+        return DownloadChunks<chunk, 3 * chunk>(output, dest, expected, data + i * slice,
+                                                down, &ranges);
+      }, &ranges);
+    }
+    if (staged) CUDA_TRY(RunTransfers(owner, kUploadWorkers, upload));
+    return RunTransfers(owner, kTransferWorkers, [&](int i) {
+      return DownloadChunks(output, dest, expected, data + i * kTransferChunk, down, &ranges);
+    });
+  });
 }
 
 static cudaError_t DecodeBytes(CUcontext owner, const char* src, U32 size,
@@ -1912,7 +1994,6 @@ static cudaError_t DecodeBytes(CUcontext owner, const char* src, U32 size,
   // write output. Only overlap reads when replay produces the final bytes.
   const bool overlap = chunks >= 2 && expected >= kDownloadThreshold &&
                        size != expected + chunks * 5 + 6;
-  DownloadRanges ranges;
   if (!overlap)
     CUDA_TRY(CopyBytes(owner, src, reinterpret_cast<char*>(input), size, stream));
 
@@ -1921,8 +2002,9 @@ static cudaError_t DecodeBytes(CUcontext owner, const char* src, U32 size,
   CUDA_TRY(scratch.error());
   if (overlap) {
     auto schedule = [&](auto launch) {
-      return ScheduleIndexed(owner, stream, src, input, size, index, chunks,
-                             expected, ranges, launch);
+      return ScheduleIndexed(owner, stream, src, reinterpret_cast<char*>(input),
+                             size, index, chunks, expected, reinterpret_cast<char*>(output),
+                             dest, launch);
     };
     CUDA_TRY(DecompressIndexed(stream, input, size, index, chunks, output,
                                expected, metadata, scratch, schedule));
@@ -1934,13 +2016,6 @@ static cudaError_t DecodeBytes(CUcontext owner, const char* src, U32 size,
                         expected, metadata, scratch));
   }
   CUDA_TRY(scratch.Release());
-  // These bytes remain private until both the download and validation
-  // succeed. Queueing a pageable status copy first could block the host.
-  if (overlap) {
-    PreferLargePages(dest, expected);
-    CUDA_TRY(CopyBytes(owner, reinterpret_cast<const char*>(output), dest, expected,
-                       nullptr, nullptr, &ranges));
-  }
   CUDA_TRY(cudaMemcpyAsync(status, metadata, sizeof(U32), cudaMemcpyDeviceToHost, stream));
   CUDA_TRY(cudaStreamSynchronize(stream));
   if (!overlap && !*status && expected) {

@@ -34,7 +34,7 @@ python -c "import cuda_zlib; cuda_zlib.compile_kernels(0)"
 ## Single-stream comparisons
 
 The [Python bytes run](../BENCHMARKS.md#python-bytes-output) used tree
-`3ed7f21`. The [resident indexed run](../BENCHMARKS.md#indexed-decoding)
+`1ad12d4`. The [resident indexed run](../BENCHMARKS.md#indexed-decoding)
 used tree `e684116` at [`35e0c3d`](https://github.com/xangma/cuda-zlib/tree/35e0c3d2d6e8300997bfeaa87e1b862939f1a951).
 Each command can also measure the current checkout.
 
@@ -148,10 +148,11 @@ for the workflow and kernel plots.
 
 ## Earlier measurements
 
-The tree links open the measured source. The dates link to raw JSON samples.
+The dates link to raw JSON samples. Each report records the full package tree ID.
 
 | Package tree | Python bytes | Resident indexed |
 | --- | --- | --- |
+| `3ed7f21` | [2026-12-20](results/rtx4090-bytes-20261220-3ed7f21.json) | — |
 | [`8c795e8`](https://github.com/xangma/cuda-zlib/tree/f21e2f79feffdba30ebfccdc7bf70613d16179b4/src/cuda_zlib) | [2026-12-20](results/rtx4090-bytes-20261220-8c795e8.json) | — |
 | [`c6eeba5`](https://github.com/xangma/cuda-zlib/tree/d25360a65c2317f855e88c7d9a1297914f09bcc9/src/cuda_zlib) | [2026-12-19](results/rtx4090-bytes-20261219-c6eeba5.json) | — |
 | [`b65e03b`](https://github.com/xangma/cuda-zlib/tree/28efb509f4f537b3e9459515f7c6745856ed16ba/src/cuda_zlib) | [2026-12-19](results/rtx4090-bytes-20261219-b65e03b.json) | — |

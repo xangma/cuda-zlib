@@ -64,14 +64,14 @@ for each compressed length. Builds without the headers use JAX and a pinned
 host array.
 
 Uploads from 12 MiB and downloads from 32 MiB can share a 6 MiB pinned
-buffer per CUDA context. Up to three helper threads handle uploads and
-five handle downloads. Each download worker copies into the result while
-the GPU fills its other slot. Small transfers and calls that find the
-buffer busy use a direct copy.
+buffer per CUDA context. Small transfers and calls that find the buffer
+busy use a direct copy.
 
-For exact indexed streams producing at least 32 MiB, decoding can begin
-while later chunks upload. Completed chunks can download while the GPU
-decodes the rest. Padded and fully stored streams use the sequential path.
+For exact indexed streams producing at least 32 MiB, decoding can overlap
+with transfers. With at least 64 MiB of output and enough chunks, the GPU
+can download completed ranges while later ranges upload. This uses up to
+eight helper threads plus the caller. Upload workers switch to downloading
+as they finish. Padded and fully stored streams use the sequential path.
 The call returns only after validation and all copies finish.
 
 ## Multiple files
