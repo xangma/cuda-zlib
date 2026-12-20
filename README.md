@@ -86,10 +86,12 @@ headers at build time, `bytes` inputs go directly to the CUDA decoder without
 compiling an XLA executable for each stream length. A device index stays
 on the GPU. Builds without the headers use JAX and a pinned host array.
 
-Uploads of at least 12 MiB and downloads of at least 32 MiB can reuse one
-6 MiB pinned buffer per CUDA context. Up to three upload helpers or five
-download helpers overlap CPU copies with CUDA transfers. Smaller transfers
-and concurrent calls that find the buffer busy use a direct copy.
+Uploads of at least 12 MiB and downloads of at least 32 MiB can share one
+6 MiB pinned buffer per CUDA context. Up to three helper threads handle
+uploads and up to five handle downloads. During a download, each worker
+copies data into the result while the GPU fills its other slot. The call
+returns only when all copies finish. Smaller transfers and concurrent
+calls that find the buffer busy use a direct copy.
 
 The [file example](examples/decompress_file.py) validates a complete stream
 and writes a memoryview without overwriting an existing file.
@@ -229,9 +231,9 @@ and **4.05 ms** without it. For 32-bit counters, the medians were
 used **128.3 MiB** of peak CUDA scratch on all seven workloads.
 
 For 64 MiB of float32 from a Python zlib level-6 stream,
-[`decompress_zlib_bytes`](BENCHMARKS.md#python-bytes-output) took **21.47 ms**
-after clearing JAX caches and trimming the pools, and **13.49 ms** warm.
-An indexed cuda-zlib stream took **11.39 ms** warm, including index upload.
+[`decompress_zlib_bytes`](BENCHMARKS.md#python-bytes-output) took **14.67 ms**
+after clearing JAX caches and trimming the pools, and **13.12 ms** warm.
+An indexed cuda-zlib stream took **10.81 ms** warm, including index upload.
 These medians include both transfers, validation and a fresh Python `bytes`
 result with the backend loaded. CPU zlib was faster for 64 KiB of float32.
 

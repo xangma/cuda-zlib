@@ -1,0 +1,3423 @@
+{
+  "revision": "8c795e8a790989b45ca0ef36380d1b270e014d90",
+  "gpu": [
+    "NVIDIA GeForce RTX 4090, 610.57.04, 1749, 24564, 27, 51"
+  ],
+  "cpu": "AMD Ryzen Threadripper PRO 3995WX 64-Cores",
+  "jax": "0.11.2",
+  "numpy": "2.2.6",
+  "python": "3.12.8",
+  "kernel": "6.8.0-147-generic",
+  "zlib": "1.3.1",
+  "seed": 20261009,
+  "level": 6,
+  "chunk_bytes": 32768,
+  "cold_rounds": 6,
+  "warmups": 2,
+  "rounds": 18,
+  "unit": "ms",
+  "cases": [
+    {
+      "workload": "float32",
+      "size": 65536,
+      "producer": "zlib-6",
+      "stream_bytes": 60730,
+      "index_bytes": 0,
+      "sha256": "e227bc1ee4559b80a3bc60d64be3a15bc551fbab330a93230d80f0c593d7717d",
+      "cold_median_ms": 1.2173699999999998,
+      "cold_samples": [
+        {
+          "method": "bytes",
+          "round": 0,
+          "ms": 36.784658,
+          "minor_faults": 8838
+        },
+        {
+          "method": "bytes",
+          "round": 1,
+          "ms": 1.201425,
+          "minor_faults": 2
+        },
+        {
+          "method": "bytes",
+          "round": 2,
+          "ms": 1.158554,
+          "minor_faults": 1
+        },
+        {
+          "method": "bytes",
+          "round": 3,
+          "ms": 1.233315,
+          "minor_faults": 0
+        },
+        {
+          "method": "bytes",
+          "round": 4,
+          "ms": 1.576853,
+          "minor_faults": 1
+        },
+        {
+          "method": "bytes",
+          "round": 5,
+          "ms": 1.191747,
+          "minor_faults": 0
+        }
+      ],
+      "median_ms": {
+        "zlib": 0.385507,
+        "pinned": 1.4642655,
+        "bytes": 0.667834
+      },
+      "samples": [
+        {
+          "method": "zlib",
+          "round": 0,
+          "ms": 0.473693,
+          "minor_faults": 0
+        },
+        {
+          "method": "pinned",
+          "round": 0,
+          "ms": 1.483497,
+          "minor_faults": 1
+        },
+        {
+          "method": "bytes",
+          "round": 0,
+          "ms": 0.639746,
+          "minor_faults": 0
+        },
+        {
+          "method": "zlib",
+          "round": 1,
+          "ms": 0.37658,
+          "minor_faults": 0
+        },
+        {
+          "method": "bytes",
+          "round": 1,
+          "ms": 0.92816,
+          "minor_faults": 0
+        },
+        {
+          "method": "pinned",
+          "round": 1,
+          "ms": 1.600758,
+          "minor_faults": 1
+        },
+        {
+          "method": "pinned",
+          "round": 2,
+          "ms": 1.472265,
+          "minor_faults": 1
+        },
+        {
+          "method": "zlib",
+          "round": 2,
+          "ms": 0.385918,
+          "minor_faults": 0
+        },
+        {
+          "method": "bytes",
+          "round": 2,
+          "ms": 0.693157,
+          "minor_faults": 0
+        },
+        {
+          "method": "pinned",
+          "round": 3,
+          "ms": 1.502182,
+          "minor_faults": 1
+        },
+        {
+          "method": "bytes",
+          "round": 3,
+          "ms": 0.672187,
+          "minor_faults": 0
+        },
+        {
+          "method": "zlib",
+          "round": 3,
+          "ms": 0.388032,
+          "minor_faults": 0
+        },
+        {
+          "method": "bytes",
+          "round": 4,
+          "ms": 0.601885,
+          "minor_faults": 0
+        },
+        {
+          "method": "zlib",
+          "round": 4,
+          "ms": 0.38201,
+          "minor_faults": 0
+        },
+        {
+          "method": "pinned",
+          "round": 4,
+          "ms": 1.439875,
+          "minor_faults": 1
+        },
+        {
+          "method": "bytes",
+          "round": 5,
+          "ms": 0.626,
+          "minor_faults": 0
+        },
+        {
+          "method": "pinned",
+          "round": 5,
+          "ms": 1.62841,
+          "minor_faults": 0
+        },
+        {
+          "method": "zlib",
+          "round": 5,
+          "ms": 0.388772,
+          "minor_faults": 0
+        },
+        {
+          "method": "zlib",
+          "round": 6,
+          "ms": 0.369367,
+          "minor_faults": 0
+        },
+        {
+          "method": "pinned",
+          "round": 6,
+          "ms": 1.417753,
+          "minor_faults": 0
+        },
+        {
+          "method": "bytes",
+          "round": 6,
+          "ms": 0.666056,
+          "minor_faults": 0
+        },
+        {
+          "method": "zlib",
+          "round": 7,
+          "ms": 0.383704,
+          "minor_faults": 0
+        },
+        {
+          "method": "bytes",
+          "round": 7,
+          "ms": 0.673981,
+          "minor_faults": 0
+        },
+        {
+          "method": "pinned",
+          "round": 7,
+          "ms": 1.52744,
+          "minor_faults": 1
+        },
+        {
+          "method": "pinned",
+          "round": 8,
+          "ms": 1.443501,
+          "minor_faults": 1
+        },
+        {
+          "method": "zlib",
+          "round": 8,
+          "ms": 0.385096,
+          "minor_faults": 0
+        },
+        {
+          "method": "bytes",
+          "round": 8,
+          "ms": 0.626301,
+          "minor_faults": 0
+        },
+        {
+          "method": "pinned",
+          "round": 9,
+          "ms": 1.31042,
+          "minor_faults": 0
+        },
+        {
+          "method": "bytes",
+          "round": 9,
+          "ms": 0.681074,
+          "minor_faults": 0
+        },
+        {
+          "method": "zlib",
+          "round": 9,
+          "ms": 0.403561,
+          "minor_faults": 0
+        },
+        {
+          "method": "bytes",
+          "round": 10,
+          "ms": 0.669612,
+          "minor_faults": 0
+        },
+        {
+          "method": "zlib",
+          "round": 10,
+          "ms": 0.401637,
+          "minor_faults": 0
+        },
+        {
+          "method": "pinned",
+          "round": 10,
+          "ms": 1.456266,
+          "minor_faults": 2
+        },
+        {
+          "method": "bytes",
+          "round": 11,
+          "ms": 0.6789,
+          "minor_faults": 1
+        },
+        {
+          "method": "pinned",
+          "round": 11,
+          "ms": 1.325589,
+          "minor_faults": 0
+        },
+        {
+          "method": "zlib",
+          "round": 11,
+          "ms": 0.38721,
+          "minor_faults": 0
+        },
+        {
+          "method": "zlib",
+          "round": 12,
+          "ms": 0.373674,
+          "minor_faults": 0
+        },
+        {
+          "method": "pinned",
+          "round": 12,
+          "ms": 1.280644,
+          "minor_faults": 0
+        },
+        {
+          "method": "bytes",
+          "round": 12,
+          "ms": 0.624107,
+          "minor_faults": 1
+        },
+        {
+          "method": "zlib",
+          "round": 13,
+          "ms": 0.374707,
+          "minor_faults": 0
+        },
+        {
+          "method": "bytes",
+          "round": 13,
+          "ms": 0.660245,
+          "minor_faults": 1
+        },
+        {
+          "method": "pinned",
+          "round": 13,
+          "ms": 1.362729,
+          "minor_faults": 1
+        },
+        {
+          "method": "pinned",
+          "round": 14,
+          "ms": 1.522681,
+          "minor_faults": 1
+        },
+        {
+          "method": "zlib",
+          "round": 14,
+          "ms": 0.380538,
+          "minor_faults": 0
+        },
+        {
+          "method": "bytes",
+          "round": 14,
+          "ms": 0.679621,
+          "minor_faults": 0
+        },
+        {
+          "method": "pinned",
+          "round": 15,
+          "ms": 1.440736,
+          "minor_faults": 0
+        },
+        {
+          "method": "bytes",
+          "round": 15,
+          "ms": 0.63161,
+          "minor_faults": 1
+        },
+        {
+          "method": "zlib",
+          "round": 15,
+          "ms": 0.395195,
+          "minor_faults": 0
+        },
+        {
+          "method": "bytes",
+          "round": 16,
+          "ms": 0.646529,
+          "minor_faults": 1
+        },
+        {
+          "method": "zlib",
+          "round": 16,
+          "ms": 0.387641,
+          "minor_faults": 0
+        },
+        {
+          "method": "pinned",
+          "round": 16,
+          "ms": 1.850498,
+          "minor_faults": 1
+        },
+        {
+          "method": "bytes",
+          "round": 17,
+          "ms": 0.676084,
+          "minor_faults": 0
+        },
+        {
+          "method": "pinned",
+          "round": 17,
+          "ms": 1.929909,
+          "minor_faults": 0
+        },
+        {
+          "method": "zlib",
+          "round": 17,
+          "ms": 0.382441,
+          "minor_faults": 0
+        }
+      ]
+    },
+    {
+      "workload": "float32",
+      "size": 1048576,
+      "producer": "zlib-6",
+      "stream_bytes": 971127,
+      "index_bytes": 0,
+      "sha256": "a1fda44f2d717973380a5564c89d3982329f96fbfd2bf194211a013aa04f2bfe",
+      "cold_median_ms": 1.4945475,
+      "cold_samples": [
+        {
+          "method": "bytes",
+          "round": 0,
+          "ms": 1.383678,
+          "minor_faults": 0
+        },
+        {
+          "method": "bytes",
+          "round": 1,
+          "ms": 1.486672,
+          "minor_faults": 0
+        },
+        {
+          "method": "bytes",
+          "round": 2,
+          "ms": 1.502423,
+          "minor_faults": 1
+        },
+        {
+          "method": "bytes",
+          "round": 3,
+          "ms": 1.539913,
+          "minor_faults": 0
+        },
+        {
+          "method": "bytes",
+          "round": 4,
+          "ms": 1.517471,
+          "minor_faults": 0
+        },
+        {
+          "method": "bytes",
+          "round": 5,
+          "ms": 1.451016,
+          "minor_faults": 3
+        }
+      ],
+      "median_ms": {
+        "zlib": 5.9929935,
+        "pinned": 2.2093555,
+        "bytes": 1.0566165
+      },
+      "samples": [
+        {
+          "method": "zlib",
+          "round": 0,
+          "ms": 5.922706,
+          "minor_faults": 0
+        },
+        {
+          "method": "pinned",
+          "round": 0,
+          "ms": 3.055069,
+          "minor_faults": 2
+        },
+        {
+          "method": "bytes",
+          "round": 0,
+          "ms": 1.062342,
+          "minor_faults": 0
+        },
+        {
+          "method": "zlib",
+          "round": 1,
+          "ms": 6.00473,
+          "minor_faults": 0
+        },
+        {
+          "method": "bytes",
+          "round": 1,
+          "ms": 1.019813,
+          "minor_faults": 1
+        },
+        {
+          "method": "pinned",
+          "round": 1,
+          "ms": 2.032432,
+          "minor_faults": 1
+        },
+        {
+          "method": "pinned",
+          "round": 2,
+          "ms": 1.578345,
+          "minor_faults": 1
+        },
+        {
+          "method": "zlib",
+          "round": 2,
+          "ms": 6.011313,
+          "minor_faults": 0
+        },
+        {
+          "method": "bytes",
+          "round": 2,
+          "ms": 1.090806,
+          "minor_faults": 1
+        },
+        {
+          "method": "pinned",
+          "round": 3,
+          "ms": 2.204336,
+          "minor_faults": 0
+        },
+        {
+          "method": "bytes",
+          "round": 3,
+          "ms": 1.009433,
+          "minor_faults": 0
+        },
+        {
+          "method": "zlib",
+          "round": 3,
+          "ms": 5.976727,
+          "minor_faults": 0
+        },
+        {
+          "method": "bytes",
+          "round": 4,
+          "ms": 0.986851,
+          "minor_faults": 1
+        },
+        {
+          "method": "zlib",
+          "round": 4,
+          "ms": 5.921603,
+          "minor_faults": 0
+        },
+        {
+          "method": "pinned",
+          "round": 4,
+          "ms": 2.070383,
+          "minor_faults": 1
+        },
+        {
+          "method": "bytes",
+          "round": 5,
+          "ms": 1.005105,
+          "minor_faults": 0
+        },
+        {
+          "method": "pinned",
+          "round": 5,
+          "ms": 1.939517,
+          "minor_faults": 0
+        },
+        {
+          "method": "zlib",
+          "round": 5,
+          "ms": 5.972931,
+          "minor_faults": 0
+        },
+        {
+          "method": "zlib",
+          "round": 6,
+          "ms": 5.954266,
+          "minor_faults": 0
+        },
+        {
+          "method": "pinned",
+          "round": 6,
+          "ms": 2.397861,
+          "minor_faults": 1
+        },
+        {
+          "method": "bytes",
+          "round": 6,
+          "ms": 1.036805,
+          "minor_faults": 1
+        },
+        {
+          "method": "zlib",
+          "round": 7,
+          "ms": 5.997407,
+          "minor_faults": 0
+        },
+        {
+          "method": "bytes",
+          "round": 7,
+          "ms": 1.02337,
+          "minor_faults": 0
+        },
+        {
+          "method": "pinned",
+          "round": 7,
+          "ms": 2.050576,
+          "minor_faults": 0
+        },
+        {
+          "method": "pinned",
+          "round": 8,
+          "ms": 2.214375,
+          "minor_faults": 1
+        },
+        {
+          "method": "zlib",
+          "round": 8,
+          "ms": 5.99405,
+          "minor_faults": 0
+        },
+        {
+          "method": "bytes",
+          "round": 8,
+          "ms": 1.125392,
+          "minor_faults": 0
+        },
+        {
+          "method": "pinned",
+          "round": 9,
+          "ms": 2.339791,
+          "minor_faults": 1
+        },
+        {
+          "method": "bytes",
+          "round": 9,
+          "ms": 1.050891,
+          "minor_faults": 1
+        },
+        {
+          "method": "zlib",
+          "round": 9,
+          "ms": 5.991937,
+          "minor_faults": 0
+        },
+        {
+          "method": "bytes",
+          "round": 10,
+          "ms": 1.470192,
+          "minor_faults": 0
+        },
+        {
+          "method": "zlib",
+          "round": 10,
+          "ms": 5.958123,
+          "minor_faults": 0
+        },
+        {
+          "method": "pinned",
+          "round": 10,
+          "ms": 2.9759,
+          "minor_faults": 1
+        },
+        {
+          "method": "bytes",
+          "round": 11,
+          "ms": 1.095085,
+          "minor_faults": 1
+        },
+        {
+          "method": "pinned",
+          "round": 11,
+          "ms": 1.870817,
+          "minor_faults": 1
+        },
+        {
+          "method": "zlib",
+          "round": 11,
+          "ms": 6.010812,
+          "minor_faults": 0
+        },
+        {
+          "method": "zlib",
+          "round": 12,
+          "ms": 5.96171,
+          "minor_faults": 0
+        },
+        {
+          "method": "pinned",
+          "round": 12,
+          "ms": 2.393913,
+          "minor_faults": 1
+        },
+        {
+          "method": "bytes",
+          "round": 12,
+          "ms": 1.519725,
+          "minor_faults": 0
+        },
+        {
+          "method": "zlib",
+          "round": 13,
+          "ms": 5.995664,
+          "minor_faults": 0
+        },
+        {
+          "method": "bytes",
+          "round": 13,
+          "ms": 1.10338,
+          "minor_faults": 0
+        },
+        {
+          "method": "pinned",
+          "round": 13,
+          "ms": 2.39745,
+          "minor_faults": 0
+        },
+        {
+          "method": "pinned",
+          "round": 14,
+          "ms": 1.727417,
+          "minor_faults": 1
+        },
+        {
+          "method": "zlib",
+          "round": 14,
+          "ms": 6.018085,
+          "minor_faults": 0
+        },
+        {
+          "method": "bytes",
+          "round": 14,
+          "ms": 1.698362,
+          "minor_faults": 1
+        },
+        {
+          "method": "pinned",
+          "round": 15,
+          "ms": 2.310576,
+          "minor_faults": 2
+        },
+        {
+          "method": "bytes",
+          "round": 15,
+          "ms": 0.971702,
+          "minor_faults": 0
+        },
+        {
+          "method": "zlib",
+          "round": 15,
+          "ms": 5.991225,
+          "minor_faults": 0
+        },
+        {
+          "method": "bytes",
+          "round": 16,
+          "ms": 2.008487,
+          "minor_faults": 1
+        },
+        {
+          "method": "zlib",
+          "round": 16,
+          "ms": 6.032182,
+          "minor_faults": 0
+        },
+        {
+          "method": "pinned",
+          "round": 16,
+          "ms": 2.263848,
+          "minor_faults": 1
+        },
+        {
+          "method": "bytes",
+          "round": 17,
+          "ms": 1.008601,
+          "minor_faults": 0
+        },
+        {
+          "method": "pinned",
+          "round": 17,
+          "ms": 1.862101,
+          "minor_faults": 0
+        },
+        {
+          "method": "zlib",
+          "round": 17,
+          "ms": 6.041941,
+          "minor_faults": 0
+        }
+      ]
+    },
+    {
+      "workload": "float32",
+      "size": 67108864,
+      "producer": "zlib-6",
+      "stream_bytes": 62154093,
+      "index_bytes": 0,
+      "sha256": "7f7a682c816c52c993aa6f94b7284cfe445500dbb62367705c5c9da0ed1b6b38",
+      "cold_median_ms": 14.674385000000001,
+      "cold_samples": [
+        {
+          "method": "bytes",
+          "round": 0,
+          "ms": 13.988542,
+          "minor_faults": 589
+        },
+        {
+          "method": "bytes",
+          "round": 1,
+          "ms": 14.997624,
+          "minor_faults": 566
+        },
+        {
+          "method": "bytes",
+          "round": 2,
+          "ms": 14.351146,
+          "minor_faults": 567
+        },
+        {
+          "method": "bytes",
+          "round": 3,
+          "ms": 14.173451,
+          "minor_faults": 566
+        },
+        {
+          "method": "bytes",
+          "round": 4,
+          "ms": 16.333112,
+          "minor_faults": 564
+        },
+        {
+          "method": "bytes",
+          "round": 5,
+          "ms": 15.65883,
+          "minor_faults": 563
+        }
+      ],
+      "median_ms": {
+        "zlib": 468.1099775,
+        "pinned": 68.19248250000001,
+        "bytes": 13.1222995
+      },
+      "samples": [
+        {
+          "method": "zlib",
+          "round": 0,
+          "ms": 466.165917,
+          "minor_faults": 29328
+        },
+        {
+          "method": "pinned",
+          "round": 0,
+          "ms": 66.094566,
+          "minor_faults": 16386
+        },
+        {
+          "method": "bytes",
+          "round": 0,
+          "ms": 12.066458,
+          "minor_faults": 560
+        },
+        {
+          "method": "zlib",
+          "round": 1,
+          "ms": 465.835295,
+          "minor_faults": 29327
+        },
+        {
+          "method": "bytes",
+          "round": 1,
+          "ms": 13.845382,
+          "minor_faults": 563
+        },
+        {
+          "method": "pinned",
+          "round": 1,
+          "ms": 67.797948,
+          "minor_faults": 16385
+        },
+        {
+          "method": "pinned",
+          "round": 2,
+          "ms": 68.142948,
+          "minor_faults": 16385
+        },
+        {
+          "method": "zlib",
+          "round": 2,
+          "ms": 466.116987,
+          "minor_faults": 29327
+        },
+        {
+          "method": "bytes",
+          "round": 2,
+          "ms": 12.589004,
+          "minor_faults": 562
+        },
+        {
+          "method": "pinned",
+          "round": 3,
+          "ms": 68.487307,
+          "minor_faults": 16385
+        },
+        {
+          "method": "bytes",
+          "round": 3,
+          "ms": 12.255375,
+          "minor_faults": 560
+        },
+        {
+          "method": "zlib",
+          "round": 3,
+          "ms": 466.121227,
+          "minor_faults": 29327
+        },
+        {
+          "method": "bytes",
+          "round": 4,
+          "ms": 13.406475,
+          "minor_faults": 564
+        },
+        {
+          "method": "zlib",
+          "round": 4,
+          "ms": 466.030136,
+          "minor_faults": 29327
+        },
+        {
+          "method": "pinned",
+          "round": 4,
+          "ms": 73.32592,
+          "minor_faults": 16387
+        },
+        {
+          "method": "bytes",
+          "round": 5,
+          "ms": 12.291263,
+          "minor_faults": 560
+        },
+        {
+          "method": "pinned",
+          "round": 5,
+          "ms": 68.086823,
+          "minor_faults": 16385
+        },
+        {
+          "method": "zlib",
+          "round": 5,
+          "ms": 467.508055,
+          "minor_faults": 29327
+        },
+        {
+          "method": "zlib",
+          "round": 6,
+          "ms": 472.23194,
+          "minor_faults": 29327
+        },
+        {
+          "method": "pinned",
+          "round": 6,
+          "ms": 69.891075,
+          "minor_faults": 16385
+        },
+        {
+          "method": "bytes",
+          "round": 6,
+          "ms": 12.78304,
+          "minor_faults": 568
+        },
+        {
+          "method": "zlib",
+          "round": 7,
+          "ms": 471.437885,
+          "minor_faults": 29327
+        },
+        {
+          "method": "bytes",
+          "round": 7,
+          "ms": 13.601383,
+          "minor_faults": 563
+        },
+        {
+          "method": "pinned",
+          "round": 7,
+          "ms": 67.304548,
+          "minor_faults": 16385
+        },
+        {
+          "method": "pinned",
+          "round": 8,
+          "ms": 67.269783,
+          "minor_faults": 16385
+        },
+        {
+          "method": "zlib",
+          "round": 8,
+          "ms": 472.34142,
+          "minor_faults": 29327
+        },
+        {
+          "method": "bytes",
+          "round": 8,
+          "ms": 13.364607,
+          "minor_faults": 562
+        },
+        {
+          "method": "pinned",
+          "round": 9,
+          "ms": 68.496436,
+          "minor_faults": 16386
+        },
+        {
+          "method": "bytes",
+          "round": 9,
+          "ms": 13.177403,
+          "minor_faults": 561
+        },
+        {
+          "method": "zlib",
+          "round": 9,
+          "ms": 473.691627,
+          "minor_faults": 29327
+        },
+        {
+          "method": "bytes",
+          "round": 10,
+          "ms": 12.400779,
+          "minor_faults": 564
+        },
+        {
+          "method": "zlib",
+          "round": 10,
+          "ms": 468.320883,
+          "minor_faults": 29327
+        },
+        {
+          "method": "pinned",
+          "round": 10,
+          "ms": 69.497623,
+          "minor_faults": 16385
+        },
+        {
+          "method": "bytes",
+          "round": 11,
+          "ms": 13.067196,
+          "minor_faults": 559
+        },
+        {
+          "method": "pinned",
+          "round": 11,
+          "ms": 70.594251,
+          "minor_faults": 16385
+        },
+        {
+          "method": "zlib",
+          "round": 11,
+          "ms": 468.068879,
+          "minor_faults": 29327
+        },
+        {
+          "method": "zlib",
+          "round": 12,
+          "ms": 467.342511,
+          "minor_faults": 29327
+        },
+        {
+          "method": "pinned",
+          "round": 12,
+          "ms": 69.460965,
+          "minor_faults": 16385
+        },
+        {
+          "method": "bytes",
+          "round": 12,
+          "ms": 14.043416,
+          "minor_faults": 561
+        },
+        {
+          "method": "zlib",
+          "round": 13,
+          "ms": 468.151076,
+          "minor_faults": 29327
+        },
+        {
+          "method": "bytes",
+          "round": 13,
+          "ms": 13.693927,
+          "minor_faults": 562
+        },
+        {
+          "method": "pinned",
+          "round": 13,
+          "ms": 66.145584,
+          "minor_faults": 16386
+        },
+        {
+          "method": "pinned",
+          "round": 14,
+          "ms": 69.592964,
+          "minor_faults": 16385
+        },
+        {
+          "method": "zlib",
+          "round": 14,
+          "ms": 468.381412,
+          "minor_faults": 29327
+        },
+        {
+          "method": "bytes",
+          "round": 14,
+          "ms": 14.260265,
+          "minor_faults": 561
+        },
+        {
+          "method": "pinned",
+          "round": 15,
+          "ms": 66.031149,
+          "minor_faults": 16386
+        },
+        {
+          "method": "bytes",
+          "round": 15,
+          "ms": 12.421639,
+          "minor_faults": 559
+        },
+        {
+          "method": "zlib",
+          "round": 15,
+          "ms": 468.212535,
+          "minor_faults": 29327
+        },
+        {
+          "method": "bytes",
+          "round": 16,
+          "ms": 13.712062,
+          "minor_faults": 561
+        },
+        {
+          "method": "zlib",
+          "round": 16,
+          "ms": 468.360606,
+          "minor_faults": 29327
+        },
+        {
+          "method": "pinned",
+          "round": 16,
+          "ms": 66.908613,
+          "minor_faults": 16385
+        },
+        {
+          "method": "bytes",
+          "round": 17,
+          "ms": 12.402853,
+          "minor_faults": 560
+        },
+        {
+          "method": "pinned",
+          "round": 17,
+          "ms": 68.242017,
+          "minor_faults": 16385
+        },
+        {
+          "method": "zlib",
+          "round": 17,
+          "ms": 465.844705,
+          "minor_faults": 29327
+        }
+      ]
+    },
+    {
+      "workload": "uint32",
+      "size": 67108864,
+      "producer": "zlib-6",
+      "stream_bytes": 23203543,
+      "index_bytes": 0,
+      "sha256": "b612612d6d78be110c8a9a1ed1a84a7928163186115f9df0ff15aa3aa954e332",
+      "cold_median_ms": 10.546398499999999,
+      "cold_samples": [
+        {
+          "method": "bytes",
+          "round": 0,
+          "ms": 10.467605,
+          "minor_faults": 561
+        },
+        {
+          "method": "bytes",
+          "round": 1,
+          "ms": 11.019796,
+          "minor_faults": 559
+        },
+        {
+          "method": "bytes",
+          "round": 2,
+          "ms": 10.222763,
+          "minor_faults": 559
+        },
+        {
+          "method": "bytes",
+          "round": 3,
+          "ms": 10.621485,
+          "minor_faults": 563
+        },
+        {
+          "method": "bytes",
+          "round": 4,
+          "ms": 10.471312,
+          "minor_faults": 558
+        },
+        {
+          "method": "bytes",
+          "round": 5,
+          "ms": 11.62139,
+          "minor_faults": 560
+        }
+      ],
+      "median_ms": {
+        "zlib": 339.1076805,
+        "pinned": 60.1883285,
+        "bytes": 8.336087
+      },
+      "samples": [
+        {
+          "method": "zlib",
+          "round": 0,
+          "ms": 339.015796,
+          "minor_faults": 29327
+        },
+        {
+          "method": "pinned",
+          "round": 0,
+          "ms": 59.599947,
+          "minor_faults": 16385
+        },
+        {
+          "method": "bytes",
+          "round": 0,
+          "ms": 8.389508,
+          "minor_faults": 555
+        },
+        {
+          "method": "zlib",
+          "round": 1,
+          "ms": 342.660468,
+          "minor_faults": 29327
+        },
+        {
+          "method": "bytes",
+          "round": 1,
+          "ms": 8.570429,
+          "minor_faults": 552
+        },
+        {
+          "method": "pinned",
+          "round": 1,
+          "ms": 59.684788,
+          "minor_faults": 16385
+        },
+        {
+          "method": "pinned",
+          "round": 2,
+          "ms": 60.924014,
+          "minor_faults": 16385
+        },
+        {
+          "method": "zlib",
+          "round": 2,
+          "ms": 340.228454,
+          "minor_faults": 29327
+        },
+        {
+          "method": "bytes",
+          "round": 2,
+          "ms": 8.385049,
+          "minor_faults": 556
+        },
+        {
+          "method": "pinned",
+          "round": 3,
+          "ms": 60.361774,
+          "minor_faults": 16385
+        },
+        {
+          "method": "bytes",
+          "round": 3,
+          "ms": 8.4491,
+          "minor_faults": 555
+        },
+        {
+          "method": "zlib",
+          "round": 3,
+          "ms": 342.264383,
+          "minor_faults": 29327
+        },
+        {
+          "method": "bytes",
+          "round": 4,
+          "ms": 8.537235,
+          "minor_faults": 555
+        },
+        {
+          "method": "zlib",
+          "round": 4,
+          "ms": 344.460044,
+          "minor_faults": 29327
+        },
+        {
+          "method": "pinned",
+          "round": 4,
+          "ms": 60.929244,
+          "minor_faults": 16385
+        },
+        {
+          "method": "bytes",
+          "round": 5,
+          "ms": 8.469157,
+          "minor_faults": 558
+        },
+        {
+          "method": "pinned",
+          "round": 5,
+          "ms": 59.923728,
+          "minor_faults": 16385
+        },
+        {
+          "method": "zlib",
+          "round": 5,
+          "ms": 343.769192,
+          "minor_faults": 29327
+        },
+        {
+          "method": "zlib",
+          "round": 6,
+          "ms": 342.567136,
+          "minor_faults": 29327
+        },
+        {
+          "method": "pinned",
+          "round": 6,
+          "ms": 60.637544,
+          "minor_faults": 16385
+        },
+        {
+          "method": "bytes",
+          "round": 6,
+          "ms": 8.748014,
+          "minor_faults": 557
+        },
+        {
+          "method": "zlib",
+          "round": 7,
+          "ms": 338.885766,
+          "minor_faults": 29327
+        },
+        {
+          "method": "bytes",
+          "round": 7,
+          "ms": 8.137372,
+          "minor_faults": 557
+        },
+        {
+          "method": "pinned",
+          "round": 7,
+          "ms": 60.459719,
+          "minor_faults": 16385
+        },
+        {
+          "method": "pinned",
+          "round": 8,
+          "ms": 60.442296,
+          "minor_faults": 16386
+        },
+        {
+          "method": "zlib",
+          "round": 8,
+          "ms": 338.395133,
+          "minor_faults": 29327
+        },
+        {
+          "method": "bytes",
+          "round": 8,
+          "ms": 8.053053,
+          "minor_faults": 557
+        },
+        {
+          "method": "pinned",
+          "round": 9,
+          "ms": 59.686552,
+          "minor_faults": 16385
+        },
+        {
+          "method": "bytes",
+          "round": 9,
+          "ms": 8.287125,
+          "minor_faults": 556
+        },
+        {
+          "method": "zlib",
+          "round": 9,
+          "ms": 338.286718,
+          "minor_faults": 29327
+        },
+        {
+          "method": "bytes",
+          "round": 10,
+          "ms": 8.68264,
+          "minor_faults": 556
+        },
+        {
+          "method": "zlib",
+          "round": 10,
+          "ms": 338.443555,
+          "minor_faults": 29327
+        },
+        {
+          "method": "pinned",
+          "round": 10,
+          "ms": 60.142101,
+          "minor_faults": 16385
+        },
+        {
+          "method": "bytes",
+          "round": 11,
+          "ms": 8.21052,
+          "minor_faults": 556
+        },
+        {
+          "method": "pinned",
+          "round": 11,
+          "ms": 63.490203,
+          "minor_faults": 16385
+        },
+        {
+          "method": "zlib",
+          "round": 11,
+          "ms": 339.513393,
+          "minor_faults": 29327
+        },
+        {
+          "method": "zlib",
+          "round": 12,
+          "ms": 341.632037,
+          "minor_faults": 29327
+        },
+        {
+          "method": "pinned",
+          "round": 12,
+          "ms": 60.340155,
+          "minor_faults": 16385
+        },
+        {
+          "method": "bytes",
+          "round": 12,
+          "ms": 8.401781,
+          "minor_faults": 554
+        },
+        {
+          "method": "zlib",
+          "round": 13,
+          "ms": 336.55157,
+          "minor_faults": 29327
+        },
+        {
+          "method": "bytes",
+          "round": 13,
+          "ms": 8.027786,
+          "minor_faults": 557
+        },
+        {
+          "method": "pinned",
+          "round": 13,
+          "ms": 59.707051,
+          "minor_faults": 16386
+        },
+        {
+          "method": "pinned",
+          "round": 14,
+          "ms": 60.234556,
+          "minor_faults": 16385
+        },
+        {
+          "method": "zlib",
+          "round": 14,
+          "ms": 337.746934,
+          "minor_faults": 29327
+        },
+        {
+          "method": "bytes",
+          "round": 14,
+          "ms": 8.231119,
+          "minor_faults": 556
+        },
+        {
+          "method": "pinned",
+          "round": 15,
+          "ms": 59.031648,
+          "minor_faults": 16386
+        },
+        {
+          "method": "bytes",
+          "round": 15,
+          "ms": 8.236208,
+          "minor_faults": 556
+        },
+        {
+          "method": "zlib",
+          "round": 15,
+          "ms": 336.61457,
+          "minor_faults": 29327
+        },
+        {
+          "method": "bytes",
+          "round": 16,
+          "ms": 8.162589,
+          "minor_faults": 557
+        },
+        {
+          "method": "zlib",
+          "round": 16,
+          "ms": 337.485412,
+          "minor_faults": 29327
+        },
+        {
+          "method": "pinned",
+          "round": 16,
+          "ms": 59.538383,
+          "minor_faults": 16385
+        },
+        {
+          "method": "bytes",
+          "round": 17,
+          "ms": 8.086606,
+          "minor_faults": 554
+        },
+        {
+          "method": "pinned",
+          "round": 17,
+          "ms": 59.200256,
+          "minor_faults": 16385
+        },
+        {
+          "method": "zlib",
+          "round": 17,
+          "ms": 339.199565,
+          "minor_faults": 29327
+        }
+      ]
+    },
+    {
+      "workload": "text",
+      "size": 67108864,
+      "producer": "zlib-6",
+      "stream_bytes": 6907553,
+      "index_bytes": 0,
+      "sha256": "b271b2d5e1cf828c747fb5f3187671873ccfe2e47c8d1291d8ecbbcf2928f6a6",
+      "cold_median_ms": 11.4925685,
+      "cold_samples": [
+        {
+          "method": "bytes",
+          "round": 0,
+          "ms": 11.775382,
+          "minor_faults": 556
+        },
+        {
+          "method": "bytes",
+          "round": 1,
+          "ms": 12.168112,
+          "minor_faults": 561
+        },
+        {
+          "method": "bytes",
+          "round": 2,
+          "ms": 10.818056,
+          "minor_faults": 555
+        },
+        {
+          "method": "bytes",
+          "round": 3,
+          "ms": 11.566939,
+          "minor_faults": 557
+        },
+        {
+          "method": "bytes",
+          "round": 4,
+          "ms": 11.418198,
+          "minor_faults": 557
+        },
+        {
+          "method": "bytes",
+          "round": 5,
+          "ms": 11.383883,
+          "minor_faults": 560
+        }
+      ],
+      "median_ms": {
+        "zlib": 154.11252100000002,
+        "pinned": 59.473957999999996,
+        "bytes": 9.7073675
+      },
+      "samples": [
+        {
+          "method": "zlib",
+          "round": 0,
+          "ms": 153.529235,
+          "minor_faults": 21167
+        },
+        {
+          "method": "pinned",
+          "round": 0,
+          "ms": 60.550773,
+          "minor_faults": 16385
+        },
+        {
+          "method": "bytes",
+          "round": 0,
+          "ms": 8.975803,
+          "minor_faults": 557
+        },
+        {
+          "method": "zlib",
+          "round": 1,
+          "ms": 154.049886,
+          "minor_faults": 21167
+        },
+        {
+          "method": "bytes",
+          "round": 1,
+          "ms": 9.434488,
+          "minor_faults": 553
+        },
+        {
+          "method": "pinned",
+          "round": 1,
+          "ms": 59.158007,
+          "minor_faults": 16385
+        },
+        {
+          "method": "pinned",
+          "round": 2,
+          "ms": 59.958365,
+          "minor_faults": 16385
+        },
+        {
+          "method": "zlib",
+          "round": 2,
+          "ms": 154.124107,
+          "minor_faults": 21167
+        },
+        {
+          "method": "bytes",
+          "round": 2,
+          "ms": 9.012121,
+          "minor_faults": 553
+        },
+        {
+          "method": "pinned",
+          "round": 3,
+          "ms": 60.129248,
+          "minor_faults": 16385
+        },
+        {
+          "method": "bytes",
+          "round": 3,
+          "ms": 9.50469,
+          "minor_faults": 554
+        },
+        {
+          "method": "zlib",
+          "round": 3,
+          "ms": 153.942674,
+          "minor_faults": 21167
+        },
+        {
+          "method": "bytes",
+          "round": 4,
+          "ms": 9.009356,
+          "minor_faults": 554
+        },
+        {
+          "method": "zlib",
+          "round": 4,
+          "ms": 154.468396,
+          "minor_faults": 21167
+        },
+        {
+          "method": "pinned",
+          "round": 4,
+          "ms": 59.32893,
+          "minor_faults": 16385
+        },
+        {
+          "method": "bytes",
+          "round": 5,
+          "ms": 9.042248,
+          "minor_faults": 554
+        },
+        {
+          "method": "pinned",
+          "round": 5,
+          "ms": 59.301137,
+          "minor_faults": 16385
+        },
+        {
+          "method": "zlib",
+          "round": 5,
+          "ms": 154.886355,
+          "minor_faults": 21167
+        },
+        {
+          "method": "zlib",
+          "round": 6,
+          "ms": 154.187827,
+          "minor_faults": 21167
+        },
+        {
+          "method": "pinned",
+          "round": 6,
+          "ms": 64.470203,
+          "minor_faults": 16385
+        },
+        {
+          "method": "bytes",
+          "round": 6,
+          "ms": 10.264593,
+          "minor_faults": 558
+        },
+        {
+          "method": "zlib",
+          "round": 7,
+          "ms": 154.425176,
+          "minor_faults": 21167
+        },
+        {
+          "method": "bytes",
+          "round": 7,
+          "ms": 9.897581,
+          "minor_faults": 555
+        },
+        {
+          "method": "pinned",
+          "round": 7,
+          "ms": 58.502532,
+          "minor_faults": 16385
+        },
+        {
+          "method": "pinned",
+          "round": 8,
+          "ms": 59.199486,
+          "minor_faults": 16385
+        },
+        {
+          "method": "zlib",
+          "round": 8,
+          "ms": 154.350765,
+          "minor_faults": 21167
+        },
+        {
+          "method": "bytes",
+          "round": 8,
+          "ms": 9.750444,
+          "minor_faults": 555
+        },
+        {
+          "method": "pinned",
+          "round": 9,
+          "ms": 59.562149,
+          "minor_faults": 16385
+        },
+        {
+          "method": "bytes",
+          "round": 9,
+          "ms": 9.188313,
+          "minor_faults": 553
+        },
+        {
+          "method": "zlib",
+          "round": 9,
+          "ms": 153.834241,
+          "minor_faults": 21167
+        },
+        {
+          "method": "bytes",
+          "round": 10,
+          "ms": 10.31641,
+          "minor_faults": 554
+        },
+        {
+          "method": "zlib",
+          "round": 10,
+          "ms": 155.693497,
+          "minor_faults": 21167
+        },
+        {
+          "method": "pinned",
+          "round": 10,
+          "ms": 61.305577,
+          "minor_faults": 16385
+        },
+        {
+          "method": "bytes",
+          "round": 11,
+          "ms": 9.664291,
+          "minor_faults": 555
+        },
+        {
+          "method": "pinned",
+          "round": 11,
+          "ms": 63.681867,
+          "minor_faults": 16385
+        },
+        {
+          "method": "zlib",
+          "round": 11,
+          "ms": 154.290663,
+          "minor_faults": 21167
+        },
+        {
+          "method": "zlib",
+          "round": 12,
+          "ms": 154.100935,
+          "minor_faults": 21167
+        },
+        {
+          "method": "pinned",
+          "round": 12,
+          "ms": 60.584678,
+          "minor_faults": 16385
+        },
+        {
+          "method": "bytes",
+          "round": 12,
+          "ms": 10.144467,
+          "minor_faults": 553
+        },
+        {
+          "method": "zlib",
+          "round": 13,
+          "ms": 154.027236,
+          "minor_faults": 21167
+        },
+        {
+          "method": "bytes",
+          "round": 13,
+          "ms": 9.240813,
+          "minor_faults": 553
+        },
+        {
+          "method": "pinned",
+          "round": 13,
+          "ms": 59.385767,
+          "minor_faults": 16385
+        },
+        {
+          "method": "pinned",
+          "round": 14,
+          "ms": 59.274908,
+          "minor_faults": 16385
+        },
+        {
+          "method": "zlib",
+          "round": 14,
+          "ms": 162.517475,
+          "minor_faults": 21167
+        },
+        {
+          "method": "bytes",
+          "round": 14,
+          "ms": 10.208046,
+          "minor_faults": 555
+        },
+        {
+          "method": "pinned",
+          "round": 15,
+          "ms": 59.02649,
+          "minor_faults": 16387
+        },
+        {
+          "method": "bytes",
+          "round": 15,
+          "ms": 9.913662,
+          "minor_faults": 556
+        },
+        {
+          "method": "zlib",
+          "round": 15,
+          "ms": 153.428628,
+          "minor_faults": 21167
+        },
+        {
+          "method": "bytes",
+          "round": 16,
+          "ms": 10.132434,
+          "minor_faults": 556
+        },
+        {
+          "method": "zlib",
+          "round": 16,
+          "ms": 153.428698,
+          "minor_faults": 21167
+        },
+        {
+          "method": "pinned",
+          "round": 16,
+          "ms": 60.240709,
+          "minor_faults": 16385
+        },
+        {
+          "method": "bytes",
+          "round": 17,
+          "ms": 10.089182,
+          "minor_faults": 558
+        },
+        {
+          "method": "pinned",
+          "round": 17,
+          "ms": 59.218973,
+          "minor_faults": 16385
+        },
+        {
+          "method": "zlib",
+          "round": 17,
+          "ms": 153.421795,
+          "minor_faults": 21167
+        }
+      ]
+    },
+    {
+      "workload": "zeros",
+      "size": 67108864,
+      "producer": "zlib-6",
+      "stream_bytes": 65238,
+      "index_bytes": 0,
+      "sha256": "1d2eca6d790a9d26a8f807b9f370da1c871cfc5349a227388adbd81bba6333a5",
+      "cold_median_ms": 9.525159,
+      "cold_samples": [
+        {
+          "method": "bytes",
+          "round": 0,
+          "ms": 9.601523,
+          "minor_faults": 557
+        },
+        {
+          "method": "bytes",
+          "round": 1,
+          "ms": 10.086968,
+          "minor_faults": 560
+        },
+        {
+          "method": "bytes",
+          "round": 2,
+          "ms": 9.011992,
+          "minor_faults": 556
+        },
+        {
+          "method": "bytes",
+          "round": 3,
+          "ms": 10.375211,
+          "minor_faults": 555
+        },
+        {
+          "method": "bytes",
+          "round": 4,
+          "ms": 9.378523,
+          "minor_faults": 556
+        },
+        {
+          "method": "bytes",
+          "round": 5,
+          "ms": 9.448795,
+          "minor_faults": 561
+        }
+      ],
+      "median_ms": {
+        "zlib": 301.9998965,
+        "pinned": 56.533711,
+        "bytes": 6.542481
+      },
+      "samples": [
+        {
+          "method": "zlib",
+          "round": 0,
+          "ms": 301.65997,
+          "minor_faults": 32655
+        },
+        {
+          "method": "pinned",
+          "round": 0,
+          "ms": 56.576401,
+          "minor_faults": 16385
+        },
+        {
+          "method": "bytes",
+          "round": 0,
+          "ms": 6.538658,
+          "minor_faults": 556
+        },
+        {
+          "method": "zlib",
+          "round": 1,
+          "ms": 301.087129,
+          "minor_faults": 32655
+        },
+        {
+          "method": "bytes",
+          "round": 1,
+          "ms": 6.5875,
+          "minor_faults": 557
+        },
+        {
+          "method": "pinned",
+          "round": 1,
+          "ms": 56.592301,
+          "minor_faults": 16385
+        },
+        {
+          "method": "pinned",
+          "round": 2,
+          "ms": 56.894441,
+          "minor_faults": 16385
+        },
+        {
+          "method": "zlib",
+          "round": 2,
+          "ms": 301.535155,
+          "minor_faults": 32655
+        },
+        {
+          "method": "bytes",
+          "round": 2,
+          "ms": 6.805521,
+          "minor_faults": 554
+        },
+        {
+          "method": "pinned",
+          "round": 3,
+          "ms": 56.14636,
+          "minor_faults": 16385
+        },
+        {
+          "method": "bytes",
+          "round": 3,
+          "ms": 6.578423,
+          "minor_faults": 558
+        },
+        {
+          "method": "zlib",
+          "round": 3,
+          "ms": 301.774447,
+          "minor_faults": 32655
+        },
+        {
+          "method": "bytes",
+          "round": 4,
+          "ms": 6.543728,
+          "minor_faults": 557
+        },
+        {
+          "method": "zlib",
+          "round": 4,
+          "ms": 302.090674,
+          "minor_faults": 32655
+        },
+        {
+          "method": "pinned",
+          "round": 4,
+          "ms": 56.660991,
+          "minor_faults": 16385
+        },
+        {
+          "method": "bytes",
+          "round": 5,
+          "ms": 6.57663,
+          "minor_faults": 555
+        },
+        {
+          "method": "pinned",
+          "round": 5,
+          "ms": 56.027627,
+          "minor_faults": 16385
+        },
+        {
+          "method": "zlib",
+          "round": 5,
+          "ms": 301.45726,
+          "minor_faults": 32655
+        },
+        {
+          "method": "zlib",
+          "round": 6,
+          "ms": 301.544103,
+          "minor_faults": 32655
+        },
+        {
+          "method": "pinned",
+          "round": 6,
+          "ms": 56.157432,
+          "minor_faults": 16385
+        },
+        {
+          "method": "bytes",
+          "round": 6,
+          "ms": 6.342018,
+          "minor_faults": 554
+        },
+        {
+          "method": "zlib",
+          "round": 7,
+          "ms": 302.069336,
+          "minor_faults": 32655
+        },
+        {
+          "method": "bytes",
+          "round": 7,
+          "ms": 6.496208,
+          "minor_faults": 554
+        },
+        {
+          "method": "pinned",
+          "round": 7,
+          "ms": 56.340878,
+          "minor_faults": 16385
+        },
+        {
+          "method": "pinned",
+          "round": 8,
+          "ms": 56.968561,
+          "minor_faults": 16385
+        },
+        {
+          "method": "zlib",
+          "round": 8,
+          "ms": 302.44821,
+          "minor_faults": 32655
+        },
+        {
+          "method": "bytes",
+          "round": 8,
+          "ms": 6.509573,
+          "minor_faults": 554
+        },
+        {
+          "method": "pinned",
+          "round": 9,
+          "ms": 55.901369,
+          "minor_faults": 16385
+        },
+        {
+          "method": "bytes",
+          "round": 9,
+          "ms": 6.463477,
+          "minor_faults": 556
+        },
+        {
+          "method": "zlib",
+          "round": 9,
+          "ms": 302.277248,
+          "minor_faults": 32655
+        },
+        {
+          "method": "bytes",
+          "round": 10,
+          "ms": 6.364921,
+          "minor_faults": 552
+        },
+        {
+          "method": "zlib",
+          "round": 10,
+          "ms": 302.690989,
+          "minor_faults": 32655
+        },
+        {
+          "method": "pinned",
+          "round": 10,
+          "ms": 56.491021,
+          "minor_faults": 16385
+        },
+        {
+          "method": "bytes",
+          "round": 11,
+          "ms": 6.533439,
+          "minor_faults": 553
+        },
+        {
+          "method": "pinned",
+          "round": 11,
+          "ms": 55.892002,
+          "minor_faults": 16385
+        },
+        {
+          "method": "zlib",
+          "round": 11,
+          "ms": 301.957345,
+          "minor_faults": 32655
+        },
+        {
+          "method": "zlib",
+          "round": 12,
+          "ms": 302.042448,
+          "minor_faults": 32655
+        },
+        {
+          "method": "pinned",
+          "round": 12,
+          "ms": 57.004179,
+          "minor_faults": 16386
+        },
+        {
+          "method": "bytes",
+          "round": 12,
+          "ms": 6.455041,
+          "minor_faults": 557
+        },
+        {
+          "method": "zlib",
+          "round": 13,
+          "ms": 302.863185,
+          "minor_faults": 32655
+        },
+        {
+          "method": "bytes",
+          "round": 13,
+          "ms": 7.050884,
+          "minor_faults": 554
+        },
+        {
+          "method": "pinned",
+          "round": 13,
+          "ms": 57.203765,
+          "minor_faults": 16385
+        },
+        {
+          "method": "pinned",
+          "round": 14,
+          "ms": 57.687177,
+          "minor_faults": 16385
+        },
+        {
+          "method": "zlib",
+          "round": 14,
+          "ms": 303.072961,
+          "minor_faults": 32655
+        },
+        {
+          "method": "bytes",
+          "round": 14,
+          "ms": 6.867869,
+          "minor_faults": 556
+        },
+        {
+          "method": "pinned",
+          "round": 15,
+          "ms": 55.949661,
+          "minor_faults": 16385
+        },
+        {
+          "method": "bytes",
+          "round": 15,
+          "ms": 6.837802,
+          "minor_faults": 554
+        },
+        {
+          "method": "zlib",
+          "round": 15,
+          "ms": 301.4543,
+          "minor_faults": 32655
+        },
+        {
+          "method": "bytes",
+          "round": 16,
+          "ms": 6.649207,
+          "minor_faults": 556
+        },
+        {
+          "method": "zlib",
+          "round": 16,
+          "ms": 302.208963,
+          "minor_faults": 32655
+        },
+        {
+          "method": "pinned",
+          "round": 16,
+          "ms": 56.991836,
+          "minor_faults": 16385
+        },
+        {
+          "method": "bytes",
+          "round": 17,
+          "ms": 6.541234,
+          "minor_faults": 554
+        },
+        {
+          "method": "pinned",
+          "round": 17,
+          "ms": 56.308247,
+          "minor_faults": 16385
+        },
+        {
+          "method": "zlib",
+          "round": 17,
+          "ms": 301.891426,
+          "minor_faults": 32655
+        }
+      ]
+    },
+    {
+      "workload": "random",
+      "size": 67108864,
+      "producer": "zlib-6",
+      "stream_bytes": 67129345,
+      "index_bytes": 0,
+      "sha256": "e60a454e66dd1c904b1ff7186123e0b1649229e21da3959e99110545a474bdbc",
+      "cold_median_ms": 11.8103985,
+      "cold_samples": [
+        {
+          "method": "bytes",
+          "round": 0,
+          "ms": 12.230701,
+          "minor_faults": 560
+        },
+        {
+          "method": "bytes",
+          "round": 1,
+          "ms": 11.680534,
+          "minor_faults": 560
+        },
+        {
+          "method": "bytes",
+          "round": 2,
+          "ms": 11.533156,
+          "minor_faults": 557
+        },
+        {
+          "method": "bytes",
+          "round": 3,
+          "ms": 11.940263,
+          "minor_faults": 564
+        },
+        {
+          "method": "bytes",
+          "round": 4,
+          "ms": 12.224859,
+          "minor_faults": 558
+        },
+        {
+          "method": "bytes",
+          "round": 5,
+          "ms": 11.509942,
+          "minor_faults": 561
+        }
+      ],
+      "median_ms": {
+        "zlib": 131.060282,
+        "pinned": 62.870841999999996,
+        "bytes": 9.1534385
+      },
+      "samples": [
+        {
+          "method": "zlib",
+          "round": 0,
+          "ms": 127.876448,
+          "minor_faults": 32655
+        },
+        {
+          "method": "pinned",
+          "round": 0,
+          "ms": 62.668811,
+          "minor_faults": 16385
+        },
+        {
+          "method": "bytes",
+          "round": 0,
+          "ms": 9.039824,
+          "minor_faults": 556
+        },
+        {
+          "method": "zlib",
+          "round": 1,
+          "ms": 128.255834,
+          "minor_faults": 32655
+        },
+        {
+          "method": "bytes",
+          "round": 1,
+          "ms": 8.95264,
+          "minor_faults": 553
+        },
+        {
+          "method": "pinned",
+          "round": 1,
+          "ms": 64.961995,
+          "minor_faults": 16385
+        },
+        {
+          "method": "pinned",
+          "round": 2,
+          "ms": 64.231417,
+          "minor_faults": 16385
+        },
+        {
+          "method": "zlib",
+          "round": 2,
+          "ms": 134.103129,
+          "minor_faults": 32655
+        },
+        {
+          "method": "bytes",
+          "round": 2,
+          "ms": 9.132128,
+          "minor_faults": 555
+        },
+        {
+          "method": "pinned",
+          "round": 3,
+          "ms": 62.637172,
+          "minor_faults": 16385
+        },
+        {
+          "method": "bytes",
+          "round": 3,
+          "ms": 9.174749,
+          "minor_faults": 557
+        },
+        {
+          "method": "zlib",
+          "round": 3,
+          "ms": 129.919671,
+          "minor_faults": 32655
+        },
+        {
+          "method": "bytes",
+          "round": 4,
+          "ms": 9.578169,
+          "minor_faults": 555
+        },
+        {
+          "method": "zlib",
+          "round": 4,
+          "ms": 132.293247,
+          "minor_faults": 32655
+        },
+        {
+          "method": "pinned",
+          "round": 4,
+          "ms": 62.757939,
+          "minor_faults": 16385
+        },
+        {
+          "method": "bytes",
+          "round": 5,
+          "ms": 8.593473,
+          "minor_faults": 555
+        },
+        {
+          "method": "pinned",
+          "round": 5,
+          "ms": 62.230245,
+          "minor_faults": 16385
+        },
+        {
+          "method": "zlib",
+          "round": 5,
+          "ms": 131.386476,
+          "minor_faults": 32655
+        },
+        {
+          "method": "zlib",
+          "round": 6,
+          "ms": 132.156639,
+          "minor_faults": 32655
+        },
+        {
+          "method": "pinned",
+          "round": 6,
+          "ms": 62.749974,
+          "minor_faults": 16385
+        },
+        {
+          "method": "bytes",
+          "round": 6,
+          "ms": 9.019096,
+          "minor_faults": 556
+        },
+        {
+          "method": "zlib",
+          "round": 7,
+          "ms": 130.674655,
+          "minor_faults": 32655
+        },
+        {
+          "method": "bytes",
+          "round": 7,
+          "ms": 10.346568,
+          "minor_faults": 554
+        },
+        {
+          "method": "pinned",
+          "round": 7,
+          "ms": 64.648604,
+          "minor_faults": 16385
+        },
+        {
+          "method": "pinned",
+          "round": 8,
+          "ms": 64.064794,
+          "minor_faults": 16385
+        },
+        {
+          "method": "zlib",
+          "round": 8,
+          "ms": 130.92145,
+          "minor_faults": 32655
+        },
+        {
+          "method": "bytes",
+          "round": 8,
+          "ms": 9.364296,
+          "minor_faults": 556
+        },
+        {
+          "method": "pinned",
+          "round": 9,
+          "ms": 62.404452,
+          "minor_faults": 16385
+        },
+        {
+          "method": "bytes",
+          "round": 9,
+          "ms": 9.956283,
+          "minor_faults": 555
+        },
+        {
+          "method": "zlib",
+          "round": 9,
+          "ms": 133.075151,
+          "minor_faults": 32655
+        },
+        {
+          "method": "bytes",
+          "round": 10,
+          "ms": 8.735029,
+          "minor_faults": 555
+        },
+        {
+          "method": "zlib",
+          "round": 10,
+          "ms": 131.199114,
+          "minor_faults": 32655
+        },
+        {
+          "method": "pinned",
+          "round": 10,
+          "ms": 62.722342,
+          "minor_faults": 16385
+        },
+        {
+          "method": "bytes",
+          "round": 11,
+          "ms": 9.237267,
+          "minor_faults": 554
+        },
+        {
+          "method": "pinned",
+          "round": 11,
+          "ms": 64.093989,
+          "minor_faults": 16385
+        },
+        {
+          "method": "zlib",
+          "round": 11,
+          "ms": 131.805008,
+          "minor_faults": 32655
+        },
+        {
+          "method": "zlib",
+          "round": 12,
+          "ms": 131.64764,
+          "minor_faults": 32655
+        },
+        {
+          "method": "pinned",
+          "round": 12,
+          "ms": 62.364418,
+          "minor_faults": 16385
+        },
+        {
+          "method": "bytes",
+          "round": 12,
+          "ms": 8.940116,
+          "minor_faults": 552
+        },
+        {
+          "method": "zlib",
+          "round": 13,
+          "ms": 133.147007,
+          "minor_faults": 32655
+        },
+        {
+          "method": "bytes",
+          "round": 13,
+          "ms": 9.053801,
+          "minor_faults": 555
+        },
+        {
+          "method": "pinned",
+          "round": 13,
+          "ms": 63.153816,
+          "minor_faults": 16385
+        },
+        {
+          "method": "pinned",
+          "round": 14,
+          "ms": 62.580025,
+          "minor_faults": 16385
+        },
+        {
+          "method": "zlib",
+          "round": 14,
+          "ms": 130.030621,
+          "minor_faults": 32655
+        },
+        {
+          "method": "bytes",
+          "round": 14,
+          "ms": 9.431723,
+          "minor_faults": 555
+        },
+        {
+          "method": "pinned",
+          "round": 15,
+          "ms": 62.983745,
+          "minor_faults": 16385
+        },
+        {
+          "method": "bytes",
+          "round": 15,
+          "ms": 9.116058,
+          "minor_faults": 553
+        },
+        {
+          "method": "zlib",
+          "round": 15,
+          "ms": 130.163633,
+          "minor_faults": 32655
+        },
+        {
+          "method": "bytes",
+          "round": 16,
+          "ms": 9.923821,
+          "minor_faults": 556
+        },
+        {
+          "method": "zlib",
+          "round": 16,
+          "ms": 129.684079,
+          "minor_faults": 32655
+        },
+        {
+          "method": "pinned",
+          "round": 16,
+          "ms": 63.092511,
+          "minor_faults": 16385
+        },
+        {
+          "method": "bytes",
+          "round": 17,
+          "ms": 9.252235,
+          "minor_faults": 558
+        },
+        {
+          "method": "pinned",
+          "round": 17,
+          "ms": 63.031476,
+          "minor_faults": 16385
+        },
+        {
+          "method": "zlib",
+          "round": 17,
+          "ms": 129.090489,
+          "minor_faults": 32655
+        }
+      ]
+    },
+    {
+      "workload": "float32",
+      "size": 67108864,
+      "producer": "cuda-zlib",
+      "stream_bytes": 62162362,
+      "index_bytes": 8200,
+      "sha256": "95bc272e46d31ebe8c01507c06cfcd230f5e840dbcb251c7ef8ae2d11bbbd071",
+      "cold_median_ms": 12.602422,
+      "cold_samples": [
+        {
+          "method": "bytes",
+          "round": 0,
+          "ms": 19.113619,
+          "minor_faults": 558
+        },
+        {
+          "method": "bytes",
+          "round": 1,
+          "ms": 12.281286,
+          "minor_faults": 558
+        },
+        {
+          "method": "bytes",
+          "round": 2,
+          "ms": 12.199362,
+          "minor_faults": 558
+        },
+        {
+          "method": "bytes",
+          "round": 3,
+          "ms": 12.871029,
+          "minor_faults": 556
+        },
+        {
+          "method": "bytes",
+          "round": 4,
+          "ms": 12.823058,
+          "minor_faults": 560
+        },
+        {
+          "method": "bytes",
+          "round": 5,
+          "ms": 12.381786,
+          "minor_faults": 559
+        }
+      ],
+      "median_ms": {
+        "zlib": 461.2092175,
+        "pinned": 63.0757905,
+        "bytes": 10.814496
+      },
+      "samples": [
+        {
+          "method": "zlib",
+          "round": 0,
+          "ms": 461.681022,
+          "minor_faults": 32655
+        },
+        {
+          "method": "pinned",
+          "round": 0,
+          "ms": 63.315763,
+          "minor_faults": 16385
+        },
+        {
+          "method": "bytes",
+          "round": 0,
+          "ms": 10.545313,
+          "minor_faults": 557
+        },
+        {
+          "method": "zlib",
+          "round": 1,
+          "ms": 460.707759,
+          "minor_faults": 32655
+        },
+        {
+          "method": "bytes",
+          "round": 1,
+          "ms": 10.786408,
+          "minor_faults": 553
+        },
+        {
+          "method": "pinned",
+          "round": 1,
+          "ms": 63.018211,
+          "minor_faults": 16385
+        },
+        {
+          "method": "pinned",
+          "round": 2,
+          "ms": 63.084045,
+          "minor_faults": 16385
+        },
+        {
+          "method": "zlib",
+          "round": 2,
+          "ms": 461.097715,
+          "minor_faults": 32655
+        },
+        {
+          "method": "bytes",
+          "round": 2,
+          "ms": 10.557216,
+          "minor_faults": 556
+        },
+        {
+          "method": "pinned",
+          "round": 3,
+          "ms": 62.455641,
+          "minor_faults": 16385
+        },
+        {
+          "method": "bytes",
+          "round": 3,
+          "ms": 11.007144,
+          "minor_faults": 557
+        },
+        {
+          "method": "zlib",
+          "round": 3,
+          "ms": 461.019178,
+          "minor_faults": 32655
+        },
+        {
+          "method": "bytes",
+          "round": 4,
+          "ms": 11.428549,
+          "minor_faults": 557
+        },
+        {
+          "method": "zlib",
+          "round": 4,
+          "ms": 462.335471,
+          "minor_faults": 32655
+        },
+        {
+          "method": "pinned",
+          "round": 4,
+          "ms": 63.195486,
+          "minor_faults": 16385
+        },
+        {
+          "method": "bytes",
+          "round": 5,
+          "ms": 10.842584,
+          "minor_faults": 556
+        },
+        {
+          "method": "pinned",
+          "round": 5,
+          "ms": 62.629469,
+          "minor_faults": 16385
+        },
+        {
+          "method": "zlib",
+          "round": 5,
+          "ms": 461.906203,
+          "minor_faults": 32655
+        },
+        {
+          "method": "zlib",
+          "round": 6,
+          "ms": 462.387512,
+          "minor_faults": 32655
+        },
+        {
+          "method": "pinned",
+          "round": 6,
+          "ms": 63.425841,
+          "minor_faults": 16385
+        },
+        {
+          "method": "bytes",
+          "round": 6,
+          "ms": 10.455905,
+          "minor_faults": 553
+        },
+        {
+          "method": "zlib",
+          "round": 7,
+          "ms": 459.88304,
+          "minor_faults": 32655
+        },
+        {
+          "method": "bytes",
+          "round": 7,
+          "ms": 10.451947,
+          "minor_faults": 553
+        },
+        {
+          "method": "pinned",
+          "round": 7,
+          "ms": 63.067536,
+          "minor_faults": 16385
+        },
+        {
+          "method": "pinned",
+          "round": 8,
+          "ms": 63.27705,
+          "minor_faults": 16385
+        },
+        {
+          "method": "zlib",
+          "round": 8,
+          "ms": 462.738907,
+          "minor_faults": 32655
+        },
+        {
+          "method": "bytes",
+          "round": 8,
+          "ms": 10.934968,
+          "minor_faults": 553
+        },
+        {
+          "method": "pinned",
+          "round": 9,
+          "ms": 62.812565,
+          "minor_faults": 16385
+        },
+        {
+          "method": "bytes",
+          "round": 9,
+          "ms": 10.367098,
+          "minor_faults": 554
+        },
+        {
+          "method": "zlib",
+          "round": 9,
+          "ms": 461.57343,
+          "minor_faults": 32655
+        },
+        {
+          "method": "bytes",
+          "round": 10,
+          "ms": 10.706397,
+          "minor_faults": 558
+        },
+        {
+          "method": "zlib",
+          "round": 10,
+          "ms": 460.776458,
+          "minor_faults": 32655
+        },
+        {
+          "method": "pinned",
+          "round": 10,
+          "ms": 63.293812,
+          "minor_faults": 16385
+        },
+        {
+          "method": "bytes",
+          "round": 11,
+          "ms": 11.892403,
+          "minor_faults": 558
+        },
+        {
+          "method": "pinned",
+          "round": 11,
+          "ms": 62.025832,
+          "minor_faults": 16385
+        },
+        {
+          "method": "zlib",
+          "round": 11,
+          "ms": 460.768435,
+          "minor_faults": 32655
+        },
+        {
+          "method": "zlib",
+          "round": 12,
+          "ms": 462.030274,
+          "minor_faults": 32655
+        },
+        {
+          "method": "pinned",
+          "round": 12,
+          "ms": 63.433786,
+          "minor_faults": 16385
+        },
+        {
+          "method": "bytes",
+          "round": 12,
+          "ms": 10.915652,
+          "minor_faults": 555
+        },
+        {
+          "method": "zlib",
+          "round": 13,
+          "ms": 460.69062,
+          "minor_faults": 32655
+        },
+        {
+          "method": "bytes",
+          "round": 13,
+          "ms": 10.427672,
+          "minor_faults": 554
+        },
+        {
+          "method": "pinned",
+          "round": 13,
+          "ms": 63.165801,
+          "minor_faults": 16385
+        },
+        {
+          "method": "pinned",
+          "round": 14,
+          "ms": 62.940316,
+          "minor_faults": 16385
+        },
+        {
+          "method": "zlib",
+          "round": 14,
+          "ms": 461.014772,
+          "minor_faults": 32655
+        },
+        {
+          "method": "bytes",
+          "round": 14,
+          "ms": 12.809643,
+          "minor_faults": 557
+        },
+        {
+          "method": "pinned",
+          "round": 15,
+          "ms": 62.964803,
+          "minor_faults": 16385
+        },
+        {
+          "method": "bytes",
+          "round": 15,
+          "ms": 11.490486,
+          "minor_faults": 553
+        },
+        {
+          "method": "zlib",
+          "round": 15,
+          "ms": 461.32072,
+          "minor_faults": 32655
+        },
+        {
+          "method": "bytes",
+          "round": 16,
+          "ms": 10.424125,
+          "minor_faults": 554
+        },
+        {
+          "method": "zlib",
+          "round": 16,
+          "ms": 460.199908,
+          "minor_faults": 32655
+        },
+        {
+          "method": "pinned",
+          "round": 16,
+          "ms": 63.523346,
+          "minor_faults": 16385
+        },
+        {
+          "method": "bytes",
+          "round": 17,
+          "ms": 10.959595,
+          "minor_faults": 552
+        },
+        {
+          "method": "pinned",
+          "round": 17,
+          "ms": 62.584846,
+          "minor_faults": 16386
+        },
+        {
+          "method": "zlib",
+          "round": 17,
+          "ms": 461.40973,
+          "minor_faults": 32655
+        }
+      ]
+    },
+    {
+      "workload": "uint32",
+      "size": 67108864,
+      "producer": "cuda-zlib",
+      "stream_bytes": 23233621,
+      "index_bytes": 8200,
+      "sha256": "b9a773e07a84a228107ca985eec60852a2ec11b9e2d1d4518e7eaafea89f068f",
+      "cold_median_ms": 9.6604005,
+      "cold_samples": [
+        {
+          "method": "bytes",
+          "round": 0,
+          "ms": 11.840677,
+          "minor_faults": 558
+        },
+        {
+          "method": "bytes",
+          "round": 1,
+          "ms": 10.07114,
+          "minor_faults": 559
+        },
+        {
+          "method": "bytes",
+          "round": 2,
+          "ms": 9.671005,
+          "minor_faults": 559
+        },
+        {
+          "method": "bytes",
+          "round": 3,
+          "ms": 9.511424,
+          "minor_faults": 557
+        },
+        {
+          "method": "bytes",
+          "round": 4,
+          "ms": 9.649796,
+          "minor_faults": 559
+        },
+        {
+          "method": "bytes",
+          "round": 5,
+          "ms": 9.600472,
+          "minor_faults": 557
+        }
+      ],
+      "median_ms": {
+        "zlib": 345.46032,
+        "pinned": 57.7832495,
+        "bytes": 7.7961655
+      },
+      "samples": [
+        {
+          "method": "zlib",
+          "round": 0,
+          "ms": 345.856412,
+          "minor_faults": 32655
+        },
+        {
+          "method": "pinned",
+          "round": 0,
+          "ms": 57.567778,
+          "minor_faults": 16385
+        },
+        {
+          "method": "bytes",
+          "round": 0,
+          "ms": 7.65847,
+          "minor_faults": 556
+        },
+        {
+          "method": "zlib",
+          "round": 1,
+          "ms": 345.239158,
+          "minor_faults": 32655
+        },
+        {
+          "method": "bytes",
+          "round": 1,
+          "ms": 7.790069,
+          "minor_faults": 554
+        },
+        {
+          "method": "pinned",
+          "round": 1,
+          "ms": 57.544774,
+          "minor_faults": 16385
+        },
+        {
+          "method": "pinned",
+          "round": 2,
+          "ms": 58.169922,
+          "minor_faults": 16385
+        },
+        {
+          "method": "zlib",
+          "round": 2,
+          "ms": 346.445174,
+          "minor_faults": 32655
+        },
+        {
+          "method": "bytes",
+          "round": 2,
+          "ms": 8.073894,
+          "minor_faults": 557
+        },
+        {
+          "method": "pinned",
+          "round": 3,
+          "ms": 57.777753,
+          "minor_faults": 16385
+        },
+        {
+          "method": "bytes",
+          "round": 3,
+          "ms": 8.260456,
+          "minor_faults": 555
+        },
+        {
+          "method": "zlib",
+          "round": 3,
+          "ms": 344.861367,
+          "minor_faults": 32655
+        },
+        {
+          "method": "bytes",
+          "round": 4,
+          "ms": 8.109121,
+          "minor_faults": 554
+        },
+        {
+          "method": "zlib",
+          "round": 4,
+          "ms": 345.234993,
+          "minor_faults": 32655
+        },
+        {
+          "method": "pinned",
+          "round": 4,
+          "ms": 57.781461,
+          "minor_faults": 16385
+        },
+        {
+          "method": "bytes",
+          "round": 5,
+          "ms": 7.61066,
+          "minor_faults": 553
+        },
+        {
+          "method": "pinned",
+          "round": 5,
+          "ms": 57.704476,
+          "minor_faults": 16385
+        },
+        {
+          "method": "zlib",
+          "round": 5,
+          "ms": 347.077297,
+          "minor_faults": 32655
+        },
+        {
+          "method": "zlib",
+          "round": 6,
+          "ms": 346.614024,
+          "minor_faults": 32655
+        },
+        {
+          "method": "pinned",
+          "round": 6,
+          "ms": 58.141771,
+          "minor_faults": 16385
+        },
+        {
+          "method": "bytes",
+          "round": 6,
+          "ms": 8.1298,
+          "minor_faults": 556
+        },
+        {
+          "method": "zlib",
+          "round": 7,
+          "ms": 346.535697,
+          "minor_faults": 32655
+        },
+        {
+          "method": "bytes",
+          "round": 7,
+          "ms": 7.61593,
+          "minor_faults": 557
+        },
+        {
+          "method": "pinned",
+          "round": 7,
+          "ms": 57.785038,
+          "minor_faults": 16385
+        },
+        {
+          "method": "pinned",
+          "round": 8,
+          "ms": 57.831134,
+          "minor_faults": 16385
+        },
+        {
+          "method": "zlib",
+          "round": 8,
+          "ms": 346.195747,
+          "minor_faults": 32655
+        },
+        {
+          "method": "bytes",
+          "round": 8,
+          "ms": 8.354513,
+          "minor_faults": 557
+        },
+        {
+          "method": "pinned",
+          "round": 9,
+          "ms": 57.720426,
+          "minor_faults": 16385
+        },
+        {
+          "method": "bytes",
+          "round": 9,
+          "ms": 7.709897,
+          "minor_faults": 555
+        },
+        {
+          "method": "zlib",
+          "round": 9,
+          "ms": 346.910094,
+          "minor_faults": 32655
+        },
+        {
+          "method": "bytes",
+          "round": 10,
+          "ms": 7.605461,
+          "minor_faults": 554
+        },
+        {
+          "method": "zlib",
+          "round": 10,
+          "ms": 345.096255,
+          "minor_faults": 32655
+        },
+        {
+          "method": "pinned",
+          "round": 10,
+          "ms": 58.378737,
+          "minor_faults": 16385
+        },
+        {
+          "method": "bytes",
+          "round": 11,
+          "ms": 7.841005,
+          "minor_faults": 555
+        },
+        {
+          "method": "pinned",
+          "round": 11,
+          "ms": 57.158367,
+          "minor_faults": 16385
+        },
+        {
+          "method": "zlib",
+          "round": 11,
+          "ms": 346.379896,
+          "minor_faults": 32655
+        },
+        {
+          "method": "zlib",
+          "round": 12,
+          "ms": 345.344034,
+          "minor_faults": 32655
+        },
+        {
+          "method": "pinned",
+          "round": 12,
+          "ms": 57.699306,
+          "minor_faults": 16385
+        },
+        {
+          "method": "bytes",
+          "round": 12,
+          "ms": 7.440089,
+          "minor_faults": 553
+        },
+        {
+          "method": "zlib",
+          "round": 13,
+          "ms": 345.190736,
+          "minor_faults": 32655
+        },
+        {
+          "method": "bytes",
+          "round": 13,
+          "ms": 7.673018,
+          "minor_faults": 557
+        },
+        {
+          "method": "pinned",
+          "round": 13,
+          "ms": 57.510781,
+          "minor_faults": 16385
+        },
+        {
+          "method": "pinned",
+          "round": 14,
+          "ms": 58.573185,
+          "minor_faults": 16385
+        },
+        {
+          "method": "zlib",
+          "round": 14,
+          "ms": 345.504498,
+          "minor_faults": 32655
+        },
+        {
+          "method": "bytes",
+          "round": 14,
+          "ms": 7.762607,
+          "minor_faults": 558
+        },
+        {
+          "method": "pinned",
+          "round": 15,
+          "ms": 58.254193,
+          "minor_faults": 16385
+        },
+        {
+          "method": "bytes",
+          "round": 15,
+          "ms": 7.906458,
+          "minor_faults": 556
+        },
+        {
+          "method": "zlib",
+          "round": 15,
+          "ms": 345.416142,
+          "minor_faults": 32655
+        },
+        {
+          "method": "bytes",
+          "round": 16,
+          "ms": 7.802262,
+          "minor_faults": 555
+        },
+        {
+          "method": "zlib",
+          "round": 16,
+          "ms": 345.312106,
+          "minor_faults": 32655
+        },
+        {
+          "method": "pinned",
+          "round": 16,
+          "ms": 58.110452,
+          "minor_faults": 16385
+        },
+        {
+          "method": "bytes",
+          "round": 17,
+          "ms": 7.831156,
+          "minor_faults": 557
+        },
+        {
+          "method": "pinned",
+          "round": 17,
+          "ms": 57.979305,
+          "minor_faults": 16385
+        },
+        {
+          "method": "zlib",
+          "round": 17,
+          "ms": 344.70907,
+          "minor_faults": 32655
+        }
+      ]
+    }
+  ]
+}

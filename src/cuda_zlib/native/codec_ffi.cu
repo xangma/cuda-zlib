@@ -150,11 +150,58 @@ class ScopedContext {
 };
 
 #ifdef CUDA_ZLIB_PYTHON
+// Each worker gets a 1 MiB slice of the same pinned allocation for uploads
+// and downloads. All workers join before the buffer can be reused or freed.
+constexpr std::size_t kTransferChunk = 1u << 20;
+constexpr int kTransferWorkers = 6;
+constexpr std::size_t kTransferScratch = kTransferWorkers * kTransferChunk;
+
 // One bounded staging area per context. Its lock is independent of the pool
 // registry so neither another decode nor a trim waits for the host copy.
 struct TransferBuffer {
   std::mutex mutex;
   char* data = nullptr;
+  bool registered = false;
+
+  cudaError_t Allocate() {
+#ifdef MADV_HUGEPAGE
+    // An isolated mapping keeps registration and trimming independent of the
+    // host allocator. Touch each large page before asking CUDA to pin it.
+    void* pages = mmap(nullptr, kTransferScratch, PROT_READ | PROT_WRITE,
+                       MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+    if (pages != MAP_FAILED) {
+      madvise(pages, kTransferScratch, MADV_HUGEPAGE);
+      for (std::size_t i = 0; i < kTransferScratch; i += 2u << 20)
+        static_cast<char*>(pages)[i] = 0;
+      cudaError_t error = cudaHostRegister(pages, kTransferScratch, cudaHostRegisterDefault);
+      if (error == cudaSuccess) {
+        data = static_cast<char*>(pages);
+        registered = true;
+        return cudaSuccess;
+      }
+      munmap(pages, kTransferScratch);
+      if (error != cudaErrorNotSupported) return error;
+      cudaGetLastError();
+    }
+#endif
+    // Some CUDA platforms can allocate pinned memory but cannot register it.
+    void* pinned = nullptr;
+    CUDA_TRY(cudaMallocHost(&pinned, kTransferScratch));
+    data = static_cast<char*>(pinned);
+    return cudaSuccess;
+  }
+
+  cudaError_t Release() {
+    if (registered) {
+      CUDA_TRY(cudaHostUnregister(data));
+      munmap(data, kTransferScratch);
+      registered = false;
+    } else {
+      CUDA_TRY(cudaFreeHost(data));
+    }
+    data = nullptr;
+    return cudaSuccess;
+  }
 };
 #endif
 
@@ -239,10 +286,7 @@ cudaError_t InspectPools(int device, U64* stats, bool trim, bool reset_peak = fa
       CUDA_TRY(cudaMemPoolTrimTo(pool.handle, 0));
 #ifdef CUDA_ZLIB_PYTHON
       std::unique_lock<std::mutex> lock(pool.transfer->mutex, std::try_to_lock);
-      if (lock && pool.transfer->data) {
-        CUDA_TRY(cudaFreeHost(pool.transfer->data));
-        pool.transfer->data = nullptr;
-      }
+      if (lock && pool.transfer->data) CUDA_TRY(pool.transfer->Release());
 #endif
     }
     U64 reserved, used;
@@ -1569,12 +1613,6 @@ static void PreferLargePages(char* data, std::size_t size) {
 #endif
 }
 
-// Uploads and downloads share one pinned slot per worker. Each worker
-// finishes a slot before reusing it, and joins before the next decode stage.
-constexpr std::size_t kTransferChunk = 1u << 20;
-constexpr int kTransferWorkers = 6;
-constexpr std::size_t kTransferScratch = kTransferWorkers * kTransferChunk;
-
 static std::shared_ptr<TransferBuffer> FindTransferBuffer(CUcontext owner) {
   U64 id;
   if (Driver::Get().context_id(owner, &id) != CUDA_SUCCESS) return {};
@@ -1584,6 +1622,35 @@ static std::shared_ptr<TransferBuffer> FindTransferBuffer(CUcontext owner) {
   for (const Pool& pool : registry.pools)
     if (pool.context_id == id) return pool.transfer;
   return {};
+}
+
+// Group adjacent copies to reduce contention when faulting in output pages.
+// Two 480 KiB slots fit in the same worker slice as one upload chunk.
+static cudaError_t DownloadChunks(const char* src, char* dest, std::size_t size,
+                                  char* slot, std::atomic<std::size_t>& next) {
+  constexpr std::size_t chunk = 480u << 10;
+  constexpr std::size_t group = 5 * chunk;
+  static_assert(2 * chunk <= kTransferChunk);
+  char* ready = slot + chunk;
+  std::size_t previous = 0, pending = 0;
+  for (;;) {
+    const auto start = next.fetch_add(group, std::memory_order_relaxed);
+    if (start >= size) break;
+    const auto end = std::min(start + group, size);
+    for (auto pos = start; pos < end; pos += chunk) {
+      const auto bytes = std::min(chunk, end - pos);
+      CUDA_TRY(cudaMemcpyAsync(slot, src + pos, bytes, cudaMemcpyDeviceToHost,
+                               cudaStreamPerThread));
+      // Only the other slot is ready. Copy it while the GPU fills this one.
+      if (pending) std::memcpy(dest + previous, ready, pending);
+      CUDA_TRY(cudaStreamSynchronize(cudaStreamPerThread));
+      std::swap(slot, ready);
+      previous = pos;
+      pending = bytes;
+    }
+  }
+  if (pending) std::memcpy(dest + previous, ready, pending);
+  return cudaSuccess;
 }
 
 static cudaError_t CopyBytes(CUcontext owner, const char* src, char* dest,
@@ -1601,14 +1668,12 @@ static cudaError_t CopyBytes(CUcontext owner, const char* src, char* dest,
   std::unique_lock<std::mutex> lock(buffer->mutex, std::try_to_lock);
   if (!lock) return direct();
   if (!buffer->data) {
-    void* data = nullptr;
-    cudaError_t error = cudaMallocHost(&data, kTransferScratch);
+    cudaError_t error = buffer->Allocate();
     if (error == cudaErrorMemoryAllocation) {
       cudaGetLastError();
       return direct();
     }
     if (error != cudaSuccess) return error;
-    buffer->data = static_cast<char*>(data);
   }
 
   // The input allocation is stream-ordered. Publish it to the upload
@@ -1623,19 +1688,18 @@ static cudaError_t CopyBytes(CUcontext owner, const char* src, char* dest,
     error = context.Enter(owner);
     if (error != cudaSuccess) return;
     char* slot = buffer->data + worker * kTransferChunk;
+    if (!upload) {
+      error = DownloadChunks(src, dest, size, slot, next);
+      return;
+    }
     while (true) {
       const auto pos = next.fetch_add(kTransferChunk, std::memory_order_relaxed);
       if (pos >= size) return;
       const auto bytes = std::min(kTransferChunk, size - pos);
-      if (upload) {
-        std::memcpy(slot, src + pos, bytes);
-        error = cudaMemcpyAsync(dest + pos, slot, bytes, cudaMemcpyHostToDevice,
-                                cudaStreamPerThread);
-        if (error == cudaSuccess) error = cudaStreamSynchronize(cudaStreamPerThread);
-      } else {
-        error = cudaMemcpy(slot, src + pos, bytes, cudaMemcpyDeviceToHost);
-        if (error == cudaSuccess) std::memcpy(dest + pos, slot, bytes);
-      }
+      std::memcpy(slot, src + pos, bytes);
+      error = cudaMemcpyAsync(dest + pos, slot, bytes, cudaMemcpyHostToDevice,
+                              cudaStreamPerThread);
+      if (error == cudaSuccess) error = cudaStreamSynchronize(cudaStreamPerThread);
       if (error != cudaSuccess) return;
     }
   };

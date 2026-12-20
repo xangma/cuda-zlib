@@ -3,8 +3,9 @@
 The cost of moving data often determines whether CUDA helps. Choose the
 measurement that matches your application.
 
-All measurements used a shared RTX 4090 on 2026-12-19. Sizes refer to
-uncompressed data. The Python bytes comparison uses [package tree `c6eeba5`](src/cuda_zlib).
+Measurements used a shared RTX 4090. Sizes refer to uncompressed data.
+The Python bytes comparison was measured on 2026-12-20 with
+[package tree `8c795e8`](src/cuda_zlib). Other results are from 2026-12-19.
 The GPU-resident index comparison uses [package tree `e684116`](https://github.com/xangma/cuda-zlib/tree/35e0c3d2d6e8300997bfeaa87e1b862939f1a951/src/cuda_zlib).
 The earlier size sweeps and figures use
 [package tree `fd4a826`](benchmarks/sources/fd4a82651a141c68f8af13748b01c79900952a26/src/cuda_zlib).
@@ -54,15 +55,15 @@ Each CUDA call uploads the index. CPU zlib reads the same stream without it.
 
 | Stream | Workload | Output | CPU warm | Pinned warm | Bytes cold | Bytes warm | Warm vs CPU |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| zlib-6 | Gaussian float32 | 64 KiB | 0.375 | 1.451 | 1.192 | 0.646 | 0.58× |
-| zlib-6 | Gaussian float32 | 1 MiB | 5.912 | 1.652 | 1.478 | 0.958 | 6.17× |
-| zlib-6 | Gaussian float32 | 64 MiB | 466.748 | 68.240 | 21.466 | 13.491 | 34.60× |
-| zlib-6 | 32-bit counters | 64 MiB | 340.843 | 61.303 | 16.708 | 8.980 | 37.96× |
-| zlib-6 | Generated text | 64 MiB | 157.438 | 61.963 | 17.422 | 10.311 | 15.27× |
-| zlib-6 | Zeros | 64 MiB | 307.487 | 59.012 | 15.594 | 7.443 | 41.31× |
-| zlib-6 | Random bytes | 64 MiB | 134.805 | 64.369 | 17.996 | 9.772 | 13.80× |
-| Indexed | Gaussian float32 | 64 MiB | 467.566 | 65.073 | 19.176 | 11.385 | 41.07× |
-| Indexed | 32-bit counters | 64 MiB | 351.511 | 60.260 | 15.985 | 8.679 | 40.50× |
+| zlib-6 | Gaussian float32 | 64 KiB | 0.386 | 1.464 | 1.217 | 0.668 | 0.58× |
+| zlib-6 | Gaussian float32 | 1 MiB | 5.993 | 2.209 | 1.495 | 1.057 | 5.67× |
+| zlib-6 | Gaussian float32 | 64 MiB | 468.110 | 68.192 | 14.674 | 13.122 | 35.67× |
+| zlib-6 | 32-bit counters | 64 MiB | 339.108 | 60.188 | 10.546 | 8.336 | 40.68× |
+| zlib-6 | Generated text | 64 MiB | 154.113 | 59.474 | 11.493 | 9.707 | 15.88× |
+| zlib-6 | Zeros | 64 MiB | 302.000 | 56.534 | 9.525 | 6.542 | 46.16× |
+| zlib-6 | Random bytes | 64 MiB | 131.060 | 62.871 | 11.810 | 9.153 | 14.32× |
+| Indexed | Gaussian float32 | 64 MiB | 461.209 | 63.076 | 12.602 | 10.814 | 42.65× |
+| Indexed | 32-bit counters | 64 MiB | 345.460 | 57.783 | 9.660 | 7.796 | 44.31× |
 
 **Cold** is the median of six calls, clearing JAX compilation caches and
 trimming codec pools before each call. This includes allocating the pinned
@@ -74,7 +75,7 @@ by warm bytes time. Results were checked after timing.
 The run used seed `20261009` and CPython development headers. The GPU was
 shared, so short calls are sensitive to other activity.
 
-[Samples](benchmarks/results/rtx4090-bytes-20261219-c6eeba5.json) · [Earlier samples at `b65e03b`](benchmarks/results/rtx4090-bytes-20261219-b65e03b.json) · [Samples at `5c2ca56`](benchmarks/results/rtx4090-bytes-20261219-5c2ca56.json)
+[Samples](benchmarks/results/rtx4090-bytes-20261220-8c795e8.json) · [Earlier samples at `c6eeba5`](benchmarks/results/rtx4090-bytes-20261219-c6eeba5.json) · [Samples at `b65e03b`](benchmarks/results/rtx4090-bytes-20261219-b65e03b.json) · [Samples at `5c2ca56`](benchmarks/results/rtx4090-bytes-20261219-5c2ca56.json)
 
 ## Resident checked decoding on RTX 4090
 

@@ -217,6 +217,17 @@ def test_bytes_upload_boundaries(cuda_device, forbid_cpu_inflation, size):
     assert decompress_zlib_bytes(stream, len(raw), cuda_device) == raw
 
 
+@pytest.mark.parametrize("tail", [-1, 0, 1])
+@pytest.mark.parametrize("resident", [False, True])
+def test_bytes_download_last_slot(cuda_device, forbid_cpu_inflation, tail, resident):
+    # Fourteen full groups of five 480 KiB copies, or a partial slot on
+    # either side. Both native and JAX-backed decodes use this download.
+    raw = _raw(70 * (480 << 10) + tail)
+    stream = _input(zlib.compress(raw, 0), resident, cuda_device)
+    result = decompress_zlib_bytes(stream, len(raw), cuda_device)
+    assert type(result) is bytes and result == raw
+
+
 def test_large_bytes_reuse_and_trim(cuda_device, forbid_cpu_inflation):
     from concurrent.futures import ThreadPoolExecutor
     from threading import Barrier
