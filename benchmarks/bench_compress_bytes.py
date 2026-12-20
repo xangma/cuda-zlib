@@ -64,11 +64,16 @@ def measure(device, workload, size):
         if phase != "warmup":
             samples[phase] = rows
             medians[phase] = {key: median(row["ms"][key] for row in rows) for key in methods}
-    print(workload, size, medians, flush=True)
+    # Isolate the direct call's GPU pool peak from the two JAX paths.
+    codec.workspace_pool_stats(device, reset_peak=True)
+    if methods["bytes"]() != reference:
+        raise ValueError(f"{workload} mismatch during workspace measurement")
+    peak = codec.workspace_pool_stats(device)["peak_used_bytes"]
+    print(workload, size, medians, peak, flush=True)
     return dict(workload=workload, size=size, stream_bytes=len(reference),
                 input_sha256=hashlib.sha256(raw).hexdigest(),
                 encoded_sha256=hashlib.sha256(reference).hexdigest(),
-                median_ms=medians, samples=samples)
+                median_ms=medians, samples=samples, direct_peak_bytes=peak)
 
 
 def main():

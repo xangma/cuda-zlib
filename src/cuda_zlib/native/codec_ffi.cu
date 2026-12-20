@@ -776,22 +776,36 @@ static bool CompressionLayout(U64 size, std::int64_t chunk_bytes,
   return true;
 }
 
+template <typename Schedule = std::nullptr_t>
 static cudaError_t EncodeChunks(cudaStream_t stream, const U8* input, U32 size,
                                 U32 chunk, U32 chunks, U8* output, U32 capacity,
                                 U32* result, bool indexed, Workspace& workspace,
-                                std::array<U32, 2>* info = nullptr) {
+                                std::array<U32, 2>* info = nullptr, U32 step = 0,
+                                Schedule schedule = nullptr) {
+  if (!step) step = chunks;
   const U32 slot_bytes = (chunk * 9 + 7) / 8 + 16;
   U8* scratch = nullptr;
   U32 *tokens = nullptr, *sizes = nullptr, *status = nullptr, *adler = nullptr;
   U64 *ends = nullptr, *partial_a = nullptr, *partial_b = nullptr;
   CUDA_TRY(workspace.Allocate(&scratch, std::size_t(chunks) * slot_bytes));
-  CUDA_TRY(workspace.Allocate(&tokens, size));
+  // Each grid runs on the same stream, so only its token storage is live.
+  CUDA_TRY(workspace.Allocate(&tokens, std::min(size, step * chunk)));
   CUDA_TRY(workspace.Allocate(&sizes, chunks));
   CUDA_TRY(workspace.Allocate(&status, chunks));
-  encoder::encode_chunks<<<chunks, 128, 0, stream>>>(
-      input, size, chunk, chunks, slot_bytes, scratch,
-      sizes, status, tokens);
-  CUDA_TRY(cudaGetLastError());
+  auto launch = [&](U32 first) {
+    // Preserve the full remaining extent so only the true last chunk sets BFINAL.
+    const U32 offset = first * chunk;
+    const U32 count = std::min(step, chunks - first);
+    encoder::encode_chunks<<<count, 128, 0, stream>>>(
+        input + offset, size - offset, chunk, chunks - first, slot_bytes,
+        scratch + std::size_t(first) * slot_bytes, sizes + first, status + first, tokens);
+    return cudaGetLastError();
+  };
+  if constexpr (std::is_same_v<Schedule, std::nullptr_t>) {
+    CUDA_TRY(launch(0));
+  } else {
+    CUDA_TRY(schedule(launch));
+  }
   if (size <= 65536) {
     SmallFinish<<<1, 256, 0, stream>>>(
         input, size, chunks, slot_bytes, scratch, sizes,
@@ -1898,6 +1912,54 @@ struct HostStream {
   }
 };
 
+// Keep enough blocks per grid to fill the GPU and limit the number of
+// launches for small chunk sizes. Leave short inputs on the single-grid path.
+constexpr U32 kMinEncodeBytes = 8u << 20;
+
+static U32 EncodeGridSize(U32 size, U32 chunk, U32 chunks) {
+  U32 step = 512;
+  while (step * chunk < kMinEncodeBytes) step *= 2;
+  return size < 2 * step * chunk ? chunks : step;
+}
+
+template <typename Launch>
+static cudaError_t ScheduleEncode(CUcontext owner, cudaStream_t stream, const char* src,
+                                  char* input, U32 size, U32 chunk, U32 step, Launch launch) {
+  const U32 stride = step * chunk;
+  if (stride >= size) {
+    if (size) CUDA_TRY(CopyBytes(owner, src, input, size, stream));
+    return launch(0);
+  }
+  auto direct = [&]() -> cudaError_t {
+    CUDA_TRY(cudaMemcpyAsync(input, src, size, cudaMemcpyHostToDevice, stream));
+    for (U32 first = 0; first * chunk < size; first += step)
+      CUDA_TRY(launch(first));
+    return cudaSuccess;
+  };
+  return WithTransferBuffer(owner, direct, [&](char* data) -> cudaError_t {
+    // Publish the stream-ordered allocations before upload workers use them.
+    CUDA_TRY(cudaStreamSynchronize(stream));
+    // The power-of-two grid size lets us halve each copy to fit a slot
+    // without crossing a grid boundary, even for odd chunk sizes.
+    U32 copy_bytes = stride;
+    while (copy_bytes > kTransferChunk) copy_bytes /= 2;
+    std::atomic<std::size_t> next{0};
+    std::array<std::atomic<U32>, kMaxBytes / kMinEncodeBytes> remaining;
+    for (U32 i = 0; i * stride < size; ++i)
+      remaining[i].store(std::min(stride, size - i * stride), std::memory_order_relaxed);
+    // The last worker to finish a grid can enqueue it immediately. Packing
+    // still reads the per-chunk slots in stream order after all grids finish.
+    auto complete = [&](std::size_t pos, std::size_t bytes) -> cudaError_t {
+      const U32 i = U32(pos / stride);
+      if (remaining[i].fetch_sub(U32(bytes)) == bytes) return launch(i * step);
+      return cudaSuccess;
+    };
+    return RunTransfers(owner, kUploadWorkers, [&](int i) {
+      return UploadChunks(src, input, size, data + i * kTransferChunk, copy_bytes, next, complete);
+    });
+  });
+}
+
 extern "C" PyObject* CudaZlibCompressBytes(int ordinal, PyObject* data, U32 chunk) {
   U32 chunks, capacity;
   if (!PyBytes_Check(data) ||
@@ -1921,9 +1983,13 @@ extern "C" PyObject* CudaZlibCompressBytes(int ordinal, PyObject* data, U32 chun
     CUDA_TRY(workspace.Allocate(&input, size));
     CUDA_TRY(workspace.Allocate(&output, capacity));
     CUDA_TRY(workspace.Allocate(&metadata, 2));
-    if (size) CUDA_TRY(CopyBytes(owner, src, reinterpret_cast<char*>(input), size, stream));
+    const U32 step = EncodeGridSize(size, chunk, chunks);
+    auto schedule = [&](auto launch) {
+      return ScheduleEncode(owner, stream, src, reinterpret_cast<char*>(input), size,
+                            chunk, step, launch);
+    };
     CUDA_TRY(EncodeChunks(stream, input, size, chunk, chunks, output, capacity,
-                          metadata, false, workspace, &info));
+                          metadata, false, workspace, &info, step, schedule));
     if (info[1]) return cudaSuccess;
     if (info[0] < 8 || info[0] > capacity) return cudaErrorInvalidValue;
 

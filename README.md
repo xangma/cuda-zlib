@@ -70,7 +70,7 @@ Pass a CUDA ordinal or a JAX device as `device`.
 ## Performance
 
 On a shared RTX 4090, [compression to Python bytes](BENCHMARKS.md#compression-to-python-bytes)
-took **13.93 ms** for 64 MiB of Gaussian float32 and **10.19 ms** for
+took **11.44 ms** for 64 MiB of Gaussian float32 and **7.74 ms** for
 32-bit counters. [Indexed decompression](BENCHMARKS.md#python-bytes-output)
 of the same output sizes took **7.74 ms** and **6.45 ms** respectively.
 These warm medians include both transfers, validation and a fresh result.

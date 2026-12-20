@@ -33,7 +33,7 @@ python -c "import cuda_zlib; cuda_zlib.compile_kernels(0)"
 
 ## Single-stream comparisons
 
-The Python bytes runs used tree `00ce33d` for [compression](../BENCHMARKS.md#compression-to-python-bytes)
+The Python bytes runs used tree `fa16593` for [compression](../BENCHMARKS.md#compression-to-python-bytes)
 and tree `1ad12d4` at [`bbf529b`](https://github.com/xangma/cuda-zlib/tree/bbf529b8fb9654b207f7b968dbe2c9fe4582ed95)
 for [decompression](../BENCHMARKS.md#python-bytes-output).
 The [resident indexed run](../BENCHMARKS.md#indexed-decoding)
@@ -155,7 +155,10 @@ for the workflow and kernel plots.
 
 The dates link to raw JSON samples. Each report records the full package tree ID.
 
-| Package tree | Python bytes | Resident indexed |
+The [earlier compression run](results/rtx4090-compress-bytes-20261220-00ce33d.json)
+used package tree `00ce33d` at [`b16a17a`](https://github.com/xangma/cuda-zlib/tree/b16a17ab3476e52f0e2ce2256786c028a21d838c).
+
+| Package tree | Python bytes decoding | Resident indexed |
 | --- | --- | --- |
 | [`3ed7f21`](https://github.com/xangma/cuda-zlib/tree/7e070659cb81a70bda0e1815a9b9af0a5e488845/src/cuda_zlib) | [2026-12-20](results/rtx4090-bytes-20261220-3ed7f21.json) | — |
 | [`8c795e8`](https://github.com/xangma/cuda-zlib/tree/f21e2f79feffdba30ebfccdc7bf70613d16179b4/src/cuda_zlib) | [2026-12-20](results/rtx4090-bytes-20261220-8c795e8.json) | — |

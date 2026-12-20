@@ -6,7 +6,7 @@ on a shared RTX 4090 and Threadripper PRO 3995WX.
 
 | Workload | Measurement | Package tree |
 | --- | --- | --- |
-| Python `bytes` in and out | [Cold and warm compression](#compression-to-python-bytes) | [`00ce33d`](src/cuda_zlib) |
+| Python `bytes` in and out | [Cold and warm compression](#compression-to-python-bytes) | [`fa16593`](src/cuda_zlib) |
 | Python `bytes` in and out | [Cold and warm decompression](#python-bytes-output) | [`1ad12d4`](https://github.com/xangma/cuda-zlib/tree/bbf529b8fb9654b207f7b968dbe2c9fe4582ed95/src/cuda_zlib) |
 | Arrays stay on the GPU | [Decode with and without a chunk index](#indexed-decoding) | [`e684116`](https://github.com/xangma/cuda-zlib/tree/35e0c3d2d6e8300997bfeaa87e1b862939f1a951/src/cuda_zlib) |
 | GPU decoding across input sizes | [Checked calls without an index](#resident-checked-decoding-on-rtx-4090) | [`fd4a826`](benchmarks/sources/fd4a82651a141c68f8af13748b01c79900952a26/src/cuda_zlib) |
@@ -56,17 +56,17 @@ All three paths used the RTX 4090, 32 KiB chunks and no chunk index.
 
 | Workload | Input | Ordinary cold | Pinned cold | Direct cold | Ordinary warm | Pinned warm | Direct warm |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Gaussian float32 | 64 KiB | 54.880 | 53.132 | 1.733 | 2.217 | 2.231 | 1.181 |
-| 32-bit counters | 64 KiB | 54.890 | 55.950 | 1.707 | 2.168 | 2.192 | 1.152 |
-| Gaussian float32 | 1 MiB | 54.246 | 54.479 | 1.950 | 2.418 | 2.316 | 1.335 |
-| 32-bit counters | 1 MiB | 53.848 | 53.611 | 1.851 | 2.181 | 2.128 | 1.254 |
-| Gaussian float32 | 64 MiB | 164.087 | 122.363 | 16.864 | 114.620 | 75.111 | 13.927 |
-| 32-bit counters | 64 MiB | 83.602 | 78.399 | 12.849 | 35.445 | 38.367 | 10.185 |
-| 16-bit counters | 64 MiB | 171.520 | 124.173 | 17.528 | 116.893 | 76.452 | 14.158 |
-| 64-bit counters | 64 MiB | 65.066 | 65.133 | 14.676 | 18.279 | 16.687 | 11.556 |
-| Generated text | 64 MiB | 62.697 | 61.324 | 12.228 | 16.313 | 14.673 | 9.500 |
-| Zeros | 64 MiB | 56.265 | 54.828 | 6.807 | 7.259 | 7.274 | 3.724 |
-| Random bytes | 64 MiB | 126.695 | 82.196 | 15.087 | 119.938 | 77.535 | 11.706 |
+| Gaussian float32 | 64 KiB | 59.616 | 58.398 | 1.747 | 2.177 | 2.224 | 1.180 |
+| 32-bit counters | 64 KiB | 53.593 | 54.478 | 1.702 | 2.115 | 2.146 | 1.143 |
+| Gaussian float32 | 1 MiB | 54.617 | 55.059 | 1.985 | 2.349 | 2.245 | 1.411 |
+| 32-bit counters | 1 MiB | 53.688 | 53.357 | 1.846 | 2.168 | 2.141 | 1.245 |
+| Gaussian float32 | 64 MiB | 159.564 | 119.705 | 14.053 | 113.379 | 74.429 | 11.441 |
+| 32-bit counters | 64 MiB | 83.651 | 78.306 | 10.094 | 35.208 | 37.967 | 7.735 |
+| 16-bit counters | 64 MiB | 167.440 | 123.947 | 14.697 | 116.051 | 76.063 | 11.676 |
+| 64-bit counters | 64 MiB | 65.557 | 65.747 | 12.106 | 18.116 | 16.566 | 9.249 |
+| Generated text | 64 MiB | 61.302 | 59.440 | 9.356 | 16.453 | 14.729 | 7.179 |
+| Zeros | 64 MiB | 56.257 | 54.987 | 6.123 | 7.271 | 7.291 | 3.823 |
+| Random bytes | 64 MiB | 124.890 | 81.479 | 12.438 | 118.546 | 76.631 | 9.374 |
 
 Each path ran six **cold** calls with JAX compilation caches cleared and
 codec pools trimmed before each call. The native library and CUDA context
@@ -76,9 +76,14 @@ Both phases cycled through all six call orders. Each result matched the
 same reference stream byte for byte. Python zlib decoded the reference
 back to the original input outside timing.
 
+On 64 MiB inputs, direct compression overlapped uploads with encoding and
+reused a 64 MiB token buffer. Its [GPU pool](examples/README.md#gpu-workspace)
+peaked at **264.3 MiB**, including input and output buffers. We measured
+the peak in a separate warm call for each workload.
+
 Call order affected pinned copies. For 64 MiB of 32-bit counters, warm
-pinned times ranged from 15.44 to 38.84 ms. Direct times ranged from
-9.94 to 10.44 ms. See the [samples and call order](benchmarks/results/rtx4090-compress-bytes-20261220-00ce33d.json).
+pinned times ranged from 15.66 to 38.49 ms. Direct times ranged from
+7.65 to 7.79 ms. See the [samples and call order](benchmarks/results/rtx4090-compress-bytes-20261220-fa16593.json).
 
 ## Python bytes output
 

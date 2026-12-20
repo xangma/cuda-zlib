@@ -120,14 +120,37 @@ def test_bytes_encoding_status_and_bounds(monkeypatch):
             compress_zlib_bytes(b"")
 
 
-def test_bytes_encoding_concurrent_transfers(cuda_device):
+@pytest.mark.parametrize("size,chunk", [
+    ((32 << 20) - 1, 32768), (32 << 20, 32768), ((32 << 20) + 1, 32768),
+    ((26 << 20) + 17, 3137), ((16 << 20) + 257, 16384),
+])
+def test_bytes_encoding_across_upload_ranges(cuda_device, size, chunk):
+    from cuda_zlib import _ffi, workspace_pool_stats
+
+    # Mix stored and compressed chunks across the boundaries, including a
+    # final grid containing only a single byte and a non-aligned chunk size.
+    raw = np.random.default_rng(30).bytes(size // 2) + _raw(size - size // 2)
+    workspace_pool_stats(cuda_device, reset_peak=True)
+    stream = compress_zlib_bytes(raw, cuda_device, chunk_bytes=chunk)
+    stats = workspace_pool_stats(cuda_device)
+    assert stats["used_bytes"] == 0
+    if _ffi.bytes_encoder(cuda_device) is not None and size >= 32 << 20:
+        # Full-size token storage alone would add four bytes per input byte.
+        assert 0 < stats["peak_used_bytes"] < 6 * size
+    expected = compress_zlib(raw, cuda_device, chunk_bytes=chunk)
+    assert stream == np.asarray(expected).tobytes()
+    assert zlib.decompress(stream) == raw
+
+
+@pytest.mark.parametrize("size", [12 << 20, 32 << 20])
+def test_bytes_encoding_concurrent_transfers(cuda_device, size):
     from concurrent.futures import ThreadPoolExecutor
     from threading import Barrier
     from cuda_zlib import trim_workspace_pool, workspace_pool_stats
 
     # Incompressible data exercises both staging directions and a partial tail.
     rng = np.random.default_rng(29)
-    raws = [rng.bytes((12 << 20) + i) for i in (0, 17)]
+    raws = [rng.bytes(size + i) for i in (0, 17)]
     first = compress_zlib_bytes(raws[0], cuda_device)
     gate = Barrier(3)
 

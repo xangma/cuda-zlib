@@ -77,6 +77,10 @@ uploads from 12 MiB, compressed downloads from 12 MiB and decoded downloads
 from 32 MiB. Small transfers and calls that find the buffer busy use a
 direct copy.
 
+With the default 32 KiB chunks, `compress_zlib_bytes` can encode 16 MiB
+at a time while later chunks upload. This applies to Python `bytes` inputs
+of at least 32 MiB with native staging and `return_index=False`.
+
 For exact indexed streams producing at least 32 MiB, decoding can overlap
 with transfers. With at least 64 MiB of output and enough chunks, the GPU
 can download completed ranges while later ranges upload. This uses up to
@@ -181,8 +185,13 @@ exact bytes, pass the encoded lengths as `input_sizes` and omit
 
 ### GPU workspace
 
-Compression caches four bytes per input byte. Indexed decoding reserves
-two bytes per output byte for tokens, plus metadata and checksum buffers.
+Compression uses four bytes of token storage per input byte being encoded.
+For inputs of at least 32 MiB with the default chunk size, native Python
+bytes compression reuses a 64 MiB token buffer. The input, output and
+per-chunk buffers still scale with the full input size.
+
+Indexed decoding reserves two bytes per output byte for tokens, plus
+metadata and checksum buffers.
 Without an index, references alone can use eight bytes per output byte,
 up to 2 GiB.
 
