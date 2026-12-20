@@ -34,6 +34,10 @@ def test_indexed_exact_roundtrip(cuda_device, size, chunk, kind):
         data = np.random.default_rng(size).normal(size=(size + 3) // 4).astype("<f4").tobytes()[:size]
     encoded, index = codec.compress_zlib(data, cuda_device, chunk_bytes=chunk, return_index=True)
     exact = np.asarray(encoded).tobytes()
+    host, offsets = codec.compress_zlib_bytes(data, cuda_device, chunk_bytes=chunk,
+                                             return_index=True)
+    assert type(host) is bytes and host == exact
+    np.testing.assert_array_equal(offsets, index)
     assert exact == np.asarray(codec.compress_zlib(data, cuda_device, chunk_bytes=chunk)).tobytes()
     assert zlib.decompress(exact) == data
     entries = np.asarray(index).tolist()

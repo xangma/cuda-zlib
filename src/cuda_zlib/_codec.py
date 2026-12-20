@@ -486,15 +486,24 @@ def compress_zlib_bytes(data, device=0, *, chunk_bytes=32768, return_index=False
     Set return_index=True for (stream, index), with the same CUDA chunk index as
     compress_zlib. This synchronous host operation cannot run inside jax.jit.
     """
-    if isinstance(data, bytes) and return_index is False:
-        from ._ffi import bytes_encoder
-        _compression_shape(data, chunk_bytes, return_index)
+    if isinstance(data, bytes):
+        from ._ffi import bytes_encoder, bytes_indexed_encoder
+        chunks, _ = _compression_shape(data, chunk_bytes, return_index)
         selected = _select_device(device)
-        encode = bytes_encoder(selected)
+        encode = bytes_indexed_encoder(selected) if return_index else bytes_encoder(selected)
         if encode is not None:
-            result = encode(int(selected.local_hardware_id), data, chunk_bytes)
+            ordinal = int(selected.local_hardware_id)
+            if return_index:
+                # Give JAX its own copy of the small index before the caller
+                # can reuse or trim the native encoder's workspace.
+                offsets = np.empty(chunks + 2, dtype=np.uint32)
+                result = encode(ordinal, data, chunk_bytes, offsets)
+            else:
+                result = encode(ordinal, data, chunk_bytes)
             if isinstance(result, int):
                 _check_value(result, "CUDA compression")
+            if return_index:
+                return result, _jax().device_put(offsets, selected).block_until_ready()
             return result
     output, length, metadata = _checked_compression(data, device, chunk_bytes, return_index)
     # Download the checked prefix without a device slice for each encoded length.

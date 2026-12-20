@@ -69,13 +69,11 @@ Pass a CUDA ordinal or a JAX device as `device`.
 
 ## Performance
 
-On a shared RTX 4090, [compression to Python bytes](BENCHMARKS.md#compression-to-python-bytes)
-took **11.44 ms** for 64 MiB of Gaussian float32 and **7.74 ms** for
-32-bit counters. [Indexed decompression](BENCHMARKS.md#python-bytes-output)
-of the same output sizes took **7.74 ms** and **6.45 ms** respectively.
-These warm medians include both transfers, validation and a fresh result.
-Compression ran without an index. Decoding included index upload.
-CPU zlib decoded 64 KiB of float32 faster.
+On a shared RTX 4090, a warm [indexed round trip](BENCHMARKS.md#indexed-bytes-round-trips)
+from Python `bytes` took **18.99 ms** for 64 MiB of Gaussian float32 and
+**13.92 ms** for 32-bit counters. These medians include compression,
+index creation, decompression, validation and all transfers. CPU zlib
+level 1 was faster for 64 KiB of counters.
 
 With data already on the GPU, a [separate indexed run](BENCHMARKS.md#indexed-decoding)
 measured **2.02 ms** for float32 and **1.14 ms** for counters. See the

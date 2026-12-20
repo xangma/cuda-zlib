@@ -6,7 +6,8 @@ on a shared RTX 4090 and Threadripper PRO 3995WX.
 
 | Workload | Measurement | Package tree |
 | --- | --- | --- |
-| Python `bytes` in and out | [Cold and warm compression](#compression-to-python-bytes) | [`fa16593`](src/cuda_zlib) |
+| Python `bytes` with a GPU index | [Round trips and CPU comparisons](#indexed-bytes-round-trips) | [`ab9354d`](src/cuda_zlib) |
+| Python `bytes` in and out | [Cold and warm compression](#compression-to-python-bytes) | [`fa16593`](https://github.com/xangma/cuda-zlib/tree/d3a357c177c79a944d9b1bd98ba3b1d8578777c2/src/cuda_zlib) |
 | Python `bytes` in and out | [Cold and warm decompression](#python-bytes-output) | [`1ad12d4`](https://github.com/xangma/cuda-zlib/tree/bbf529b8fb9654b207f7b968dbe2c9fe4582ed95/src/cuda_zlib) |
 | Arrays stay on the GPU | [Decode with and without a chunk index](#indexed-decoding) | [`e684116`](https://github.com/xangma/cuda-zlib/tree/35e0c3d2d6e8300997bfeaa87e1b862939f1a951/src/cuda_zlib) |
 | GPU decoding across input sizes | [Checked calls without an index](#resident-checked-decoding-on-rtx-4090) | [`fd4a826`](benchmarks/sources/fd4a82651a141c68f8af13748b01c79900952a26/src/cuda_zlib) |
@@ -17,6 +18,61 @@ on a shared RTX 4090 and Threadripper PRO 3995WX.
 The Python bytes runs were measured on 2026-12-20. The other tables and
 figures use data from 2026-12-19. See [hardware and workloads](#recorded-cuda-results),
 [reproduction commands](benchmarks/README.md) and [Nsight profiles](PROFILING.md).
+
+## Indexed bytes round trips
+
+Each method compressed Python `bytes` and immediately decoded its own
+stream to fresh `bytes`. CUDA used `compress_zlib_bytes(..., return_index=True)`
+with 32 KiB chunks and passed the returned GPU index to `decompress_zlib_bytes`.
+Times include transfers, checks and index creation. The separate index
+adds 8,200 bytes for a 64 MiB input. CPU used single-threaded Python zlib.
+
+The tables show **cold / warm median milliseconds**. We timed each full
+round trip directly. Standalone decode times use an existing stream and,
+on CUDA, a ready index. Encoded sizes exclude the index.
+
+### 64 MiB inputs
+
+| Workload | Method | Stream / input | Compress | Decode | Round trip |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Gaussian float32 | CUDA | 92.629% | 13.93 / 11.80 | 9.55 / 7.15 | 21.50 / 18.99 |
+| Gaussian float32 | zlib 1 | 92.887% | 3078.99 / 3032.94 | 481.57 / 473.66 | 3563.61 / 3508.17 |
+| Gaussian float32 | zlib 6 | 92.617% | 3392.85 / 3372.95 | 473.60 / 466.33 | 3868.71 / 3840.36 |
+| 32-bit counters | CUDA | 34.621% | 10.20 / 8.13 | 8.05 / 5.87 | 16.12 / 13.92 |
+| 32-bit counters | zlib 1 | 34.589% | 1070.16 / 1069.75 | 347.66 / 350.90 | 1417.26 / 1401.06 |
+| 32-bit counters | zlib 6 | 34.576% | 7670.80 / 7682.51 | 349.19 / 351.73 | 8022.19 / 8016.97 |
+| Generated text | CUDA | 13.179% | 10.16 / 7.42 | 7.57 / 6.12 | 16.19 / 13.26 |
+| Generated text | zlib 1 | 12.121% | 315.85 / 304.95 | 208.09 / 172.34 | 523.92 / 477.87 |
+| Generated text | zlib 6 | 10.293% | 984.55 / 974.61 | 197.28 / 157.96 | 1182.01 / 1132.62 |
+| Zeros | CUDA | 0.153% | 6.56 / 4.37 | 6.64 / 4.56 | 11.14 / 8.76 |
+| Zeros | zlib 1 | 0.436% | 145.80 / 143.55 | 133.58 / 134.87 | 280.75 / 279.24 |
+| Zeros | zlib 6 | 0.097% | 333.32 / 330.25 | 309.26 / 307.78 | 643.60 / 638.30 |
+| Random bytes | CUDA | 100.015% | 11.92 / 9.72 | 10.84 / 8.65 | 20.94 / 18.65 |
+| Random bytes | zlib 1 | 100.030% | 2096.30 / 2097.86 | 131.24 / 132.20 | 2226.06 / 2231.54 |
+| Random bytes | zlib 6 | 100.031% | 2106.63 / 2100.31 | 134.86 / 134.86 | 2241.31 / 2235.84 |
+
+For a direct decoder comparison, CPU zlib also read the CUDA streams
+without using the index. It took **466.87 / 456.93 ms** for float32 and
+**354.24 / 353.44 ms** for 32-bit counters. The CUDA decode column above
+uses these same streams and their GPU indexes.
+
+### Smaller round trips
+
+| Workload | Input | CUDA | zlib 1 | zlib 6 |
+| --- | ---: | ---: | ---: | ---: |
+| Gaussian float32 | 64 KiB | 2.97 / 2.33 | 3.01 / 3.71 | 3.22 / 3.91 |
+| 32-bit counters | 64 KiB | 2.73 / 2.10 | 1.24 / 1.21 | 7.23 / 8.83 |
+| Gaussian float32 | 1 MiB | 3.53 / 2.78 | 54.09 / 51.83 | 59.33 / 56.89 |
+| 32-bit counters | 1 MiB | 3.02 / 2.39 | 22.04 / 20.08 | 127.68 / 126.35 |
+
+Cold CUDA calls start with a loaded library and device, cleared JAX caches
+and trimmed codec pools. Cold CPU calls run first in fresh workers. Process
+startup, imports, input preparation and resets are outside timing. CUDA
+used six cold calls and 18 warm calls after two warmups. CPU used three
+cold calls and five warm calls after one warmup. Every result was checked
+after timing.
+
+[CUDA samples](benchmarks/results/rtx4090-roundtrip-20261220-ab9354d-cuda.json) · [zlib level 1](benchmarks/results/rtx4090-roundtrip-20261220-ab9354d-zlib-1.json) · [zlib level 6](benchmarks/results/rtx4090-roundtrip-20261220-ab9354d-zlib-6.json)
 
 ## Indexed decoding
 

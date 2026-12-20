@@ -1,0 +1,1472 @@
+{
+  "revision": "ab9354d7afa944f924dd3854bba30e202e7a5eb7",
+  "method": "cuda",
+  "cpu": "AMD Ryzen Threadripper PRO 3995WX 64-Cores",
+  "python": "3.12.8",
+  "numpy": "2.2.6",
+  "kernel": "6.8.0-147-generic",
+  "zlib": "1.3.1",
+  "seed": 20261008,
+  "cases": [
+    {
+      "workload": "float32",
+      "size": 65536,
+      "input_sha256": "03482e4531c51b520f8c3de13828568ab71be6e141d692fdeb62502dc182d5fe",
+      "stream_bytes": 60725,
+      "stream_sha256": "fc1922cea9132bb8995c739049e6b9562f970f650a75879fe659de0d028df1c2",
+      "index_sha256": "69ba8ec6ab72e8eec8e82db818074f6b29290081f13a9e9c5b47b17fafe62d10",
+      "index_bytes": 16,
+      "median_ms": {
+        "cold": {
+          "encode": 1.9643345,
+          "decode": 1.3657055,
+          "round_trip": 2.9671760000000003
+        },
+        "warm": {
+          "encode": 1.3670535,
+          "decode": 0.9397075,
+          "round_trip": 2.3276399999999997
+        }
+      },
+      "samples_ms": {
+        "cold": [
+          {
+            "encode": 2.031321,
+            "decode": 1.493948,
+            "round_trip": 3.4941
+          },
+          {
+            "encode": 1.954977,
+            "decode": 1.365004,
+            "round_trip": 2.989508
+          },
+          {
+            "encode": 1.974765,
+            "decode": 1.365976,
+            "round_trip": 2.949693
+          },
+          {
+            "encode": 1.964625,
+            "decode": 1.365766,
+            "round_trip": 2.984659
+          },
+          {
+            "encode": 1.964044,
+            "decode": 1.365184,
+            "round_trip": 2.933883
+          },
+          {
+            "encode": 1.960818,
+            "decode": 1.365645,
+            "round_trip": 2.919085
+          }
+        ],
+        "warm": [
+          {
+            "encode": 1.367029,
+            "decode": 0.9652,
+            "round_trip": 2.327079
+          },
+          {
+            "encode": 1.384671,
+            "decode": 0.931196,
+            "round_trip": 2.342548
+          },
+          {
+            "encode": 1.365014,
+            "decode": 0.954951,
+            "round_trip": 2.326969
+          },
+          {
+            "encode": 1.370274,
+            "decode": 0.928461,
+            "round_trip": 2.325185
+          },
+          {
+            "encode": 1.372879,
+            "decode": 0.928181,
+            "round_trip": 2.348229
+          },
+          {
+            "encode": 1.367078,
+            "decode": 0.945945,
+            "round_trip": 2.328201
+          },
+          {
+            "encode": 1.366698,
+            "decode": 0.932309,
+            "round_trip": 2.334222
+          },
+          {
+            "encode": 1.360827,
+            "decode": 0.952406,
+            "round_trip": 2.315227
+          },
+          {
+            "encode": 1.376787,
+            "decode": 0.933771,
+            "round_trip": 2.331868
+          },
+          {
+            "encode": 1.358883,
+            "decode": 0.951765,
+            "round_trip": 2.313173
+          },
+          {
+            "encode": 1.371276,
+            "decode": 0.930645,
+            "round_trip": 2.341356
+          },
+          {
+            "encode": 1.361098,
+            "decode": 0.944612,
+            "round_trip": 2.3222
+          },
+          {
+            "encode": 1.360276,
+            "decode": 0.929373,
+            "round_trip": 2.324664
+          },
+          {
+            "encode": 1.36289,
+            "decode": 0.928361,
+            "round_trip": 2.331487
+          },
+          {
+            "encode": 1.363792,
+            "decode": 0.945333,
+            "round_trip": 2.319385
+          },
+          {
+            "encode": 1.368181,
+            "decode": 0.934803,
+            "round_trip": 2.321859
+          },
+          {
+            "encode": 1.376416,
+            "decode": 0.954621,
+            "round_trip": 2.333551
+          },
+          {
+            "encode": 1.377488,
+            "decode": 0.947297,
+            "round_trip": 2.335114
+          }
+        ]
+      },
+      "zlib_decode_same_stream_ms": {
+        "cold": [
+          0.374696,
+          0.377212,
+          0.369277
+        ],
+        "warm": [
+          0.391037,
+          0.354268,
+          0.364177,
+          0.446763,
+          0.438827
+        ]
+      }
+    },
+    {
+      "workload": "uint32",
+      "size": 65536,
+      "input_sha256": "999b5382075e99fc59c39652a6d0776f0c73f49866ad762d450569c51a30f5db",
+      "stream_bytes": 22721,
+      "stream_sha256": "6218bf0bc545ea8dc54e48391e96aa676dea3504c9554300fe32d8df09c6d2e7",
+      "index_sha256": "8ec89d49bd2107a3f2896179141cd55f1ddc4915f52211ce74a53af496f55a35",
+      "index_bytes": 16,
+      "median_ms": {
+        "cold": {
+          "encode": 1.976127,
+          "decode": 1.1237995,
+          "round_trip": 2.7292925
+        },
+        "warm": {
+          "encode": 1.3729844999999998,
+          "decode": 0.7091925,
+          "round_trip": 2.0981569999999996
+        }
+      },
+      "samples_ms": {
+        "cold": [
+          {
+            "encode": 1.97258,
+            "decode": 1.130833,
+            "round_trip": 2.729578
+          },
+          {
+            "encode": 1.979674,
+            "decode": 1.122787,
+            "round_trip": 2.740299
+          },
+          {
+            "encode": 2.063552,
+            "decode": 1.124662,
+            "round_trip": 2.804239
+          },
+          {
+            "encode": 1.968794,
+            "decode": 1.123018,
+            "round_trip": 2.715903
+          },
+          {
+            "encode": 1.962782,
+            "decode": 1.121736,
+            "round_trip": 2.701284
+          },
+          {
+            "encode": 1.991416,
+            "decode": 1.124581,
+            "round_trip": 2.729007
+          }
+        ],
+        "warm": [
+          {
+            "encode": 1.375895,
+            "decode": 0.711993,
+            "round_trip": 2.097536
+          },
+          {
+            "encode": 1.37357,
+            "decode": 0.715279,
+            "round_trip": 2.098778
+          },
+          {
+            "encode": 1.38406,
+            "decode": 0.732391,
+            "round_trip": 2.106463
+          },
+          {
+            "encode": 1.375394,
+            "decode": 0.717022,
+            "round_trip": 2.09964
+          },
+          {
+            "encode": 1.372399,
+            "decode": 0.734996,
+            "round_trip": 2.106844
+          },
+          {
+            "encode": 1.381285,
+            "decode": 0.723645,
+            "round_trip": 2.114458
+          },
+          {
+            "encode": 1.377999,
+            "decode": 0.718044,
+            "round_trip": 2.100541
+          },
+          {
+            "encode": 1.388909,
+            "decode": 0.709969,
+            "round_trip": 2.107455
+          },
+          {
+            "encode": 1.388739,
+            "decode": 0.708416,
+            "round_trip": 2.109409
+          },
+          {
+            "encode": 1.396944,
+            "decode": 0.716882,
+            "round_trip": 2.116982
+          },
+          {
+            "encode": 1.372058,
+            "decode": 0.706102,
+            "round_trip": 2.093469
+          },
+          {
+            "encode": 1.329076,
+            "decode": 0.677318,
+            "round_trip": 2.023917
+          },
+          {
+            "encode": 1.344746,
+            "decode": 0.669983,
+            "round_trip": 2.040518
+          },
+          {
+            "encode": 1.329107,
+            "decode": 0.670265,
+            "round_trip": 2.024539
+          },
+          {
+            "encode": 1.329748,
+            "decode": 0.68373,
+            "round_trip": 2.036742
+          },
+          {
+            "encode": 1.347572,
+            "decode": 0.665886,
+            "round_trip": 2.051419
+          },
+          {
+            "encode": 1.343684,
+            "decode": 0.685793,
+            "round_trip": 2.037793
+          },
+          {
+            "encode": 1.341219,
+            "decode": 0.672699,
+            "round_trip": 2.043344
+          }
+        ]
+      },
+      "zlib_decode_same_stream_ms": {
+        "cold": [
+          0.269218,
+          0.258768,
+          0.267014
+        ],
+        "warm": [
+          0.337667,
+          0.304985,
+          0.303863,
+          0.309364,
+          0.30193
+        ]
+      }
+    },
+    {
+      "workload": "float32",
+      "size": 1048576,
+      "input_sha256": "658e0e5831a541889ce095b442575bba87ba8e016d0b9bc990dede25338da2b6",
+      "stream_bytes": 971095,
+      "stream_sha256": "5bd551ca7101e3348cfd5b2668ae600e4861a71ca147d88c72b0d7599cbb89a4",
+      "index_sha256": "f0dc91d3b51f6742769c5abfe432c8f42fa8028f538c22eddb91dfe9c99945c6",
+      "index_bytes": 136,
+      "median_ms": {
+        "cold": {
+          "encode": 2.2822445,
+          "decode": 1.6309559999999999,
+          "round_trip": 3.5257899999999998
+        },
+        "warm": {
+          "encode": 1.6120299999999999,
+          "decode": 1.196797,
+          "round_trip": 2.7776235
+        }
+      },
+      "samples_ms": {
+        "cold": [
+          {
+            "encode": 2.312301,
+            "decode": 1.643199,
+            "round_trip": 3.869368
+          },
+          {
+            "encode": 2.235096,
+            "decode": 1.631888,
+            "round_trip": 3.47795
+          },
+          {
+            "encode": 2.286843,
+            "decode": 1.629844,
+            "round_trip": 3.538043
+          },
+          {
+            "encode": 2.286262,
+            "decode": 1.633941,
+            "round_trip": 3.532523
+          },
+          {
+            "encode": 2.276093,
+            "decode": 1.630024,
+            "round_trip": 3.519057
+          },
+          {
+            "encode": 2.278227,
+            "decode": 1.606029,
+            "round_trip": 3.51014
+          }
+        ],
+        "warm": [
+          {
+            "encode": 1.609957,
+            "decode": 1.20402,
+            "round_trip": 2.778551
+          },
+          {
+            "encode": 1.607212,
+            "decode": 1.154327,
+            "round_trip": 2.77283
+          },
+          {
+            "encode": 1.607151,
+            "decode": 1.202779,
+            "round_trip": 2.763843
+          },
+          {
+            "encode": 1.602252,
+            "decode": 1.164066,
+            "round_trip": 2.783621
+          },
+          {
+            "encode": 1.614856,
+            "decode": 1.208009,
+            "round_trip": 2.797988
+          },
+          {
+            "encode": 1.61704,
+            "decode": 1.201055,
+            "round_trip": 2.786295
+          },
+          {
+            "encode": 1.634393,
+            "decode": 1.192098,
+            "round_trip": 2.792257
+          },
+          {
+            "encode": 1.612371,
+            "decode": 1.192539,
+            "round_trip": 2.764775
+          },
+          {
+            "encode": 1.611689,
+            "decode": 1.173232,
+            "round_trip": 2.776416
+          },
+          {
+            "encode": 1.614946,
+            "decode": 1.191366,
+            "round_trip": 2.784902
+          },
+          {
+            "encode": 1.621118,
+            "decode": 1.177861,
+            "round_trip": 2.810361
+          },
+          {
+            "encode": 1.60124,
+            "decode": 1.179715,
+            "round_trip": 2.754816
+          },
+          {
+            "encode": 1.603143,
+            "decode": 1.179995,
+            "round_trip": 2.758603
+          },
+          {
+            "encode": 1.605127,
+            "decode": 1.202949,
+            "round_trip": 2.757721
+          },
+          {
+            "encode": 1.62278,
+            "decode": 1.201086,
+            "round_trip": 2.77839
+          },
+          {
+            "encode": 1.624795,
+            "decode": 1.203931,
+            "round_trip": 2.793138
+          },
+          {
+            "encode": 1.615918,
+            "decode": 1.207277,
+            "round_trip": 2.776857
+          },
+          {
+            "encode": 1.607201,
+            "decode": 1.206906,
+            "round_trip": 2.7733
+          }
+        ]
+      },
+      "zlib_decode_same_stream_ms": {
+        "cold": [
+          6.942184,
+          6.976197,
+          6.970176
+        ],
+        "warm": [
+          5.760384,
+          5.793076,
+          5.740396,
+          5.729426,
+          5.724788
+        ]
+      }
+    },
+    {
+      "workload": "uint32",
+      "size": 1048576,
+      "input_sha256": "21b9bf484e8bb6ca346d2cd113f24594cadb15c31c3e6ea4bd99897b1e728282",
+      "stream_bytes": 363025,
+      "stream_sha256": "e4ec30e814d297285e424bb499878dd59f74a0b30780804f92fc17448231a3bd",
+      "index_sha256": "412ae4d92d6e77800e452f49ac7cc279d83ed5dbc0dfdbb94ea058b00019ace6",
+      "index_bytes": 136,
+      "median_ms": {
+        "cold": {
+          "encode": 2.115605,
+          "decode": 1.269765,
+          "round_trip": 3.0234775000000003
+        },
+        "warm": {
+          "encode": 1.5150925000000002,
+          "decode": 0.8572275,
+          "round_trip": 2.3932695
+        }
+      },
+      "samples_ms": {
+        "cold": [
+          {
+            "encode": 2.140186,
+            "decode": 1.294802,
+            "round_trip": 3.137137
+          },
+          {
+            "encode": 2.186204,
+            "decode": 1.275065,
+            "round_trip": 3.108674
+          },
+          {
+            "encode": 2.084151,
+            "decode": 1.27236,
+            "round_trip": 2.983046
+          },
+          {
+            "encode": 2.106994,
+            "decode": 1.265887,
+            "round_trip": 3.007392
+          },
+          {
+            "encode": 2.11015,
+            "decode": 1.26717,
+            "round_trip": 3.02229
+          },
+          {
+            "encode": 2.12106,
+            "decode": 1.264986,
+            "round_trip": 3.024665
+          }
+        ],
+        "warm": [
+          {
+            "encode": 1.520337,
+            "decode": 0.867717,
+            "round_trip": 2.410015
+          },
+          {
+            "encode": 1.522862,
+            "decode": 0.854893,
+            "round_trip": 2.411578
+          },
+          {
+            "encode": 1.527451,
+            "decode": 0.852298,
+            "round_trip": 2.399767
+          },
+          {
+            "encode": 1.491353,
+            "decode": 0.859681,
+            "round_trip": 2.358929
+          },
+          {
+            "encode": 1.531588,
+            "decode": 0.881132,
+            "round_trip": 2.42873
+          },
+          {
+            "encode": 1.523293,
+            "decode": 0.887403,
+            "round_trip": 2.420044
+          },
+          {
+            "encode": 1.541387,
+            "decode": 0.88541,
+            "round_trip": 2.434391
+          },
+          {
+            "encode": 1.530797,
+            "decode": 0.833933,
+            "round_trip": 2.427378
+          },
+          {
+            "encode": 1.521951,
+            "decode": 0.818795,
+            "round_trip": 2.414334
+          },
+          {
+            "encode": 1.498255,
+            "decode": 0.868328,
+            "round_trip": 2.38089
+          },
+          {
+            "encode": 1.515438,
+            "decode": 0.876473,
+            "round_trip": 2.40183
+          },
+          {
+            "encode": 1.493678,
+            "decode": 0.887374,
+            "round_trip": 2.381863
+          },
+          {
+            "encode": 1.514747,
+            "decode": 0.833812,
+            "round_trip": 2.386772
+          },
+          {
+            "encode": 1.492375,
+            "decode": 0.852578,
+            "round_trip": 2.354701
+          },
+          {
+            "encode": 1.509898,
+            "decode": 0.835216,
+            "round_trip": 2.367926
+          },
+          {
+            "encode": 1.493737,
+            "decode": 0.842399,
+            "round_trip": 2.380059
+          },
+          {
+            "encode": 1.481655,
+            "decode": 0.820918,
+            "round_trip": 2.340184
+          },
+          {
+            "encode": 1.498687,
+            "decode": 0.859562,
+            "round_trip": 2.362356
+          }
+        ]
+      },
+      "zlib_decode_same_stream_ms": {
+        "cold": [
+          5.187564,
+          5.191281,
+          5.210848
+        ],
+        "warm": [
+          3.93422,
+          3.938047,
+          3.935252,
+          3.934291,
+          3.9285
+        ]
+      }
+    },
+    {
+      "workload": "float32",
+      "size": 67108864,
+      "input_sha256": "e8ea0f25863d5fa32c33f4b7f4ea93e85ac248f5e3f91b8dddf0e7849bb41766",
+      "stream_bytes": 62162219,
+      "stream_sha256": "76fc05b97603509146acffcfd00329a6abf176a47ae9ed2ad93e8dca46580d58",
+      "index_sha256": "134ffb49ccc3f21a59f859f3c7ec1c09928ad7505c1b2d7e59784ccc5242b40f",
+      "index_bytes": 8200,
+      "median_ms": {
+        "cold": {
+          "encode": 13.932112,
+          "decode": 9.552366500000002,
+          "round_trip": 21.4984475
+        },
+        "warm": {
+          "encode": 11.799224500000001,
+          "decode": 7.1480565,
+          "round_trip": 18.988353
+        }
+      },
+      "samples_ms": {
+        "cold": [
+          {
+            "encode": 14.503124,
+            "decode": 9.547107,
+            "round_trip": 22.722917
+          },
+          {
+            "encode": 13.92337,
+            "decode": 9.604615,
+            "round_trip": 21.697933
+          },
+          {
+            "encode": 13.945312,
+            "decode": 9.557626,
+            "round_trip": 21.348034
+          },
+          {
+            "encode": 13.910476,
+            "decode": 9.210471,
+            "round_trip": 21.545947
+          },
+          {
+            "encode": 13.713244,
+            "decode": 9.568477,
+            "round_trip": 20.867006
+          },
+          {
+            "encode": 13.940854,
+            "decode": 9.197307,
+            "round_trip": 21.450948
+          }
+        ],
+        "warm": [
+          {
+            "encode": 11.810706,
+            "decode": 7.219096,
+            "round_trip": 18.659763
+          },
+          {
+            "encode": 11.707121,
+            "decode": 7.224666,
+            "round_trip": 19.202728
+          },
+          {
+            "encode": 11.700638,
+            "decode": 7.054716,
+            "round_trip": 18.958627
+          },
+          {
+            "encode": 11.76,
+            "decode": 7.137221,
+            "round_trip": 18.846696
+          },
+          {
+            "encode": 11.940982,
+            "decode": 7.125439,
+            "round_trip": 19.249746
+          },
+          {
+            "encode": 11.880387,
+            "decode": 7.302934,
+            "round_trip": 19.338794
+          },
+          {
+            "encode": 11.891689,
+            "decode": 7.158892,
+            "round_trip": 18.950622
+          },
+          {
+            "encode": 11.829371,
+            "decode": 7.18943,
+            "round_trip": 18.739574
+          },
+          {
+            "encode": 11.68598,
+            "decode": 7.093749,
+            "round_trip": 18.585212
+          },
+          {
+            "encode": 11.868685,
+            "decode": 7.045688,
+            "round_trip": 18.819505
+          },
+          {
+            "encode": 11.738539,
+            "decode": 6.992067,
+            "round_trip": 19.081358
+          },
+          {
+            "encode": 11.787743,
+            "decode": 7.09943,
+            "round_trip": 19.033719
+          },
+          {
+            "encode": 11.811126,
+            "decode": 7.35425,
+            "round_trip": 19.056291
+          },
+          {
+            "encode": 11.871149,
+            "decode": 7.269961,
+            "round_trip": 19.001688
+          },
+          {
+            "encode": 11.7228,
+            "decode": 7.196764,
+            "round_trip": 19.059197
+          },
+          {
+            "encode": 11.784527,
+            "decode": 7.192716,
+            "round_trip": 18.908082
+          },
+          {
+            "encode": 11.997427,
+            "decode": 7.091284,
+            "round_trip": 18.975018
+          },
+          {
+            "encode": 11.758537,
+            "decode": 6.97756,
+            "round_trip": 19.148094
+          }
+        ]
+      },
+      "zlib_decode_same_stream_ms": {
+        "cold": [
+          468.73618,
+          466.643204,
+          466.872637
+        ],
+        "warm": [
+          456.935545,
+          456.20612,
+          458.395699,
+          456.931658,
+          456.128664
+        ]
+      }
+    },
+    {
+      "workload": "uint32",
+      "size": 67108864,
+      "input_sha256": "d5f530811c8d9d406ad550cfcda607b89df0716df2e0561686c46283f4a1f3bd",
+      "stream_bytes": 23233621,
+      "stream_sha256": "b9a773e07a84a228107ca985eec60852a2ec11b9e2d1d4518e7eaafea89f068f",
+      "index_sha256": "c2473c733c8a9672e4d328ef6543b06749d2277342b77bed196f02d0659ceffd",
+      "index_bytes": 8200,
+      "median_ms": {
+        "cold": {
+          "encode": 10.202252,
+          "decode": 8.048865500000002,
+          "round_trip": 16.120483999999998
+        },
+        "warm": {
+          "encode": 8.125780500000001,
+          "decode": 5.8721255,
+          "round_trip": 13.921657
+        }
+      },
+      "samples_ms": {
+        "cold": [
+          {
+            "encode": 11.711819,
+            "decode": 8.331364,
+            "round_trip": 17.854725
+          },
+          {
+            "encode": 11.504097,
+            "decode": 8.062276,
+            "round_trip": 17.39069
+          },
+          {
+            "encode": 10.22776,
+            "decode": 8.023764,
+            "round_trip": 16.190927
+          },
+          {
+            "encode": 10.176744,
+            "decode": 8.035455,
+            "round_trip": 16.021106
+          },
+          {
+            "encode": 10.097915,
+            "decode": 7.935237,
+            "round_trip": 16.050041
+          },
+          {
+            "encode": 10.091664,
+            "decode": 8.115446,
+            "round_trip": 15.938562
+          }
+        ],
+        "warm": [
+          {
+            "encode": 8.216897,
+            "decode": 6.13497,
+            "round_trip": 14.053946
+          },
+          {
+            "encode": 8.134392,
+            "decode": 5.926237,
+            "round_trip": 14.05033
+          },
+          {
+            "encode": 8.09632,
+            "decode": 5.84302,
+            "round_trip": 14.026474
+          },
+          {
+            "encode": 8.083546,
+            "decode": 5.907292,
+            "round_trip": 13.91266
+          },
+          {
+            "encode": 8.0646,
+            "decode": 5.793777,
+            "round_trip": 13.734243
+          },
+          {
+            "encode": 8.099416,
+            "decode": 5.824986,
+            "round_trip": 14.038457
+          },
+          {
+            "encode": 8.15451,
+            "decode": 5.748222,
+            "round_trip": 13.925414
+          },
+          {
+            "encode": 8.083786,
+            "decode": 5.870923,
+            "round_trip": 13.762046
+          },
+          {
+            "encode": 8.084357,
+            "decode": 5.898435,
+            "round_trip": 13.808393
+          },
+          {
+            "encode": 8.116108,
+            "decode": 5.80559,
+            "round_trip": 13.782234
+          },
+          {
+            "encode": 8.317187,
+            "decode": 5.955743,
+            "round_trip": 14.075658
+          },
+          {
+            "encode": 8.149461,
+            "decode": 5.883647,
+            "round_trip": 13.89633
+          },
+          {
+            "encode": 8.12798,
+            "decode": 5.760665,
+            "round_trip": 13.90194
+          },
+          {
+            "encode": 8.128651,
+            "decode": 5.812613,
+            "round_trip": 14.054207
+          },
+          {
+            "encode": 8.123581,
+            "decode": 5.928591,
+            "round_trip": 13.883174
+          },
+          {
+            "encode": 8.158488,
+            "decode": 5.873328,
+            "round_trip": 14.034651
+          },
+          {
+            "encode": 8.150763,
+            "decode": 5.699179,
+            "round_trip": 13.9179
+          },
+          {
+            "encode": 8.102753,
+            "decode": 5.953859,
+            "round_trip": 14.021696
+          }
+        ]
+      },
+      "zlib_decode_same_stream_ms": {
+        "cold": [
+          357.493183,
+          353.188935,
+          354.24129
+        ],
+        "warm": [
+          353.679431,
+          353.442474,
+          353.526293,
+          353.362864,
+          353.40844
+        ]
+      }
+    },
+    {
+      "workload": "text",
+      "size": 67108864,
+      "input_sha256": "6df94f72745a92553e849f8ec118de0e5e530ccfb585fe873ed0034c66198bc2",
+      "stream_bytes": 8844221,
+      "stream_sha256": "ac97967fbd7931dfa0958831145fbd815a24d9303dfee22a7683a7ba7891e4a2",
+      "index_sha256": "3354dbdfda2726632187a9dff80d0d2d9b691db4ff3aa4cdbed224e736283d6b",
+      "index_bytes": 8200,
+      "median_ms": {
+        "cold": {
+          "encode": 10.1590105,
+          "decode": 7.567924,
+          "round_trip": 16.188397000000002
+        },
+        "warm": {
+          "encode": 7.4174745,
+          "decode": 6.1233685,
+          "round_trip": 13.264056499999999
+        }
+      },
+      "samples_ms": {
+        "cold": [
+          {
+            "encode": 11.459383,
+            "decode": 7.697097,
+            "round_trip": 17.335024
+          },
+          {
+            "encode": 10.764112,
+            "decode": 7.579917,
+            "round_trip": 16.824913
+          },
+          {
+            "encode": 10.587528,
+            "decode": 7.744787,
+            "round_trip": 16.538532
+          },
+          {
+            "encode": 9.730493,
+            "decode": 7.555931,
+            "round_trip": 15.838262
+          },
+          {
+            "encode": 9.649259,
+            "decode": 7.524982,
+            "round_trip": 15.559546
+          },
+          {
+            "encode": 9.717859,
+            "decode": 7.502049,
+            "round_trip": 15.65156
+          }
+        ],
+        "warm": [
+          {
+            "encode": 7.529862,
+            "decode": 6.167993,
+            "round_trip": 13.277031
+          },
+          {
+            "encode": 7.480899,
+            "decode": 6.019413,
+            "round_trip": 13.327867
+          },
+          {
+            "encode": 7.419664,
+            "decode": 6.052926,
+            "round_trip": 13.251082
+          },
+          {
+            "encode": 7.462675,
+            "decode": 6.130062,
+            "round_trip": 13.221446
+          },
+          {
+            "encode": 7.504023,
+            "decode": 6.121936,
+            "round_trip": 13.36613
+          },
+          {
+            "encode": 7.428961,
+            "decode": 6.094104,
+            "round_trip": 13.357343
+          },
+          {
+            "encode": 7.513742,
+            "decode": 6.223467,
+            "round_trip": 13.393722
+          },
+          {
+            "encode": 7.415285,
+            "decode": 6.043639,
+            "round_trip": 13.310113
+          },
+          {
+            "encode": 7.37497,
+            "decode": 6.137867,
+            "round_trip": 13.328228
+          },
+          {
+            "encode": 7.517909,
+            "decode": 6.124801,
+            "round_trip": 13.400434
+          },
+          {
+            "encode": 7.336477,
+            "decode": 6.127296,
+            "round_trip": 13.125055
+          },
+          {
+            "encode": 7.553556,
+            "decode": 6.174616,
+            "round_trip": 13.451811
+          },
+          {
+            "encode": 7.347217,
+            "decode": 5.979397,
+            "round_trip": 13.144261
+          },
+          {
+            "encode": 7.363208,
+            "decode": 6.056273,
+            "round_trip": 13.098034
+          },
+          {
+            "encode": 7.35383,
+            "decode": 6.004054,
+            "round_trip": 13.136135
+          },
+          {
+            "encode": 7.323713,
+            "decode": 6.106938,
+            "round_trip": 13.135384
+          },
+          {
+            "encode": 7.299728,
+            "decode": 6.173704,
+            "round_trip": 13.080551
+          },
+          {
+            "encode": 7.295479,
+            "decode": 6.232946,
+            "round_trip": 13.200977
+          }
+        ]
+      },
+      "zlib_decode_same_stream_ms": {
+        "cold": [
+          237.010066,
+          236.117482,
+          240.88268
+        ],
+        "warm": [
+          236.384536,
+          235.606298,
+          235.778914,
+          235.591761,
+          235.933155
+        ]
+      }
+    },
+    {
+      "workload": "zeros",
+      "size": 67108864,
+      "input_sha256": "3b6a07d0d404fab4e23b6d34bc6696a6a312dd92821332385e5af7c01c421351",
+      "stream_bytes": 102402,
+      "stream_sha256": "99d306210f5e927bb4c7443a5758371edde455d54ce117a12c26329ea85389a4",
+      "index_sha256": "942c1c0832c405701746114d235079c78d720fa97736dd4f5cec78abfca3fb83",
+      "index_bytes": 8200,
+      "median_ms": {
+        "cold": {
+          "encode": 6.5573274999999995,
+          "decode": 6.641130499999999,
+          "round_trip": 11.1370595
+        },
+        "warm": {
+          "encode": 4.3703725,
+          "decode": 4.5616085,
+          "round_trip": 8.7629725
+        }
+      },
+      "samples_ms": {
+        "cold": [
+          {
+            "encode": 6.959476,
+            "decode": 6.770069,
+            "round_trip": 11.577135
+          },
+          {
+            "encode": 6.550414,
+            "decode": 6.635545,
+            "round_trip": 11.112999
+          },
+          {
+            "encode": 6.392337,
+            "decode": 6.50011,
+            "round_trip": 11.281378
+          },
+          {
+            "encode": 6.613112,
+            "decode": 6.702381,
+            "round_trip": 11.16112
+          },
+          {
+            "encode": 6.564241,
+            "decode": 6.482386,
+            "round_trip": 11.014524
+          },
+          {
+            "encode": 6.37297,
+            "decode": 6.646716,
+            "round_trip": 11.00176
+          }
+        ],
+        "warm": [
+          {
+            "encode": 4.261678,
+            "decode": 4.657434,
+            "round_trip": 8.707483
+          },
+          {
+            "encode": 4.598493,
+            "decode": 4.785215,
+            "round_trip": 9.025232
+          },
+          {
+            "encode": 4.746261,
+            "decode": 4.586911,
+            "round_trip": 9.253172
+          },
+          {
+            "encode": 4.613301,
+            "decode": 4.664457,
+            "round_trip": 8.974426
+          },
+          {
+            "encode": 4.357749,
+            "decode": 4.654939,
+            "round_trip": 8.760653
+          },
+          {
+            "encode": 4.601068,
+            "decode": 4.499606,
+            "round_trip": 8.973585
+          },
+          {
+            "encode": 4.286424,
+            "decode": 4.424445,
+            "round_trip": 8.650916
+          },
+          {
+            "encode": 4.507481,
+            "decode": 4.513292,
+            "round_trip": 8.826056
+          },
+          {
+            "encode": 4.385001,
+            "decode": 4.524393,
+            "round_trip": 8.807171
+          },
+          {
+            "encode": 4.388567,
+            "decode": 4.609083,
+            "round_trip": 8.845513
+          },
+          {
+            "encode": 4.401942,
+            "decode": 4.461444,
+            "round_trip": 8.729294
+          },
+          {
+            "encode": 4.382996,
+            "decode": 4.536997,
+            "round_trip": 8.873666
+          },
+          {
+            "encode": 4.244726,
+            "decode": 4.562435,
+            "round_trip": 8.68461
+          },
+          {
+            "encode": 4.35301,
+            "decode": 4.693212,
+            "round_trip": 8.765292
+          },
+          {
+            "encode": 4.274843,
+            "decode": 4.542277,
+            "round_trip": 8.650616
+          },
+          {
+            "encode": 4.2417,
+            "decode": 4.560782,
+            "round_trip": 8.707212
+          },
+          {
+            "encode": 4.284481,
+            "decode": 4.545062,
+            "round_trip": 8.655124
+          },
+          {
+            "encode": 4.117516,
+            "decode": 4.596169,
+            "round_trip": 8.567469
+          }
+        ]
+      },
+      "zlib_decode_same_stream_ms": {
+        "cold": [
+          319.098671,
+          314.12448,
+          314.016026
+        ],
+        "warm": [
+          311.161021,
+          311.087212,
+          311.567187,
+          311.289864,
+          311.130855
+        ]
+      }
+    },
+    {
+      "workload": "random",
+      "size": 67108864,
+      "input_sha256": "3c024afd96a3eceb45a6434ae0efd69f0a23ec24a6b2bc7b3b4a5b62cfdbd2cc",
+      "stream_bytes": 67119110,
+      "stream_sha256": "2aa8cb6cbb48b33d0ef719b1e67225b8dc71b75cda7ab5a46ccd460006ff9ad7",
+      "index_sha256": "ba899bcef1eb0ddf877b158a493ec53b9beb58cd0f7bd2f648bae0f5bd6649e1",
+      "index_bytes": 8200,
+      "median_ms": {
+        "cold": {
+          "encode": 11.919782,
+          "decode": 10.838241,
+          "round_trip": 20.9397245
+        },
+        "warm": {
+          "encode": 9.7193015,
+          "decode": 8.6456665,
+          "round_trip": 18.650336000000003
+        }
+      },
+      "samples_ms": {
+        "cold": [
+          {
+            "encode": 12.567243,
+            "decode": 10.876323,
+            "round_trip": 21.400313
+          },
+          {
+            "encode": 12.758483,
+            "decode": 10.673972,
+            "round_trip": 21.55322
+          },
+          {
+            "encode": 11.704846,
+            "decode": 10.91676,
+            "round_trip": 20.501687
+          },
+          {
+            "encode": 11.859719,
+            "decode": 11.148086,
+            "round_trip": 20.639879
+          },
+          {
+            "encode": 11.979845,
+            "decode": 10.671106,
+            "round_trip": 21.23957
+          },
+          {
+            "encode": 11.822739,
+            "decode": 10.800159,
+            "round_trip": 20.54015
+          }
+        ],
+        "warm": [
+          {
+            "encode": 9.512601,
+            "decode": 8.368013,
+            "round_trip": 18.17546
+          },
+          {
+            "encode": 9.930179,
+            "decode": 8.599269,
+            "round_trip": 18.870391
+          },
+          {
+            "encode": 9.820663,
+            "decode": 8.688116,
+            "round_trip": 18.625138
+          },
+          {
+            "encode": 9.838927,
+            "decode": 8.641549,
+            "round_trip": 18.998843
+          },
+          {
+            "encode": 9.674226,
+            "decode": 8.680933,
+            "round_trip": 18.626691
+          },
+          {
+            "encode": 9.822796,
+            "decode": 8.698756,
+            "round_trip": 18.611553
+          },
+          {
+            "encode": 9.789644,
+            "decode": 8.199084,
+            "round_trip": 18.853919
+          },
+          {
+            "encode": 9.508073,
+            "decode": 8.896759,
+            "round_trip": 18.228901
+          },
+          {
+            "encode": 10.090231,
+            "decode": 8.649784,
+            "round_trip": 19.222124
+          },
+          {
+            "encode": 9.673685,
+            "decode": 8.583429,
+            "round_trip": 18.811029
+          },
+          {
+            "encode": 9.511028,
+            "decode": 8.416725,
+            "round_trip": 18.250421
+          },
+          {
+            "encode": 9.593153,
+            "decode": 8.778738,
+            "round_trip": 18.314522
+          },
+          {
+            "encode": 9.650231,
+            "decode": 8.810617,
+            "round_trip": 18.794437
+          },
+          {
+            "encode": 9.604665,
+            "decode": 8.744553,
+            "round_trip": 18.926557
+          },
+          {
+            "encode": 9.779625,
+            "decode": 8.437884,
+            "round_trip": 18.673981
+          },
+          {
+            "encode": 9.666502,
+            "decode": 8.664222,
+            "round_trip": 18.2496
+          },
+          {
+            "encode": 9.764377,
+            "decode": 8.608246,
+            "round_trip": 18.556439
+          },
+          {
+            "encode": 9.809491,
+            "decode": 8.606282,
+            "round_trip": 18.77444
+          }
+        ]
+      },
+      "zlib_decode_same_stream_ms": {
+        "cold": [
+          135.62566,
+          140.247397,
+          135.584101
+        ],
+        "warm": [
+          134.592322,
+          134.805092,
+          134.909539,
+          134.737715,
+          135.539488
+        ]
+      }
+    }
+  ],
+  "gpu": [
+    "NVIDIA GeForce RTX 4090, 610.57.04, 976, 24564, 0, 54"
+  ],
+  "jax": "0.11.2",
+  "chunk_bytes": 32768,
+  "retention_bytes": 536870912,
+  "library_sha256": "03469d94ca19c7e77a25eb60ca4ddf934d50deeb68fd12cf3b5a538713aa79c7",
+  "same_stream_cpu_warmups": 1,
+  "cold_rounds": 6,
+  "warmups": 2,
+  "warm_rounds": 18
+}

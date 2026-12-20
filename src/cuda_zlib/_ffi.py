@@ -200,6 +200,16 @@ def bytes_encoder(device):
 
 
 @functools.lru_cache(maxsize=None)
+def bytes_indexed_encoder(device):
+    library = _backend(device)[0]
+    if not hasattr(library, "CudaZlibCompressIndexedBytes"):
+        return None
+    signature = ctypes.PYFUNCTYPE(ctypes.py_object, ctypes.c_int, ctypes.py_object,
+                                 ctypes.c_uint32, ctypes.py_object)
+    return signature(("CudaZlibCompressIndexedBytes", library))
+
+
+@functools.lru_cache(maxsize=None)
 def bytes_decoder(device):
     library = _backend(device)[0]
     if not hasattr(library, "CudaZlibDecompressBytes"):

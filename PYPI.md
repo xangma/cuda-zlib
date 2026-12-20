@@ -48,8 +48,8 @@ preset dictionaries and trailing data.
   before the first build. The `_bytes` functions still use CUDA without them.
 
 For repeated decoding, `compress_zlib_bytes(..., return_index=True)` returns a
-standard stream and a separate chunk index. Pass the matching index to
-the decoder with `index=`.
+standard stream and a separate JAX chunk index on the GPU. Pass the matching
+index to the decoder with `index=`. Python zlib can read the stream on its own.
 
 [Getting started](https://github.com/xangma/cuda-zlib#readme) ·
 [Examples](https://github.com/xangma/cuda-zlib/blob/main/examples/README.md) ·

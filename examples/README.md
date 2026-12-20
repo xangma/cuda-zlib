@@ -37,9 +37,9 @@ import zlib
 import cuda_zlib
 
 data = b"hello" * 1000
-encoded = cuda_zlib.compress_zlib_bytes(data, device=0)
+encoded, index = cuda_zlib.compress_zlib_bytes(data, device=0, return_index=True)
 assert zlib.decompress(encoded) == data
-assert cuda_zlib.decompress_zlib_bytes(encoded, len(data), device=0) == data
+assert cuda_zlib.decompress_zlib_bytes(encoded, len(data), device=0, index=index) == data
 
 stream = cuda_zlib.compress_zlib_host(data, device=0)
 assert zlib.decompress(memoryview(stream)) == data
@@ -48,9 +48,9 @@ host = cuda_zlib.decompress_zlib_host(payload, len(data), device=0)
 assert memoryview(host) == data
 ```
 
-For [repeated decoding](#repeated-decoding), `compress_zlib_bytes` also
-accepts `return_index=True`. It returns the stream as `bytes` and a separate
-JAX chunk index on the GPU.
+Keep the matching [chunk index](#repeated-decoding) on the GPU for faster
+decoding. It is separate from the stream. If you only need the compressed
+bytes, omit `return_index=True` and use `encoded = cuda_zlib.compress_zlib_bytes(data)`.
 
 The `_host` functions return read-only, contiguous NumPy `uint8` arrays.
 Nonempty results use pinned memory. A `memoryview` or `np.frombuffer` view
@@ -68,9 +68,10 @@ python examples/decompress_file.py input.zlib output.bin --expected-bytes 671088
 
 For Python `bytes` input and output, install CPython development headers
 before the first build. Native calls avoid compiling an XLA executable
-for each input length. Compression with JAX input or `return_index=True`
-uses the JAX encoder and downloads only the encoded prefix. Builds without
-the headers use JAX and a pinned host array.
+for each input length. With `return_index=True`, the native encoder stages
+the small chunk index through host memory and returns a ready JAX array on
+the selected GPU. JAX inputs use the JAX encoder. Builds without the
+headers use JAX and a pinned host array.
 
 Native bytes calls can share a 6 MiB pinned buffer per CUDA context for
 uploads from 12 MiB, compressed downloads from 12 MiB and decoded downloads
@@ -79,7 +80,7 @@ direct copy.
 
 With the default 32 KiB chunks, `compress_zlib_bytes` can encode 16 MiB
 at a time while later chunks upload. This applies to Python `bytes` inputs
-of at least 32 MiB with native staging and `return_index=False`.
+of at least 32 MiB with native staging, with or without a chunk index.
 
 For exact indexed streams producing at least 32 MiB, decoding can overlap
 with transfers. With at least 64 MiB of output and enough chunks, the GPU

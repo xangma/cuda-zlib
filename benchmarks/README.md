@@ -33,7 +33,24 @@ python -c "import cuda_zlib; cuda_zlib.compile_kernels(0)"
 
 ## Single-stream comparisons
 
-The Python bytes runs used tree `fa16593` for [compression](../BENCHMARKS.md#compression-to-python-bytes)
+The [indexed round trips](../BENCHMARKS.md#indexed-bytes-round-trips)
+used package tree `ab9354d`. Run each method separately on the same host.
+The CPU tests use fresh worker processes for cold calls. The CUDA test
+also times CPU zlib decoding the exact same compressed streams.
+
+```sh
+(
+  export OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1
+  export CUDA_ZLIB_WORKSPACE_RETENTION_BYTES=536870912 XLA_PYTHON_CLIENT_MEM_FRACTION=0.018
+  for method in zlib-1 zlib-6 cuda; do
+    python benchmarks/bench_roundtrip.py --method "$method" \
+      --revision "$CUDA_ZLIB_SOURCE_REVISION" --output "$out/roundtrip-$method.json"
+  done
+)
+```
+
+The other Python bytes runs used tree `fa16593` at [`d3a357c`](https://github.com/xangma/cuda-zlib/tree/d3a357c177c79a944d9b1bd98ba3b1d8578777c2)
+for [compression](../BENCHMARKS.md#compression-to-python-bytes)
 and tree `1ad12d4` at [`bbf529b`](https://github.com/xangma/cuda-zlib/tree/bbf529b8fb9654b207f7b968dbe2c9fe4582ed95)
 for [decompression](../BENCHMARKS.md#python-bytes-output).
 The [resident indexed run](../BENCHMARKS.md#indexed-decoding)

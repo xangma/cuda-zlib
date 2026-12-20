@@ -1960,12 +1960,22 @@ static cudaError_t ScheduleEncode(CUcontext owner, cudaStream_t stream, const ch
   });
 }
 
-extern "C" PyObject* CudaZlibCompressBytes(int ordinal, PyObject* data, U32 chunk) {
+static PyObject* CompressBytes(int ordinal, PyObject* data, U32 chunk, PyObject* index) {
   U32 chunks, capacity;
   if (!PyBytes_Check(data) ||
       !CompressionLayout(PyBytes_GET_SIZE(data), chunk, &chunks, &capacity)) {
     PyErr_SetString(PyExc_ValueError, "invalid CUDA encode buffer or chunk size");
     return nullptr;
+  }
+  const U32 words = index ? chunks + 2 : 2;
+  Py_buffer offsets{};
+  if (index) {
+    if (PyObject_GetBuffer(index, &offsets, PyBUF_WRITABLE) < 0) return nullptr;
+    if (offsets.len != Py_ssize_t(words * sizeof(U32))) {
+      PyBuffer_Release(&offsets);
+      PyErr_SetString(PyExc_ValueError, "invalid CUDA chunk index extent");
+      return nullptr;
+    }
   }
   const U32 size = U32(PyBytes_GET_SIZE(data));
   const char* src = PyBytes_AS_STRING(data);
@@ -1982,16 +1992,20 @@ extern "C" PyObject* CudaZlibCompressBytes(int ordinal, PyObject* data, U32 chun
     U32* metadata;
     CUDA_TRY(workspace.Allocate(&input, size));
     CUDA_TRY(workspace.Allocate(&output, capacity));
-    CUDA_TRY(workspace.Allocate(&metadata, 2));
+    CUDA_TRY(workspace.Allocate(&metadata, words));
     const U32 step = EncodeGridSize(size, chunk, chunks);
     auto schedule = [&](auto launch) {
       return ScheduleEncode(owner, stream, src, reinterpret_cast<char*>(input), size,
                             chunk, step, launch);
     };
     CUDA_TRY(EncodeChunks(stream, input, size, chunk, chunks, output, capacity,
-                          metadata, false, workspace, &info, step, schedule));
+                          metadata, index != nullptr, workspace, &info, step, schedule));
     if (info[1]) return cudaSuccess;
     if (info[0] < 8 || info[0] > capacity) return cudaErrorInvalidValue;
+    if (index) {
+      CUDA_TRY(cudaMemcpyAsync(offsets.buf, metadata, offsets.len,
+                               cudaMemcpyDeviceToHost, stream));
+    }
 
     // Reacquire the GIL only to allocate the exact, still private bytes object.
     char* dest = nullptr;
@@ -2010,11 +2024,21 @@ extern "C" PyObject* CudaZlibCompressBytes(int ordinal, PyObject* data, U32 chun
     return cudaStreamSynchronize(stream);
   });
   Py_END_ALLOW_THREADS
+  if (index) PyBuffer_Release(&offsets);
   if (error == cudaSuccess && !info[1]) return result;
   Py_XDECREF(result);
   if (error == cudaSuccess) return PyLong_FromUnsignedLong(info[1]);
   PyErr_SetString(PyExc_RuntimeError, cudaGetErrorString(error));
   return nullptr;
+}
+
+extern "C" PyObject* CudaZlibCompressBytes(int ordinal, PyObject* data, U32 chunk) {
+  return CompressBytes(ordinal, data, chunk, nullptr);
+}
+
+extern "C" PyObject* CudaZlibCompressIndexedBytes(int ordinal, PyObject* data,
+                                                 U32 chunk, PyObject* index) {
+  return CompressBytes(ordinal, data, chunk, index);
 }
 
 // Keep enough chunks per grid to hide the cost of parsing literal-heavy

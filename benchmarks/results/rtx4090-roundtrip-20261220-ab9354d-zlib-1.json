@@ -1,0 +1,618 @@
+{
+  "revision": "ab9354d7afa944f924dd3854bba30e202e7a5eb7",
+  "method": "zlib-1",
+  "cpu": "AMD Ryzen Threadripper PRO 3995WX 64-Cores",
+  "python": "3.12.8",
+  "numpy": "2.2.6",
+  "kernel": "6.8.0-147-generic",
+  "zlib": "1.3.1",
+  "seed": 20261008,
+  "cases": [
+    {
+      "workload": "float32",
+      "size": 65536,
+      "input_sha256": "03482e4531c51b520f8c3de13828568ab71be6e141d692fdeb62502dc182d5fe",
+      "stream_bytes": 60851,
+      "stream_sha256": "5959990c7137dca802ee8014dff1b7876becffce4170374a5f26a9ef6f409637",
+      "index_sha256": null,
+      "index_bytes": 0,
+      "median_ms": {
+        "cold": {
+          "encode": 2.61459,
+          "decode": 0.4031,
+          "round_trip": 3.005978
+        },
+        "warm": {
+          "encode": 3.22433,
+          "decode": 0.472782,
+          "round_trip": 3.706439
+        }
+      },
+      "samples_ms": {
+        "cold": [
+          {
+            "encode": 2.616845,
+            "decode": 0.4031,
+            "round_trip": 3.007612
+          },
+          {
+            "encode": 2.604591,
+            "decode": 0.403651,
+            "round_trip": 3.000748
+          },
+          {
+            "encode": 2.61459,
+            "decode": 0.393371,
+            "round_trip": 3.005978
+          }
+        ],
+        "warm": [
+          {
+            "encode": 3.229329,
+            "decode": 0.473643,
+            "round_trip": 3.712611
+          },
+          {
+            "encode": 3.22433,
+            "decode": 0.472782,
+            "round_trip": 3.706439
+          },
+          {
+            "encode": 3.338846,
+            "decode": 0.485896,
+            "round_trip": 3.818731
+          },
+          {
+            "encode": 3.219091,
+            "decode": 0.47221,
+            "round_trip": 3.700639
+          },
+          {
+            "encode": 3.219131,
+            "decode": 0.47214,
+            "round_trip": 3.699326
+          }
+        ]
+      }
+    },
+    {
+      "workload": "uint32",
+      "size": 65536,
+      "input_sha256": "999b5382075e99fc59c39652a6d0776f0c73f49866ad762d450569c51a30f5db",
+      "stream_bytes": 22699,
+      "stream_sha256": "5b52942eaea839927c44784fd5c708320feea9d55801309a341ff2e051773e79",
+      "index_sha256": null,
+      "index_bytes": 0,
+      "median_ms": {
+        "cold": {
+          "encode": 0.988434,
+          "decode": 0.257586,
+          "round_trip": 1.243384
+        },
+        "warm": {
+          "encode": 0.962155,
+          "decode": 0.245162,
+          "round_trip": 1.212105
+        }
+      },
+      "samples_ms": {
+        "cold": [
+          {
+            "encode": 0.990157,
+            "decode": 0.257586,
+            "round_trip": 1.245659
+          },
+          {
+            "encode": 0.985649,
+            "decode": 0.256975,
+            "round_trip": 1.240048
+          },
+          {
+            "encode": 0.988434,
+            "decode": 0.258116,
+            "round_trip": 1.243384
+          }
+        ],
+        "warm": [
+          {
+            "encode": 0.974187,
+            "decode": 0.245704,
+            "round_trip": 1.222205
+          },
+          {
+            "encode": 0.964679,
+            "decode": 0.245193,
+            "round_trip": 1.216665
+          },
+          {
+            "encode": 0.962155,
+            "decode": 0.244911,
+            "round_trip": 1.207958
+          },
+          {
+            "encode": 0.959549,
+            "decode": 0.245162,
+            "round_trip": 1.212105
+          },
+          {
+            "encode": 0.955121,
+            "decode": 0.245032,
+            "round_trip": 1.200854
+          }
+        ]
+      }
+    },
+    {
+      "workload": "float32",
+      "size": 1048576,
+      "input_sha256": "658e0e5831a541889ce095b442575bba87ba8e016d0b9bc990dede25338da2b6",
+      "stream_bytes": 973800,
+      "stream_sha256": "e63f7c5a703736c444c0f75f85279143c4c63e659381f9ba8a4e7fd59e75e39e",
+      "index_sha256": null,
+      "index_bytes": 0,
+      "median_ms": {
+        "cold": {
+          "encode": 47.251811,
+          "decode": 7.263105,
+          "round_trip": 54.088102
+        },
+        "warm": {
+          "encode": 45.819,
+          "decode": 6.010113,
+          "round_trip": 51.828432
+        }
+      },
+      "samples_ms": {
+        "cold": [
+          {
+            "encode": 47.272781,
+            "decode": 7.263105,
+            "round_trip": 54.137316
+          },
+          {
+            "encode": 47.251811,
+            "decode": 7.333979,
+            "round_trip": 54.088102
+          },
+          {
+            "encode": 47.190396,
+            "decode": 7.261764,
+            "round_trip": 54.020014
+          }
+        ],
+        "warm": [
+          {
+            "encode": 45.791247,
+            "decode": 6.007808,
+            "round_trip": 51.803564
+          },
+          {
+            "encode": 45.831303,
+            "decode": 6.010113,
+            "round_trip": 51.841737
+          },
+          {
+            "encode": 45.784775,
+            "decode": 6.034309,
+            "round_trip": 51.79611
+          },
+          {
+            "encode": 45.819,
+            "decode": 6.025682,
+            "round_trip": 51.828432
+          },
+          {
+            "encode": 45.910112,
+            "decode": 5.999583,
+            "round_trip": 51.925054
+          }
+        ]
+      }
+    },
+    {
+      "workload": "uint32",
+      "size": 1048576,
+      "input_sha256": "21b9bf484e8bb6ca346d2cd113f24594cadb15c31c3e6ea4bd99897b1e728282",
+      "stream_bytes": 362701,
+      "stream_sha256": "0609d1223591761c7bb787ce43d9221e3213d0f158b91ab6f10088b4ff0c291f",
+      "index_sha256": null,
+      "index_bytes": 0,
+      "median_ms": {
+        "cold": {
+          "encode": 16.937389,
+          "decode": 5.159259,
+          "round_trip": 22.03967
+        },
+        "warm": {
+          "encode": 16.152228,
+          "decode": 3.931634,
+          "round_trip": 20.084874
+        }
+      },
+      "samples_ms": {
+        "cold": [
+          {
+            "encode": 16.743072,
+            "decode": 5.178946,
+            "round_trip": 21.803404
+          },
+          {
+            "encode": 17.581032,
+            "decode": 5.154881,
+            "round_trip": 22.690096
+          },
+          {
+            "encode": 16.937389,
+            "decode": 5.159259,
+            "round_trip": 22.03967
+          }
+        ],
+        "warm": [
+          {
+            "encode": 19.894726,
+            "decode": 3.938176,
+            "round_trip": 23.842951
+          },
+          {
+            "encode": 16.172236,
+            "decode": 3.930131,
+            "round_trip": 20.121764
+          },
+          {
+            "encode": 16.152228,
+            "decode": 3.936162,
+            "round_trip": 20.084874
+          },
+          {
+            "encode": 16.148521,
+            "decode": 3.931634,
+            "round_trip": 20.081377
+          },
+          {
+            "encode": 16.122522,
+            "decode": 3.923618,
+            "round_trip": 20.054045
+          }
+        ]
+      }
+    },
+    {
+      "workload": "float32",
+      "size": 67108864,
+      "input_sha256": "e8ea0f25863d5fa32c33f4b7f4ea93e85ac248f5e3f91b8dddf0e7849bb41766",
+      "stream_bytes": 62335120,
+      "stream_sha256": "ce27871d4b19ee6912566e17c124edd8f6bd6b4acc8a8c6b9971a9d17ccb3f2a",
+      "index_sha256": null,
+      "index_bytes": 0,
+      "median_ms": {
+        "cold": {
+          "encode": 3078.993178,
+          "decode": 481.571926,
+          "round_trip": 3563.612317
+        },
+        "warm": {
+          "encode": 3032.938377,
+          "decode": 473.659776,
+          "round_trip": 3508.171159
+        }
+      },
+      "samples_ms": {
+        "cold": [
+          {
+            "encode": 3051.705081,
+            "decode": 481.571926,
+            "round_trip": 3533.346778
+          },
+          {
+            "encode": 3124.933904,
+            "decode": 480.999531,
+            "round_trip": 3614.303547
+          },
+          {
+            "encode": 3078.993178,
+            "decode": 481.730133,
+            "round_trip": 3563.612317
+          }
+        ],
+        "warm": [
+          {
+            "encode": 3035.708026,
+            "decode": 470.471077,
+            "round_trip": 3508.171159
+          },
+          {
+            "encode": 3030.453106,
+            "decode": 471.995674,
+            "round_trip": 3503.619117
+          },
+          {
+            "encode": 3030.984476,
+            "decode": 473.659776,
+            "round_trip": 3505.43353
+          },
+          {
+            "encode": 3035.17171,
+            "decode": 473.770898,
+            "round_trip": 3510.556812
+          },
+          {
+            "encode": 3032.938377,
+            "decode": 473.972391,
+            "round_trip": 3508.680946
+          }
+        ]
+      }
+    },
+    {
+      "workload": "uint32",
+      "size": 67108864,
+      "input_sha256": "d5f530811c8d9d406ad550cfcda607b89df0716df2e0561686c46283f4a1f3bd",
+      "stream_bytes": 23212247,
+      "stream_sha256": "5a15b324462025d83b7a7401e357b9df780fbd6e1b0dc1a07240b75a3a71770d",
+      "index_sha256": null,
+      "index_bytes": 0,
+      "median_ms": {
+        "cold": {
+          "encode": 1070.156029,
+          "decode": 347.658978,
+          "round_trip": 1417.263655
+        },
+        "warm": {
+          "encode": 1069.751729,
+          "decode": 350.901217,
+          "round_trip": 1401.063426
+        }
+      },
+      "samples_ms": {
+        "cold": [
+          {
+            "encode": 1071.512724,
+            "decode": 347.658978,
+            "round_trip": 1421.445089
+          },
+          {
+            "encode": 1070.156029,
+            "decode": 347.219671,
+            "round_trip": 1417.161115
+          },
+          {
+            "encode": 1070.132449,
+            "decode": 348.436948,
+            "round_trip": 1417.263655
+          }
+        ],
+        "warm": [
+          {
+            "encode": 1070.243585,
+            "decode": 350.318628,
+            "round_trip": 1401.678783
+          },
+          {
+            "encode": 1069.302723,
+            "decode": 350.901217,
+            "round_trip": 1401.063426
+          },
+          {
+            "encode": 1069.462989,
+            "decode": 351.008892,
+            "round_trip": 1400.942542
+          },
+          {
+            "encode": 1069.961811,
+            "decode": 351.453611,
+            "round_trip": 1401.58138
+          },
+          {
+            "encode": 1069.751729,
+            "decode": 348.149972,
+            "round_trip": 1399.488788
+          }
+        ]
+      }
+    },
+    {
+      "workload": "text",
+      "size": 67108864,
+      "input_sha256": "6df94f72745a92553e849f8ec118de0e5e530ccfb585fe873ed0034c66198bc2",
+      "stream_bytes": 8134498,
+      "stream_sha256": "a8330d7277e326776b9be0a82936e84e41907cb221f84d5bd87864a953ee132a",
+      "index_sha256": null,
+      "index_bytes": 0,
+      "median_ms": {
+        "cold": {
+          "encode": 315.851536,
+          "decode": 208.091755,
+          "round_trip": 523.924165
+        },
+        "warm": {
+          "encode": 304.945281,
+          "decode": 172.34257,
+          "round_trip": 477.870962
+        }
+      },
+      "samples_ms": {
+        "cold": [
+          {
+            "encode": 315.150093,
+            "decode": 208.091755,
+            "round_trip": 520.871107
+          },
+          {
+            "encode": 316.863174,
+            "decode": 207.58541,
+            "round_trip": 524.834402
+          },
+          {
+            "encode": 315.851536,
+            "decode": 209.492928,
+            "round_trip": 523.924165
+          }
+        ],
+        "warm": [
+          {
+            "encode": 304.945281,
+            "decode": 172.34257,
+            "round_trip": 477.660384
+          },
+          {
+            "encode": 304.967864,
+            "decode": 172.382567,
+            "round_trip": 477.521603
+          },
+          {
+            "encode": 305.155327,
+            "decode": 172.180846,
+            "round_trip": 477.873215
+          },
+          {
+            "encode": 304.828492,
+            "decode": 172.642447,
+            "round_trip": 478.1719
+          },
+          {
+            "encode": 304.938048,
+            "decode": 172.158304,
+            "round_trip": 477.870962
+          }
+        ]
+      }
+    },
+    {
+      "workload": "zeros",
+      "size": 67108864,
+      "input_sha256": "3b6a07d0d404fab4e23b6d34bc6696a6a312dd92821332385e5af7c01c421351",
+      "stream_bytes": 292851,
+      "stream_sha256": "da687ea8e805ff15ac938dff4a8e52ac7460fbf46ed28b1fbecff25a9857bffe",
+      "index_sha256": null,
+      "index_bytes": 0,
+      "median_ms": {
+        "cold": {
+          "encode": 145.800248,
+          "decode": 133.581837,
+          "round_trip": 280.750246
+        },
+        "warm": {
+          "encode": 143.54689,
+          "decode": 134.865839,
+          "round_trip": 279.235691
+        }
+      },
+      "samples_ms": {
+        "cold": [
+          {
+            "encode": 145.800248,
+            "decode": 135.82114,
+            "round_trip": 282.05182
+          },
+          {
+            "encode": 145.742871,
+            "decode": 133.272815,
+            "round_trip": 280.750246
+          },
+          {
+            "encode": 145.996529,
+            "decode": 133.581837,
+            "round_trip": 280.43408
+          }
+        ],
+        "warm": [
+          {
+            "encode": 143.366079,
+            "decode": 134.865839,
+            "round_trip": 279.235691
+          },
+          {
+            "encode": 143.460647,
+            "decode": 134.706839,
+            "round_trip": 279.131534
+          },
+          {
+            "encode": 143.565275,
+            "decode": 138.030407,
+            "round_trip": 282.390811
+          },
+          {
+            "encode": 143.54689,
+            "decode": 134.639553,
+            "round_trip": 279.065771
+          },
+          {
+            "encode": 143.653531,
+            "decode": 135.58765,
+            "round_trip": 279.365486
+          }
+        ]
+      }
+    },
+    {
+      "workload": "random",
+      "size": 67108864,
+      "input_sha256": "3c024afd96a3eceb45a6434ae0efd69f0a23ec24a6b2bc7b3b4a5b62cfdbd2cc",
+      "stream_bytes": 67129275,
+      "stream_sha256": "798d713c4cd5cc53c0c34f19ca6cb294a01f35c40da9517d7a8961923d098f28",
+      "index_sha256": null,
+      "index_bytes": 0,
+      "median_ms": {
+        "cold": {
+          "encode": 2096.304393,
+          "decode": 131.241697,
+          "round_trip": 2226.056872
+        },
+        "warm": {
+          "encode": 2097.858009,
+          "decode": 132.203763,
+          "round_trip": 2231.5436
+        }
+      },
+      "samples_ms": {
+        "cold": [
+          {
+            "encode": 2090.482374,
+            "decode": 131.848931,
+            "round_trip": 2220.633183
+          },
+          {
+            "encode": 2098.885762,
+            "decode": 130.65984,
+            "round_trip": 2229.255784
+          },
+          {
+            "encode": 2096.304393,
+            "decode": 131.241697,
+            "round_trip": 2226.056872
+          }
+        ],
+        "warm": [
+          {
+            "encode": 2097.858009,
+            "decode": 132.203763,
+            "round_trip": 2232.875257
+          },
+          {
+            "encode": 2098.632856,
+            "decode": 132.001151,
+            "round_trip": 2230.583612
+          },
+          {
+            "encode": 2095.70915,
+            "decode": 132.439337,
+            "round_trip": 2231.5436
+          },
+          {
+            "encode": 2093.96099,
+            "decode": 134.658513,
+            "round_trip": 2227.177093
+          },
+          {
+            "encode": 2101.22274,
+            "decode": 131.852712,
+            "round_trip": 2235.006063
+          }
+        ]
+      }
+    }
+  ],
+  "cold_rounds": 3,
+  "warmups": 1,
+  "warm_rounds": 5
+}

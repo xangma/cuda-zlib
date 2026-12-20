@@ -77,28 +77,72 @@ def test_host_encoding_rejects_invalid_inputs(encode):
         encode("text")
 
 
-@pytest.mark.parametrize("size", [1, 65536, 65537])
-def test_bytes_encoding_with_chunk_index(cuda_device, size):
+@pytest.mark.parametrize("resident", [False, True], ids=["bytes", "resident"])
+@pytest.mark.parametrize("size", [0, 1, 65536, 65537])
+def test_bytes_encoding_with_chunk_index(cuda_device, size, resident):
     raw = np.random.default_rng(29).bytes(size)
     stream = compress_zlib_bytes(raw, cuda_device, chunk_bytes=4096)
-    encoded, index = compress_zlib_bytes(raw, cuda_device, chunk_bytes=4096, return_index=True)
+    data = _input(raw, resident, cuda_device)
+    encoded, index = compress_zlib_bytes(data, cuda_device, chunk_bytes=4096, return_index=True)
     expected, offsets = compress_zlib(raw, cuda_device, chunk_bytes=4096, return_index=True)
     assert type(encoded) is bytes and stream == encoded == np.asarray(expected).tobytes()
     assert index.devices() == {cuda_device}
+    assert index.dtype == np.uint32 and index.is_ready()
     np.testing.assert_array_equal(index, offsets)
     assert zlib.decompress(stream) == raw
     assert decompress_zlib_bytes(stream, size, cuda_device, index=index) == raw
+
+
+def test_native_index_outlives_workspace(cuda_device, monkeypatch):
+    from cuda_zlib import _codec, _ffi, trim_workspace_pool, workspace_pool_stats
+
+    if _ffi.bytes_indexed_encoder(cuda_device) is None:
+        pytest.skip("CPython development headers unavailable")
+    raw = np.random.default_rng(31).bytes(16 << 20) + _raw((16 << 20) + 1)
+    expected, offsets = compress_zlib(raw, cuda_device, return_index=True)
+    monkeypatch.setattr(_codec, "compress_zlib_padded",
+                        lambda *a, **kw: pytest.fail("indexed bytes used JAX encoding"))
+    stream, index = compress_zlib_bytes(raw, cuda_device, return_index=True)
+    assert workspace_pool_stats(cuda_device)["used_bytes"] == 0
+    other, other_index = compress_zlib_bytes(raw[::-1], cuda_device, return_index=True)
+    trim_workspace_pool(cuda_device)
+    assert stream == np.asarray(expected).tobytes()
+    np.testing.assert_array_equal(index, offsets)
+    assert decompress_zlib_bytes(stream, len(raw), cuda_device, index=index) == raw
+    assert decompress_zlib_bytes(other, len(raw), cuda_device, index=other_index) == raw[::-1]
+
+
+def test_native_index_requires_writable_exact_buffer(cuda_device):
+    from cuda_zlib import _ffi
+
+    encode = _ffi.bytes_indexed_encoder(cuda_device)
+    if encode is None:
+        pytest.skip("CPython development headers unavailable")
+    ordinal = int(cuda_device.local_hardware_id)
+    for n in (11, 13):
+        scratch = bytearray(n)
+        with pytest.raises(ValueError, match="chunk index extent"):
+            encode(ordinal, b"test", 256, scratch)
+        scratch.extend(b"x")  # The buffer export must have been released.
+    with pytest.raises(BufferError):
+        encode(ordinal, b"test", 256, bytes(12))
+    with pytest.raises(BufferError):
+        encode(ordinal, b"test", 256, memoryview(bytearray(24))[::2])
 
 
 def test_bytes_encoding_without_python_headers(cuda_device, monkeypatch):
     from cuda_zlib import _ffi
 
     monkeypatch.setattr(_ffi, "bytes_encoder", lambda device: None)
+    monkeypatch.setattr(_ffi, "bytes_indexed_encoder", lambda device: None)
     monkeypatch.setattr(_ffi, "bytes_download", lambda device: None)
     raw = _raw(65537)
     stream = compress_zlib_bytes(raw, cuda_device)
     assert type(stream) is bytes
     assert stream == np.asarray(compress_zlib(raw, cuda_device)).tobytes()
+    indexed, offsets = compress_zlib_bytes(raw, cuda_device, return_index=True)
+    assert indexed == stream
+    assert decompress_zlib_bytes(indexed, len(raw), cuda_device, index=offsets) == raw
 
 
 def test_bytes_encoding_status_and_bounds(monkeypatch):
@@ -109,8 +153,11 @@ def test_bytes_encoding_status_and_bounds(monkeypatch):
         compress_zlib_bytes(b"", return_index=1)
     monkeypatch.setattr(_codec, "_select_device", lambda d: SimpleNamespace(local_hardware_id=0))
     monkeypatch.setattr(_ffi, "bytes_encoder", lambda d: lambda *args: 22)
+    monkeypatch.setattr(_ffi, "bytes_indexed_encoder", lambda d: lambda *args: 22)
     with pytest.raises(CodecError, match="CUDA compression"):
         compress_zlib_bytes(b"test")
+    with pytest.raises(CodecError, match="CUDA compression"):
+        compress_zlib_bytes(b"test", return_index=True)
     monkeypatch.setattr(_ffi, "bytes_encoder", lambda d: None)
     for length in (0, 7, 12):
         metadata = np.array([length, 0], dtype=np.uint32)
