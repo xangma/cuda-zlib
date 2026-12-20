@@ -1,8 +1,8 @@
 // Copyright (c) 2026 xangma
 // SPDX-License-Identifier: MIT
 
-// Fresh CUDA codec execution on the stream supplied by XLA. Generated headers
-// contain the unchanged CUDA_SOURCE strings, with no host codec implementation.
+// The XLA handlers and synchronous CPython bytes API share CUDA kernels.
+// Generated headers contain the unchanged CUDA_SOURCE strings.
 #ifdef CUDA_ZLIB_PYTHON
 #include <Python.h>
 #include <atomic>
@@ -152,7 +152,7 @@ class ScopedContext {
 #ifdef CUDA_ZLIB_PYTHON
 // One bounded staging area per context. Its lock is independent of the pool
 // registry so neither another decode nor a trim waits for the host copy.
-struct DownloadBuffer {
+struct TransferBuffer {
   std::mutex mutex;
   char* data = nullptr;
 };
@@ -164,7 +164,7 @@ struct Pool {
   int device;
   cudaMemPool_t handle;
 #ifdef CUDA_ZLIB_PYTHON
-  std::shared_ptr<DownloadBuffer> download = std::make_shared<DownloadBuffer>();
+  std::shared_ptr<TransferBuffer> transfer = std::make_shared<TransferBuffer>();
 #endif
 };
 struct PoolRegistry {
@@ -238,10 +238,10 @@ cudaError_t InspectPools(int device, U64* stats, bool trim, bool reset_peak = fa
     if (trim) {
       CUDA_TRY(cudaMemPoolTrimTo(pool.handle, 0));
 #ifdef CUDA_ZLIB_PYTHON
-      std::unique_lock<std::mutex> lock(pool.download->mutex, std::try_to_lock);
-      if (lock && pool.download->data) {
-        CUDA_TRY(cudaFreeHost(pool.download->data));
-        pool.download->data = nullptr;
+      std::unique_lock<std::mutex> lock(pool.transfer->mutex, std::try_to_lock);
+      if (lock && pool.transfer->data) {
+        CUDA_TRY(cudaFreeHost(pool.transfer->data));
+        pool.transfer->data = nullptr;
       }
 #endif
     }
@@ -265,7 +265,7 @@ cudaError_t InspectPools(int device, U64* stats, bool trim, bool reset_peak = fa
 }
 
 // Every invocation owns its pointers; allocation reuse and dependencies are
-// managed by CUDA. All frees follow the final use on the supplied XLA stream.
+// managed by CUDA. All frees follow the final use on the supplied stream.
 class Workspace {
  public:
   explicit Workspace(cudaStream_t stream) : stream_(stream) {
@@ -865,20 +865,13 @@ cudaError_t SmallSharedLimit(const Workspace& workspace, U32* result) {
 // END SMALL SHARED CONFIGURATION
 
 cudaError_t Decompress(cudaStream_t stream, std::int64_t max_candidates,
-                        std::int64_t max_blocks, ffi::Buffer<ffi::U8> input,
-                        ffi::ResultBuffer<ffi::U8> output,
-                        ffi::ResultBuffer<ffi::U32> metadata,
+                        std::int64_t max_blocks, const U8* input, U64 full_size,
+                        U8* output, U32 expected, U32* result,
                         Workspace& workspace) {
-  U32* result = metadata->typed_data();
-  if (!IsVector(*output) || output->element_count() > kMaxBytes)
-    return SetStatus(stream, result, kInvalidBounds);
-  const U32 expected = U32(output->element_count());
   auto fail = [&](U32 status) -> cudaError_t {
-    if (expected) CUDA_TRY(cudaMemsetAsync(output->typed_data(), 0, expected, stream));
+    if (expected) CUDA_TRY(cudaMemsetAsync(output, 0, expected, stream));
     return SetStatus(stream, result, status);
   };
-  if (!IsVector(input)) return fail(kInvalidBounds);
-  const U64 full_size = U64(input.element_count());
   if (full_size > kMaxBytes || max_candidates < 1 ||
       max_candidates > kMaxCandidates || max_blocks < 1 || max_blocks > kMaxBlocks)
     return fail(kInvalidBounds);
@@ -893,18 +886,18 @@ cudaError_t Decompress(cudaStream_t stream, std::int64_t max_candidates,
     CUDA_TRY(SmallSharedLimit(workspace, &shared_limit));
     if (expected <= shared_limit) {
       SmallSharedDecodeSpecialized<<<1, kSmallThreads, expected, stream>>>(
-          input.typed_data(), U32(full_size), output->typed_data(), expected,
+          input, U32(full_size), output, expected,
           U32(max_blocks), result, retry);
     } else {
       SmallDecode<<<1, 32, 0, stream>>>(
-          input.typed_data(), U32(full_size), output->typed_data(), expected,
+          input, U32(full_size), output, expected,
           U32(max_blocks), result, false, retry);
     }
     return cudaGetLastError();
   };
   if (small && !parallel_small) return decode_small(false);
   if (parallel_small) CUDA_TRY(workspace.Reserve(8 * expected + (128 << 10)));
-  if (expected) CUDA_TRY(cudaMemsetAsync(output->typed_data(), 0, expected, stream));
+  if (expected) CUDA_TRY(cudaMemsetAsync(output, 0, expected, stream));
 
   // Default limits permit specialized routes; explicit bounds retain the
   // ordinary candidate/block accounting. Stored extents are only a necessary
@@ -933,46 +926,46 @@ cudaError_t Decompress(cudaStream_t stream, std::int64_t max_candidates,
       if (stored_blocks >= 1024) {
         const U32 groups = (stored_blocks + kStoredGroup - 1) / kStoredGroup;
         ProbeStoredBlocks<kStoredGroup><<<groups, 256, 0, stream>>>(
-            input.typed_data(), U32(full_size), stored_blocks,
+            input, U32(full_size), stored_blocks,
             payloads, prefixes, lengths);
         CUDA_TRY(cudaGetLastError());
         ProbeStoredBlocks<true><<<1, 1, 0, stream>>>(
-            input.typed_data(), U32(full_size), expected, stored_blocks,
+            input, U32(full_size), expected, stored_blocks,
             payloads, prefixes, lengths, fast_metadata);
       } else {
         ProbeStoredBlocks<false><<<1, 1, 0, stream>>>(
-            input.typed_data(), U32(full_size), expected, stored_blocks,
+            input, U32(full_size), expected, stored_blocks,
             payloads, prefixes, lengths, fast_metadata);
       }
       CUDA_TRY(cudaGetLastError());
       CopyStoredBlocks<<<std::min<U32>(16384, stored_blocks), 256, 0, stream>>>(
-          input.typed_data(), output->typed_data(), stored_blocks,
+          input, output, stored_blocks,
           payloads, prefixes, lengths, fast_metadata);
     } else {
       SmallDecode<<<1, 32, 0, stream>>>(
-          input.typed_data(), U32(full_size), output->typed_data(), expected,
+          input, U32(full_size), output, expected,
           U32(max_blocks), fast_metadata, true);
     }
     CUDA_TRY(cudaGetLastError());
     checksum::adler_parts<<<fast_parts, 256, 0, stream>>>(
-        output->typed_data(), expected, fast_partial_a, fast_partial_b, fast_metadata);
+        output, expected, fast_partial_a, fast_partial_b, fast_metadata);
     CUDA_TRY(cudaGetLastError());
     checksum::adler_finish<<<1, 256, 0, stream>>>(
         fast_partial_a, fast_partial_b, fast_parts, expected, fast_actual, nullptr,
         fast_metadata);
     CUDA_TRY(cudaGetLastError());
     VerifyFusedChecksum<<<1, 1, 0, stream>>>(
-        input.typed_data(), U32(full_size), fast_actual, fast_metadata);
+        input, U32(full_size), fast_actual, fast_metadata);
     CUDA_TRY(cudaGetLastError());
   }
   // Pointer presence depends only on the static route, never a host status read.
   if (fast_metadata) {
     ClearFusedFailure<<<std::max<U32>(1, std::min<U32>(16384, (expected + 255) / 256)),
-                        256, 0, stream>>>(fast_metadata, output->typed_data(), expected);
+                        256, 0, stream>>>(fast_metadata, output, expected);
     CUDA_TRY(cudaGetLastError());
   }
 
-  const U8* data = input.typed_data() + 2;
+  const U8* data = input + 2;
   const U32 length = U32(full_size - 6);
   const bool pipeline_stream = length && U64(expected) >= U64(4) * U64(length);
   // Discovery has at most eight bit starts and one stored-end seed per body
@@ -994,7 +987,7 @@ cudaError_t Decompress(cudaStream_t stream, std::int64_t max_candidates,
   U32* chain_status = control + kChainStatusOffset;
   U32* discovery_status = control + kDiscoveryStatusOffset;
   DecompressionFraming<<<1, 1, 0, stream>>>(
-      input.typed_data(), U32(full_size), framing, fast_metadata, parallel_small);
+      input, U32(full_size), framing, fast_metadata, parallel_small);
   CUDA_TRY(cudaGetLastError());
   const U32 discovery_grid = std::min<U32>(16384, (length + 127) / 128);
   if (length > (1u << 20)) {
@@ -1185,7 +1178,7 @@ cudaError_t Decompress(cudaStream_t stream, std::int64_t max_candidates,
       replay.groups, replay.target_limit);
   CUDA_TRY(cudaGetLastError());
   CUDA_TRY(FinishDecode(stream, workspace, expected, roots, alternate, rounds,
-                        replay.groups, decode_state, output->typed_data(),
+                        replay.groups, decode_state, output,
                         control + 2, framing + 2, result, fast_metadata));
   if (parallel_small) {
     // On a rejected header, overflow or decode error, retry the original
@@ -1240,8 +1233,14 @@ ffi::Error DecompressImpl(cudaStream_t stream, std::int64_t max_candidates,
                            ffi::ResultBuffer<ffi::U8> output,
                            ffi::ResultBuffer<ffi::U32> metadata) {
   return Execute(stream, metadata, [&](Workspace& workspace) {
-    return Decompress(stream, max_candidates, max_blocks, input, output,
-                      metadata, workspace);
+    if (!IsVector(*output) || output->element_count() > kMaxBytes)
+      return SetStatus(stream, metadata->typed_data(), kInvalidBounds);
+    // An invalid input extent uses the same zero-fill and status path as
+    // an oversized buffer. Never dereference it.
+    const U64 size = IsVector(input) ? input.element_count() : kMaxBytes + 1;
+    return Decompress(stream, max_candidates, max_blocks, input.typed_data(), size,
+                      output->typed_data(), U32(output->element_count()),
+                      metadata->typed_data(), workspace);
   });
 }
 
@@ -1393,6 +1392,40 @@ __global__ void IndexedEmit(const U32* index, U32 expected,
   }
 }
 
+cudaError_t DecompressIndexed(cudaStream_t stream, const U8* input, U32 size,
+                              const U32* offsets, U32 chunks, U8* output,
+                              U32 expected, U32* metadata, Workspace& workspace) {
+  if (expected) CUDA_TRY(cudaMemsetAsync(output, 0, expected, stream));
+  decoder::u16* tokens;
+  U32 *counts, *status, *control;
+  checksum::DecodeState* state;
+  CUDA_TRY(workspace.Allocate(&state, 1));
+  CUDA_TRY(workspace.Allocate(&control, 3));
+  CUDA_TRY(workspace.Allocate(&counts, chunks));
+  CUDA_TRY(workspace.Allocate(&status, 2 * chunks));
+  // Each chunk consumes at most one 16-bit slot per output byte.
+  CUDA_TRY(workspace.Allocate(&tokens, expected));
+  IndexedHeader<<<1, 1, 0, stream>>>(input, size,
+                                     offsets, chunks, expected, control, state);
+  CUDA_TRY(cudaGetLastError());
+  IndexedParse<<<chunks, 32, 0, stream>>>(input, size,
+      offsets, expected, state, tokens, counts, status, output);
+  CUDA_TRY(cudaGetLastError());
+  const U32 shared = IndexedSharedBytes(chunks);
+  IndexedEmit<1><<<chunks, 32, 0, stream>>>(
+      offsets, expected, state, tokens, counts, status, output);
+  CUDA_TRY(cudaGetLastError());
+  constexpr U32 wide = 8;
+  IndexedEmit<wide><<<chunks, 32 * wide, shared, stream>>>(
+      offsets, expected, state, tokens, counts, status, output);
+  CUDA_TRY(cudaGetLastError());
+  EmissionStatus<<<1, 256, 0, stream>>>(status, control, state, nullptr, nullptr, 0);
+  CUDA_TRY(cudaGetLastError());
+  return FinishDecode(stream, workspace, expected, nullptr, nullptr, 0,
+                      nullptr, state, output, control + 2, control + 1,
+                      metadata, nullptr, input, offsets, chunks);
+}
+
 ffi::Error DecompressIndexedImpl(cudaStream_t stream, ffi::Buffer<ffi::U8> input,
                                  ffi::Buffer<ffi::U32> index,
                                  ffi::ResultBuffer<ffi::U8> output,
@@ -1402,38 +1435,10 @@ ffi::Error DecompressIndexedImpl(cudaStream_t stream, ffi::Buffer<ffi::U8> input
         input.element_count() > kMaxBytes || output->element_count() > kMaxBytes ||
         index.element_count() < 3 || index.element_count() > (kMaxBlocks + 1) / 2 + 2)
       return cudaErrorInvalidValue;
-    const U32 chunks = U32(index.element_count()) - 2;
-    const U32 expected = U32(output->element_count());
-    const U32* offsets = index.typed_data();
-    if (expected) CUDA_TRY(cudaMemsetAsync(output->typed_data(), 0, expected, stream));
-    decoder::u16* tokens;
-    U32 *counts, *status, *control;
-    checksum::DecodeState* state;
-    CUDA_TRY(workspace.Allocate(&state, 1));
-    CUDA_TRY(workspace.Allocate(&control, 3));
-    CUDA_TRY(workspace.Allocate(&counts, chunks));
-    CUDA_TRY(workspace.Allocate(&status, 2 * chunks));
-    // Each chunk consumes at most one 16-bit slot per output byte.
-    CUDA_TRY(workspace.Allocate(&tokens, expected));
-    IndexedHeader<<<1, 1, 0, stream>>>(input.typed_data(), U32(input.element_count()),
-                                       offsets, chunks, expected, control, state);
-    CUDA_TRY(cudaGetLastError());
-    IndexedParse<<<chunks, 32, 0, stream>>>(input.typed_data(), U32(input.element_count()),
-        offsets, expected, state, tokens, counts, status, output->typed_data());
-    CUDA_TRY(cudaGetLastError());
-    const U32 shared = IndexedSharedBytes(chunks);
-    IndexedEmit<1><<<chunks, 32, 0, stream>>>(
-        offsets, expected, state, tokens, counts, status, output->typed_data());
-    CUDA_TRY(cudaGetLastError());
-    constexpr U32 wide = 8;
-    IndexedEmit<wide><<<chunks, 32 * wide, shared, stream>>>(
-        offsets, expected, state, tokens, counts, status, output->typed_data());
-    CUDA_TRY(cudaGetLastError());
-    EmissionStatus<<<1, 256, 0, stream>>>(status, control, state, nullptr, nullptr, 0);
-    CUDA_TRY(cudaGetLastError());
-    return FinishDecode(stream, workspace, expected, nullptr, nullptr, 0,
-                        nullptr, state, output->typed_data(), control + 2, control + 1,
-                        metadata->typed_data(), nullptr, input.typed_data(), offsets, chunks);
+    return DecompressIndexed(stream, input.typed_data(), U32(input.element_count()),
+                             index.typed_data(), U32(index.element_count()) - 2,
+                             output->typed_data(), U32(output->element_count()),
+                             metadata->typed_data(), workspace);
   });
 }
 
@@ -1546,7 +1551,6 @@ ffi::Error DecompressBatchImpl(cudaStream_t stream, Sizes input_sizes,
   }, count);
 }
 
-#undef CUDA_TRY
 }  // namespace
 
 #ifdef CUDA_ZLIB_PYTHON
@@ -1565,36 +1569,40 @@ static void PreferLargePages(char* data, std::size_t size) {
 #endif
 }
 
-// The D2H engine fills one pinned slot per worker while other workers
-// copy completed slots into disjoint spans of the unpublished bytes object.
-constexpr std::size_t kDownloadChunk = 1u << 20;
-constexpr int kDownloadWorkers = 6;
-constexpr std::size_t kDownloadScratch = kDownloadWorkers * kDownloadChunk;
+// Uploads and downloads share one pinned slot per worker. Each worker
+// finishes a slot before reusing it, and joins before the next decode stage.
+constexpr std::size_t kTransferChunk = 1u << 20;
+constexpr int kTransferWorkers = 6;
+constexpr std::size_t kTransferScratch = kTransferWorkers * kTransferChunk;
 
-static std::shared_ptr<DownloadBuffer> FindDownloadBuffer(CUcontext owner) {
+static std::shared_ptr<TransferBuffer> FindTransferBuffer(CUcontext owner) {
   U64 id;
   if (Driver::Get().context_id(owner, &id) != CUDA_SUCCESS) return {};
   PoolRegistry& registry = Pools();
   std::lock_guard<std::mutex> lock(registry.mutex);
-  if (registry.retention < kDownloadScratch) return {};
+  if (registry.retention < kTransferScratch) return {};
   for (const Pool& pool : registry.pools)
-    if (pool.context_id == id) return pool.download;
+    if (pool.context_id == id) return pool.transfer;
   return {};
 }
 
 static cudaError_t CopyBytes(CUcontext owner, const char* src, char* dest,
-                             std::size_t size) {
-  auto direct = [&] { return cudaMemcpy(dest, src, size, cudaMemcpyDeviceToHost); };
-  // Smaller allocations typically reuse resident host pages. Avoid the
-  // worker startup and pinned allocation costs for those calls.
-  if (size < (32u << 20)) return direct();
-  auto buffer = FindDownloadBuffer(owner);
+                             std::size_t size, cudaStream_t upload = nullptr) {
+  auto direct = [&] {
+    if (upload) return cudaMemcpyAsync(dest, src, size, cudaMemcpyHostToDevice, upload);
+    return cudaMemcpy(dest, src, size, cudaMemcpyDeviceToHost);
+  };
+  // Skip thread startup on small copies. The upload and download
+  // thresholds refer to compressed and uncompressed sizes respectively.
+  const std::size_t threshold = upload ? (12u << 20) : (32u << 20);
+  if (size < threshold) return direct();
+  auto buffer = FindTransferBuffer(owner);
   if (!buffer) return direct();
   std::unique_lock<std::mutex> lock(buffer->mutex, std::try_to_lock);
   if (!lock) return direct();
   if (!buffer->data) {
     void* data = nullptr;
-    cudaError_t error = cudaMallocHost(&data, kDownloadScratch);
+    cudaError_t error = cudaMallocHost(&data, kTransferScratch);
     if (error == cudaErrorMemoryAllocation) {
       cudaGetLastError();
       return direct();
@@ -1603,26 +1611,37 @@ static cudaError_t CopyBytes(CUcontext owner, const char* src, char* dest,
     buffer->data = static_cast<char*>(data);
   }
 
+  // The input allocation is stream-ordered. Publish it to the upload
+  // workers only after allocation completes.
+  if (upload) CUDA_TRY(cudaStreamSynchronize(upload));
+  const int count = upload ? 4 : kTransferWorkers;
   std::atomic<std::size_t> next{0};
-  std::array<cudaError_t, kDownloadWorkers> errors{};
+  std::array<cudaError_t, kTransferWorkers> errors{};
   auto copy = [&](int worker) {
     ScopedContext context;
     cudaError_t& error = errors[worker];
     error = context.Enter(owner);
     if (error != cudaSuccess) return;
-    char* slot = buffer->data + worker * kDownloadChunk;
+    char* slot = buffer->data + worker * kTransferChunk;
     while (true) {
-      const auto pos = next.fetch_add(kDownloadChunk, std::memory_order_relaxed);
+      const auto pos = next.fetch_add(kTransferChunk, std::memory_order_relaxed);
       if (pos >= size) return;
-      const auto bytes = std::min(kDownloadChunk, size - pos);
-      error = cudaMemcpy(slot, src + pos, bytes, cudaMemcpyDeviceToHost);
+      const auto bytes = std::min(kTransferChunk, size - pos);
+      if (upload) {
+        std::memcpy(slot, src + pos, bytes);
+        error = cudaMemcpyAsync(dest + pos, slot, bytes, cudaMemcpyHostToDevice,
+                                cudaStreamPerThread);
+        if (error == cudaSuccess) error = cudaStreamSynchronize(cudaStreamPerThread);
+      } else {
+        error = cudaMemcpy(slot, src + pos, bytes, cudaMemcpyDeviceToHost);
+        if (error == cudaSuccess) std::memcpy(dest + pos, slot, bytes);
+      }
       if (error != cudaSuccess) return;
-      std::memcpy(dest + pos, slot, bytes);
     }
   };
-  std::array<std::thread, kDownloadWorkers - 1> workers;
+  std::array<std::thread, kTransferWorkers - 1> workers;
   try {
-    for (int i = 1; i < kDownloadWorkers; ++i) workers[i - 1] = std::thread(copy, i);
+    for (int i = 1; i < count; ++i) workers[i - 1] = std::thread(copy, i);
   } catch (...) {
     // The calling thread can drain all remaining work if creation fails.
   }
@@ -1634,10 +1653,10 @@ static cudaError_t CopyBytes(CUcontext owner, const char* src, char* dest,
   return cudaSuccess;
 }
 
-// A JAX allocation can be mapped into several contexts. Use its explicit
-// device ordinal and restore any different context owned by the caller.
-static cudaError_t DownloadBytes(int ordinal, const void* data, char* dest,
-                                  std::size_t size) {
+// Enter the selected device's primary context for the synchronous Python
+// calls, then restore any different context owned by the caller.
+template <typename Function>
+static cudaError_t InPrimaryContext(int ordinal, Function function) {
   Driver& driver = Driver::Get();
   CUcontext owner = nullptr;
   CUdevice device;
@@ -1650,9 +1669,8 @@ static cudaError_t DownloadBytes(int ordinal, const void* data, char* dest,
     ScopedContext context;
     error = context.Enter(owner);
     if (error == cudaSuccess) {
-      PreferLargePages(dest, size);
       try {
-        error = CopyBytes(owner, static_cast<const char*>(data), dest, size);
+        error = function(owner);
       } catch (...) {
         error = cudaErrorUnknown;
       }
@@ -1673,7 +1691,10 @@ extern "C" PyObject* CudaZlibDownloadBytes(int ordinal, const void* data,
   if (!result) return nullptr;
   char* dest = PyBytes_AS_STRING(result);
   Py_BEGIN_ALLOW_THREADS
-  error = DownloadBytes(ordinal, data, dest, size);
+  PreferLargePages(dest, size);
+  error = InPrimaryContext(ordinal, [&](CUcontext owner) {
+    return CopyBytes(owner, static_cast<const char*>(data), dest, size);
+  });
   Py_END_ALLOW_THREADS
   if (error != cudaSuccess) {
     Py_DECREF(result);
@@ -1682,7 +1703,85 @@ extern "C" PyObject* CudaZlibDownloadBytes(int ordinal, const void* data,
   }
   return result;
 }
+
+// A host-to-host call needs no XLA executable for the exact compressed
+// length. The private stream owns both I/O buffers through the last copy.
+struct HostStream {
+  cudaStream_t stream = nullptr;
+  ~HostStream() {
+    if (stream) {
+      // Drain pending work on early error before Python releases the inputs.
+      cudaStreamSynchronize(stream);
+      cudaStreamDestroy(stream);
+    }
+  }
+};
+
+static cudaError_t DecodeBytes(CUcontext owner, const char* src, U32 size,
+                               char* dest, U32 expected, const U32* index,
+                               U32 words, U32* status) {
+  HostStream host;
+  CUDA_TRY(cudaStreamCreateWithFlags(&host.stream, cudaStreamNonBlocking));
+  cudaStream_t stream = host.stream;
+  Workspace io(stream);
+  U8 *input, *output;
+  U32* metadata;
+  CUDA_TRY(io.Allocate(&input, size));
+  CUDA_TRY(io.Allocate(&output, expected));
+  CUDA_TRY(io.Allocate(&metadata, 2));
+  CUDA_TRY(CopyBytes(owner, src, reinterpret_cast<char*>(input), size, stream));
+
+  // Keep the same scratch capacity and release ordering as the JAX handlers.
+  Workspace scratch(stream);
+  CUDA_TRY(scratch.error());
+  if (index) {
+    CUDA_TRY(DecompressIndexed(stream, input, size, index, words - 2, output,
+                               expected, metadata, scratch));
+  } else {
+    CUDA_TRY(Decompress(stream, kMaxCandidates, kMaxBlocks, input, size, output,
+                        expected, metadata, scratch));
+  }
+  CUDA_TRY(scratch.Release());
+  CUDA_TRY(cudaMemcpyAsync(status, metadata, sizeof(U32), cudaMemcpyDeviceToHost, stream));
+  CUDA_TRY(cudaStreamSynchronize(stream));
+  if (!*status && expected) {
+    PreferLargePages(dest, expected);
+    CUDA_TRY(CopyBytes(owner, reinterpret_cast<const char*>(output), dest, expected));
+  }
+  CUDA_TRY(io.Release());
+  return cudaStreamSynchronize(stream);
+}
+
+extern "C" PyObject* CudaZlibDecompressBytes(int ordinal, PyObject* payload,
+                                             std::size_t expected, const U32* index,
+                                             std::size_t words) {
+  if (!PyBytes_Check(payload) || PyBytes_GET_SIZE(payload) > kMaxBytes ||
+      expected > kMaxBytes || (index ? words < 3 || words > (kMaxBlocks + 1) / 2 + 2
+                                     : words != 0)) {
+    PyErr_SetString(PyExc_ValueError, "invalid CUDA decode buffer");
+    return nullptr;
+  }
+  const U32 size = U32(PyBytes_GET_SIZE(payload));
+  const char* src = PyBytes_AS_STRING(payload);
+  PyObject* result = PyBytes_FromStringAndSize(nullptr, Py_ssize_t(expected));
+  if (!result) return nullptr;
+  char* dest = PyBytes_AS_STRING(result);
+  U32 status = 0;
+  cudaError_t error;
+  Py_BEGIN_ALLOW_THREADS
+  error = InPrimaryContext(ordinal, [&](CUcontext owner) {
+    return DecodeBytes(owner, src, size, dest, U32(expected), index, U32(words), &status);
+  });
+  Py_END_ALLOW_THREADS
+  if (error == cudaSuccess && !status) return result;
+  Py_DECREF(result);
+  if (error == cudaSuccess) return PyLong_FromUnsignedLong(status);
+  PyErr_SetString(PyExc_RuntimeError, cudaGetErrorString(error));
+  return nullptr;
+}
 #endif
+
+#undef CUDA_TRY
 
 // Configuration is installed once, before this library registers its handlers.
 extern "C" int CudaZlibSetWorkspaceRetention(U64 bytes) noexcept {

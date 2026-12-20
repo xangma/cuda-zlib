@@ -188,7 +188,32 @@ def test_bytes_download_fallback_and_checksum(cuda_device, monkeypatch):
     invalid = stream[:-1] + bytes([stream[-1] ^ 1])
     with pytest.raises(CodecError, match="Adler32 mismatch"):
         decompress_zlib_bytes(invalid, len(raw), cuda_device)
+    monkeypatch.setattr(_ffi, "bytes_decoder", lambda device: None)
+    assert decompress_zlib_bytes(stream, len(raw), cuda_device) == raw
     monkeypatch.setattr(_ffi, "bytes_download", lambda device: None)
+    assert decompress_zlib_bytes(stream, len(raw), cuda_device) == raw
+
+
+@pytest.mark.parametrize("size", [(12 << 20) - 1, 12 << 20, (13 << 20) + 7])
+def test_bytes_upload_boundaries(cuda_device, forbid_cpu_inflation, size):
+    # Stored zlib blocks have a five-byte header per block. Build the exact
+    # requested compressed size on both sides of the upload threshold.
+    from test_decode import _stored, _wrap
+    from cuda_zlib import trim_workspace_pool, workspace_pool_stats
+
+    blocks, tail = divmod(size - 6, 65540)
+    assert tail > 5
+    raw = _raw(65535 * blocks + tail - 5)
+    body = b"".join(_stored(raw[i:i + 65535], final=i + 65535 >= len(raw))
+                    for i in range(0, len(raw), 65535))
+    stream = _wrap(body, raw)
+    assert len(stream) == size
+    assert decompress_zlib_bytes(stream, len(raw), cuda_device) == raw
+    damaged = stream[:-1] + bytes([stream[-1] ^ 1])
+    with pytest.raises(CodecError, match="Adler32 mismatch"):
+        decompress_zlib_bytes(damaged, len(raw), cuda_device)
+    assert workspace_pool_stats(cuda_device)["used_bytes"] == 0
+    trim_workspace_pool(cuda_device)
     assert decompress_zlib_bytes(stream, len(raw), cuda_device) == raw
 
 
@@ -202,7 +227,7 @@ def test_large_bytes_reuse_and_trim(cuda_device, forbid_cpu_inflation):
     size = (32 << 20) + 17
     original = _raw(size)
     raws = [original, original[::-1]]
-    streams = [zlib.compress(raw, 1) for raw in raws]
+    streams = [zlib.compress(raw, 0) for raw in raws]
     first = decompress_zlib_bytes(streams[0], size, cuda_device)
     gate = Barrier(3)
 

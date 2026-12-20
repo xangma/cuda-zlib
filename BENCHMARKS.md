@@ -4,8 +4,8 @@ The cost of moving data often determines whether CUDA helps. Choose the
 measurement that matches your application.
 
 All measurements used a shared RTX 4090 on 2026-12-19. Sizes refer to
-uncompressed data. The Python bytes comparison uses [package tree `b65e03b`](src/cuda_zlib).
-The indexed comparison uses [package tree `e684116`](https://github.com/xangma/cuda-zlib/tree/35e0c3d2d6e8300997bfeaa87e1b862939f1a951/src/cuda_zlib).
+uncompressed data. The Python bytes comparison uses [package tree `c6eeba5`](src/cuda_zlib).
+The GPU-resident index comparison uses [package tree `e684116`](https://github.com/xangma/cuda-zlib/tree/35e0c3d2d6e8300997bfeaa87e1b862939f1a951/src/cuda_zlib).
 The earlier size sweeps and figures use
 [package tree `fd4a826`](benchmarks/sources/fd4a82651a141c68f8af13748b01c79900952a26/src/cuda_zlib).
 Each speedup compares medians from the same experiment.
@@ -45,28 +45,36 @@ that decoded with Python zlib.
 
 ## Python bytes output
 
-Median **milliseconds** from the same host-resident zlib level-6 stream
-to fresh Python `bytes`. CPU zlib used `zlib.decompress` on a Threadripper
-PRO 3995WX. The two RTX 4090 paths used `decompress_zlib_host(...).tobytes()`
-and `decompress_zlib_bytes`. CUDA times include upload, decoding, validation
-and download. Speedup divides CPU zlib time by CUDA bytes time.
+Median **milliseconds** from a compressed stream in host memory to fresh
+Python `bytes`. CPU zlib used `zlib.decompress` on a Threadripper PRO 3995WX.
+The RTX 4090 paths used `decompress_zlib_host(...).tobytes()` (pinned)
+and `decompress_zlib_bytes` (bytes). Both include upload, decoding, validation
+and download. The indexed rows use cuda-zlib streams with 32 KiB chunks.
+Each CUDA call uploads the index. CPU zlib reads the same stream without it.
 
-| Workload | Output | CPU zlib ms | Pinned then copy ms | CUDA bytes ms | Speedup |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Gaussian float32 | 64 KiB | 0.381 | 1.327 | 1.152 | 0.33× |
-| Gaussian float32 | 1 MiB | 5.917 | 1.569 | 1.361 | 4.35× |
-| Gaussian float32 | 64 MiB | 464.470 | 66.334 | 16.968 | 27.37× |
-| 32-bit counters | 64 MiB | 337.660 | 59.824 | 10.648 | 31.71× |
-| Generated text | 64 MiB | 155.708 | 59.565 | 10.132 | 15.37× |
-| Zeros | 64 MiB | 303.502 | 57.432 | 8.206 | 36.99× |
-| Random bytes | 64 MiB | 131.462 | 62.961 | 13.681 | 9.61× |
+| Stream | Workload | Output | CPU warm | Pinned warm | Bytes cold | Bytes warm | Warm vs CPU |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| zlib-6 | Gaussian float32 | 64 KiB | 0.375 | 1.451 | 1.192 | 0.646 | 0.58× |
+| zlib-6 | Gaussian float32 | 1 MiB | 5.912 | 1.652 | 1.478 | 0.958 | 6.17× |
+| zlib-6 | Gaussian float32 | 64 MiB | 466.748 | 68.240 | 21.466 | 13.491 | 34.60× |
+| zlib-6 | 32-bit counters | 64 MiB | 340.843 | 61.303 | 16.708 | 8.980 | 37.96× |
+| zlib-6 | Generated text | 64 MiB | 157.438 | 61.963 | 17.422 | 10.311 | 15.27× |
+| zlib-6 | Zeros | 64 MiB | 307.487 | 59.012 | 15.594 | 7.443 | 41.31× |
+| zlib-6 | Random bytes | 64 MiB | 134.805 | 64.369 | 17.996 | 9.772 | 13.80× |
+| Indexed | Gaussian float32 | 64 MiB | 467.566 | 65.073 | 19.176 | 11.385 | 41.07× |
+| Indexed | 32-bit counters | 64 MiB | 351.511 | 60.260 | 15.985 | 8.679 | 40.50× |
 
-The run used seed `20261009` and CPython development headers. After two
-warmups we measured all six orders three times, checking every result
-outside timing. The warmups include the first pinned buffer allocation
-for large downloads. Host allocation and page size can affect the results.
+**Cold** is the median of six calls, clearing JAX compilation caches and
+trimming codec pools before each call. This includes allocating the pinned
+buffer when needed. Process startup, native compilation, CUDA initialization
+and the resets are outside timing. **Warm** uses 18 calls per method after
+two warmups, cycling through all six orders. Speedup divides warm CPU time
+by warm bytes time. Results were checked after timing.
 
-[Samples](benchmarks/results/rtx4090-bytes-20261219-b65e03b.json) · [Earlier samples at `5c2ca56`](benchmarks/results/rtx4090-bytes-20261219-5c2ca56.json)
+The run used seed `20261009` and CPython development headers. The GPU was
+shared, so short calls are sensitive to other activity.
+
+[Samples](benchmarks/results/rtx4090-bytes-20261219-c6eeba5.json) · [Earlier samples at `b65e03b`](benchmarks/results/rtx4090-bytes-20261219-b65e03b.json) · [Samples at `5c2ca56`](benchmarks/results/rtx4090-bytes-20261219-5c2ca56.json)
 
 ## Resident checked decoding on RTX 4090
 
@@ -249,7 +257,7 @@ python -c "import cuda_zlib; cuda_zlib.compile_kernels(0)"
 (
   export XLA_PYTHON_CLIENT_MEM_FRACTION=0.022 CUDA_ZLIB_WORKSPACE_RETENTION_BYTES=773849088
   python benchmarks/bench_indexed.py --revision "$CUDA_ZLIB_SOURCE_REVISION" --output "$out/indexed.json"
-  python benchmarks/bench_bytes.py --revision "$CUDA_ZLIB_SOURCE_REVISION" --output "$out/bytes.json"
+  XLA_PYTHON_CLIENT_MEM_FRACTION=0.017 python benchmarks/bench_bytes.py --revision "$CUDA_ZLIB_SOURCE_REVISION" --output "$out/bytes.json"
 )
 python benchmarks/profile_resident.py --sizes 65536 1048576 4194304 16777216 67108864 \
   --workloads zeros text uint32 float32 random --seed 20261008 --samples 32 \

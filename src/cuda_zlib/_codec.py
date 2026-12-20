@@ -133,7 +133,8 @@ def workspace_pool_stats(device=0, *, reset_peak=False):
     CUDA_ZLIB_WORKSPACE_RETENTION_BYTES before the first backend load to change
     it; zero disables retention. The threshold is not a hard allocation cap.
     peak_used_bytes sums the high-water marks of the device's codec pools,
-    excluding inputs, results, JAX storage and pinned host memory.
+    including device input and output buffers for native bytes-to-bytes
+    calls. It excludes JAX allocations and pinned host memory.
     reset_peak=True returns the current statistics and resets the high-water
     marks to live usage.
     Concurrent operations may change these diagnostic values during the call.
@@ -147,7 +148,7 @@ def workspace_pool_stats(device=0, *, reset_peak=False):
 def trim_workspace_pool(device=0):
     """Try to release unused codec scratch memory on the requested device.
 
-    Also releases idle pinned staging buffers used by decompress_zlib_bytes.
+    Also releases idle pinned transfer buffers used by decompress_zlib_bytes.
     Complete outstanding codec results first to make their scratch eligible.
     This leaves JAX's allocation pool unchanged.
     CUDA may retain pages containing live or pending allocations.
@@ -384,6 +385,14 @@ def decompress_zlib_batch_host(payloads, expected_sizes, device=0):
     return _split_batch(_pinned_array(output, selected), expected)
 
 
+def _decode_index(index, jax, selected):
+    if (not type(index).__module__.startswith(("jax", "jaxlib"))
+            or index.dtype != np.uint32 or index.ndim != 1
+            or not 3 <= index.size <= (_MAX_BLOCKS + 1) // 2 + 2):
+        raise TypeError("index must be a one-dimensional JAX uint32 chunk index")
+    return _device_input(index, jax, selected)
+
+
 def decompress_zlib_checked(payload, expected_bytes, device=0, *, index=None):
     """Return ``(output, [status, 0])`` on CUDA, also under jax.jit.
 
@@ -406,11 +415,7 @@ def decompress_zlib_checked(payload, expected_bytes, device=0, *, index=None):
     results = (jax.ShapeDtypeStruct((expected_bytes,), np.uint8),
                jax.ShapeDtypeStruct((2,), np.uint32))
     if index is not None:
-        if (not type(index).__module__.startswith(("jax", "jaxlib"))
-                or index.dtype != np.uint32 or index.ndim != 1
-                or not 3 <= index.size <= (_MAX_BLOCKS + 1) // 2 + 2):
-            raise TypeError("index must be a one-dimensional JAX uint32 chunk index")
-        offsets = _device_input(index, jax, selected)
+        offsets = _decode_index(index, jax, selected)
         call = jax.ffi.ffi_call(load_indexed_decoder(selected), results,
                                 vmap_method="sequential")
         with jax.default_device(selected):
@@ -478,13 +483,33 @@ def decompress_zlib_host(payload, expected_bytes, device=0, *, index=None) -> np
 def decompress_zlib_bytes(payload, expected_bytes, device=0, *, index=None) -> bytes:
     """Decode a single stream to Python bytes, checking status before download.
 
-    CPython builds with development headers can stage downloads of 32 MiB
-    or more through a reusable 6 MiB pinned buffer per CUDA context. Smaller
-    results download directly. Other builds copy via a pinned host array.
+    CPython builds with development headers decode bytes inputs without
+    compiling an XLA executable per shape. Uploads from 12 MiB and downloads
+    from 32 MiB can share a reusable 6 MiB pinned buffer per CUDA context.
+    Other builds use JAX and copy via a pinned host array.
     An optional index has the same meaning as in decompress_zlib_checked.
     This is a synchronous host operation and cannot run inside jax.jit.
     """
-    from ._ffi import bytes_download
+    from ._ffi import bytes_decoder, bytes_download
+    if isinstance(payload, bytes):
+        _framing(payload, expected_bytes)
+        selected = _select_device(device)
+        offsets = None if index is None else _decode_index(index, _jax(), selected)
+        decode = bytes_decoder(selected)
+        if decode is not None and (offsets is None or (
+                isinstance(offsets, _jax().Array) and offsets.sharding.memory_kind == "device")):
+            pointer, words = None, 0
+            if offsets is not None:
+                # Retain an independent read-only reference while the native
+                # call releases the GIL. Keep the index on the selected GPU.
+                from jax.dlpack import from_dlpack
+                view = from_dlpack(offsets, copy=False).block_until_ready()
+                pointer, words = view.unsafe_buffer_pointer(), view.size
+            result = decode(int(selected.local_hardware_id), payload, expected_bytes,
+                            pointer, words)
+            if isinstance(result, int):
+                _check_value(result, "CUDA decompression")
+            return result
     output = decompress_zlib(payload, expected_bytes, device, index=index)
     if not expected_bytes:
         return b""

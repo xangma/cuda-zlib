@@ -190,6 +190,17 @@ def load_indexed_decoder(device):
 
 
 @functools.lru_cache(maxsize=None)
+def bytes_decoder(device):
+    library = _backend(device)[0]
+    if not hasattr(library, "CudaZlibDecompressBytes"):
+        return None
+    # Pass the bytes object itself so the native call can borrow its storage.
+    signature = ctypes.PYFUNCTYPE(ctypes.py_object, ctypes.c_int, ctypes.py_object,
+                                 ctypes.c_size_t, ctypes.c_void_p, ctypes.c_size_t)
+    return signature(("CudaZlibDecompressBytes", library))
+
+
+@functools.lru_cache(maxsize=None)
 def bytes_download(device):
     library = _backend(device)[0]
     if not hasattr(library, "CudaZlibDownloadBytes"):

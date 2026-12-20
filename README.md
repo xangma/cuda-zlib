@@ -27,7 +27,7 @@ The wheel includes CUDA sources. The first call compiles them locally and
 caches the library under `$XDG_CACHE_HOME/cuda-zlib` (default
 `~/.cache/cuda-zlib`). Set `CUDACXX` to the path of `nvcc` if needed, or
 `CUDA_ZLIB_CACHE_DIR` to move the cache. `cuda_zlib.compile_kernels(0)`
-prepares the native library. XLA still compiles each new input and output shape.
+prepares the native library. JAX array calls also compile for new shapes.
 
 ## Round trip
 
@@ -81,12 +81,15 @@ Both host array functions return read-only, contiguous NumPy `uint8` arrays. Non
 results use pinned memory. `memoryview(host)` and `np.frombuffer(host, dtype=...)`
 share that storage and keep it alive. `host.tobytes()` makes a separate copy.
 
-For Python `bytes`, use `decompress_zlib_bytes`. With CPython development
-headers at build time, outputs below 32 MiB download directly into the new
-object. For larger outputs, up to five helper threads overlap downloads
-and CPU copies through a reusable 6 MiB pinned buffer per CUDA context.
-Concurrent calls download directly if the buffer is busy. Builds without
-the headers copy through a full-size pinned host array.
+Use `decompress_zlib_bytes` for Python `bytes` output. With CPython development
+headers at build time, `bytes` inputs go directly to the CUDA decoder without
+compiling an XLA executable for each stream length. A device index stays
+on the GPU. Builds without the headers use JAX and a pinned host array.
+
+Uploads of at least 12 MiB and downloads of at least 32 MiB can reuse one
+6 MiB pinned buffer per CUDA context. Up to three upload helpers or five
+download helpers overlap CPU copies with CUDA transfers. Smaller transfers
+and concurrent calls that find the buffer busy use a direct copy.
 
 The [file example](examples/decompress_file.py) validates a complete stream
 and writes a memoryview without overwriting an existing file.
@@ -204,9 +207,11 @@ The CUDA workspace pool retains freed pages for reuse. Its default 1 GiB
 release threshold allows higher peak usage. Set
 `CUDA_ZLIB_WORKSPACE_RETENTION_BYTES=0` before loading the backend to
 disable retention. After calls complete, `workspace_pool_stats(device)`
-reports live, reserved and peak scratch bytes. Use `reset_peak=True` before
+reports live, reserved and peak pool usage. Use `reset_peak=True` before
 a measurement and read `peak_used_bytes` after the call completes. This
-sums per-pool peaks and excludes JAX inputs, outputs and pinned host memory.
+sums per-pool peaks and excludes JAX allocations and pinned host memory.
+The native bytes-to-bytes path also uses this pool for the compressed input
+and decoded output, so both count toward its peak.
 A threshold below 6 MiB also disables the pinned buffer for Python `bytes`.
 `trim_workspace_pool(device)` requests release of unused GPU pages and
 frees the pinned buffer when idle.
@@ -223,11 +228,12 @@ and **4.05 ms** without it. For 32-bit counters, the medians were
 **1.14 ms** and **2.21 ms**. With 32 KiB chunks, indexed decoding
 used **128.3 MiB** of peak CUDA scratch on all seven workloads.
 
-For 64 MiB of output from Python zlib level-6 streams,
-[`decompress_zlib_bytes`](BENCHMARKS.md#python-bytes-output) took
-**16.97 ms** for float32 and **10.65 ms** for 32-bit counters.
-These warm calls include both transfers, validation and a fresh Python
-`bytes` result. CPU zlib was faster for 64 KiB of float32.
+For 64 MiB of float32 from a Python zlib level-6 stream,
+[`decompress_zlib_bytes`](BENCHMARKS.md#python-bytes-output) took **21.47 ms**
+after clearing JAX caches and trimming the pools, and **13.49 ms** warm.
+An indexed cuda-zlib stream took **11.39 ms** warm, including index upload.
+These medians include both transfers, validation and a fresh Python `bytes`
+result with the backend loaded. CPU zlib was faster for 64 KiB of float32.
 
 See [GPU-resident decoding by input size](BENCHMARKS.md#resident-checked-decoding-on-rtx-4090),
 [CPU comparisons](BENCHMARKS.md#single-stream-results-on-rtx-4090)

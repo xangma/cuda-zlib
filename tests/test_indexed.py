@@ -45,6 +45,7 @@ def test_indexed_exact_roundtrip(cuda_device, size, chunk, kind):
         decoder = zlib.decompressobj(-15)
         assert decoder.decompress(exact[start:end]) == data[i * chunk:(i + 1) * chunk]
         assert decoder.eof == (i + 2 == len(boundaries))
+    assert codec.decompress_zlib_bytes(exact, size, cuda_device, index=index) == data
     actual = codec.decompress_zlib(encoded, size, cuda_device, index=index)
     assert np.asarray(actual).tobytes() == data
 
@@ -80,6 +81,9 @@ def test_bad_index(cuda_device, field, value):
     assert np.asarray(status)[0] != 0
     with pytest.raises(codec.CodecError):
         codec.decompress_zlib(encoded, len(raw), cuda_device, index=_put(bad))
+    with pytest.raises(codec.CodecError):
+        codec.decompress_zlib_bytes(np.asarray(encoded).tobytes(), len(raw), cuda_device,
+                                    index=_put(bad))
 
 
 def test_stored_mixed_and_wrapper_errors(cuda_device):
@@ -101,7 +105,12 @@ def test_only_zero_padding_is_accepted(cuda_device):
     raw = b"abcd" * 20000
     padded, index = codec.compress_zlib_padded(raw, cuda_device, return_index=True)
     assert len(padded) > int(index[0])
+    assert codec.decompress_zlib_bytes(np.asarray(padded).tobytes(), len(raw),
+                                       cuda_device, index=index) == raw
     changed = padded.at[-1].set(1)
+    with pytest.raises(codec.CodecError):
+        codec.decompress_zlib_bytes(np.asarray(changed).tobytes(), len(raw),
+                                    cuda_device, index=index)
     _, status = codec.decompress_zlib_checked(changed, len(raw), cuda_device, index=index)
     assert int(status[0]) != 0
 
