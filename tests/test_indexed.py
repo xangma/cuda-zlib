@@ -115,6 +115,34 @@ def test_only_zero_padding_is_accepted(cuda_device):
     assert int(status[0]) != 0
 
 
+def test_large_indexed_bytes_validates_both_ranges(cuda_device):
+    # An odd chunk count, a partial tail and both stored and compressed
+    # blocks on each side of the split. The upload is large enough to stage.
+    half = random.Random(18).randbytes(8 << 20) + bytes(8 << 20)
+    raw = half + half[::-1] + b"partial tail"
+    padded, index = codec.compress_zlib_padded(raw, cuda_device, return_index=True)
+    offsets = np.asarray(index)
+    stream = np.asarray(padded).tobytes()
+    exact = stream[:int(offsets[0])]
+    assert (12 << 20) < len(exact) < len(stream)
+    assert zlib.decompress(exact) == raw
+    assert codec.decompress_zlib_bytes(stream, len(raw), cuda_device, index=index) == raw
+
+    mid = 2 + (len(offsets) - 2) // 2
+    for field, value in ((mid, 0), (mid, 0xffffffff), (mid - 1, int(offsets[mid]) + 1),
+                         (mid + 1, int(offsets[mid]))):
+        bad = offsets.copy()
+        bad[field] = value
+        with pytest.raises(codec.CodecError):
+            codec.decompress_zlib_bytes(exact, len(raw), cuda_device, index=_put(bad))
+
+    damaged = exact[:-1] + bytes([exact[-1] ^ 1])
+    with pytest.raises(codec.CodecError, match="Adler32 mismatch"):
+        codec.decompress_zlib_bytes(damaged, len(raw), cuda_device, index=index)
+    result = codec.decompress_zlib_bytes(exact, len(raw), cuda_device, index=index)
+    assert type(result) is bytes and result == raw
+
+
 def test_indexed_host_output(cuda_device):
     raw = b"host output" * 7000
     stream, index = codec.compress_zlib(raw, cuda_device, return_index=True)

@@ -481,11 +481,12 @@ def decompress_zlib_host(payload, expected_bytes, device=0, *, index=None) -> np
 
 
 def decompress_zlib_bytes(payload, expected_bytes, device=0, *, index=None) -> bytes:
-    """Decode a single stream to Python bytes, checking status before download.
+    """Decode a single stream and return Python bytes after validation.
 
     CPython builds with development headers decode bytes inputs without
     compiling an XLA executable per shape. Uploads from 12 MiB and downloads
     from 32 MiB can share a reusable 6 MiB pinned buffer per CUDA context.
+    Large indexed streams can overlap decoding with host transfers.
     Other builds use JAX and copy via a pinned host array.
     An optional index has the same meaning as in decompress_zlib_checked.
     This is a synchronous host operation and cannot run inside jax.jit.

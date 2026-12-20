@@ -7,6 +7,7 @@
 #include <Python.h>
 #include <atomic>
 #include <cstring>
+#include <functional>
 #include <memory>
 #include <thread>
 #include <sys/mman.h>
@@ -31,6 +32,7 @@
 #include <exception>
 #include <mutex>
 #include <string>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -1312,26 +1314,35 @@ __global__ void IndexedHeader(const U8* input, U32 capacity, const U32* index,
 
 // Every chunk owns disjoint output and token ranges even when its input
 // offsets are corrupt.
+template <bool Split>
 __global__ void IndexedParse(const U8* input, U32 capacity, const U32* index, U32 expected,
                              const checksum::DecodeState* state, decoder::u16* tokens,
-                             U32* counts, U32* status, U8* output) {
+                             U32* counts, U32* status, U8* output,
+                             U32 first, U32 chunks, U32 limit) {
   if (state->status) return;
-  const U32 i = blockIdx.x, stride = index[2], prefix = i * stride;
+  if constexpr (!Split) {
+    first = 0;
+    chunks = gridDim.x;
+  }
+  const U32 i = first + blockIdx.x, stride = index[2], prefix = i * stride;
   const U32 size = min(stride, expected - prefix);
-  const bool last = i + 1 == gridDim.x;
+  const bool last = i + 1 == chunks;
   const U32 begin = i ? index[i + 2] : 2;
   const U32 end = last ? index[0] - 4 : index[i + 3];
   if (!threadIdx.x) {
     counts[i] = 0;
-    status[i + gridDim.x] = 0;
+    status[i + chunks] = 0;
     status[i] = kInvalidIndex;
   }
-  if (begin < 2 || begin >= end || end > index[0] - 4 || end - begin > size + 5)
+  // The first grid may run while the suffix is still uploading. Check
+  // every end against the uploaded prefix, even for a malformed index.
+  if (begin < 2 || begin >= end || (Split && end > limit) ||
+      end > index[0] - 4 || end - begin > size + 5)
     return;
   // Only the encoder's zero-padded capacity is valid beyond the stream.
   if (capacity > index[0]) {
     U32 trailing = 0;
-    for (U32 pos = index[0] + i * 32 + threadIdx.x; pos < capacity; pos += gridDim.x * 32)
+    for (U32 pos = index[0] + i * 32 + threadIdx.x; pos < capacity; pos += chunks * 32)
       trailing |= input[pos];
     if (__any_sync(0xffffffffu, trailing)) return;
   }
@@ -1344,7 +1355,7 @@ __global__ void IndexedParse(const U8* input, U32 capacity, const U32* index, U3
         (data[3] | (U32(data[4]) << 8)) != (size ^ 65535u)) return;
     // The encoder always chooses stored on a tie. At full capacity every
     // chunk is stored, so the checksum kernel can gather directly.
-    if (index[0] != expected + 5 * gridDim.x + 6) {
+    if (index[0] != expected + 5 * chunks + 6) {
       for (U32 j = threadIdx.x; j < size; j += 32)
         output[prefix + j] = data[j + 5];
     }
@@ -1386,12 +1397,17 @@ __host__ __device__ constexpr U32 IndexedSharedBytes(U32 chunks) {
 
 // Replay checks distances against the current chunk's own history. Dense
 // matches use several warps, while literal-heavy chunks use just one.
-template <U32 Width>
+template <U32 Width, bool Split>
 __global__ void IndexedEmit(const U32* index, U32 expected,
                             const checksum::DecodeState* state, const decoder::u16* tokens,
-                            const U32* counts, U32* status, U8* output) {
+                            const U32* counts, U32* status, U8* output,
+                            U32 first, U32 chunks) {
   if (state->status) return;
-  const U32 i = blockIdx.x, count = counts[i];
+  if constexpr (!Split) {
+    first = 0;
+    chunks = gridDim.x;
+  }
+  const U32 i = first + blockIdx.x, count = counts[i];
   if (!count) return;
   const U32 stride = index[2], prefix = i * stride;
   const U32 size = min(stride, expected - prefix);
@@ -1412,7 +1428,7 @@ __global__ void IndexedEmit(const U32* index, U32 expected,
     }
   }
   extern __shared__ decoder::u16 cache[];
-  const bool stage = Width > 1 && IndexedSharedBytes(gridDim.x) &&
+  const bool stage = Width > 1 && IndexedSharedBytes(chunks) &&
                      size <= kIndexedHistory && count <= kIndexedSlots;
   U8* dest = output + prefix;
   if (stage) {
@@ -1424,10 +1440,10 @@ __global__ void IndexedEmit(const U32* index, U32 expected,
   // A chunk can start with an irregular group before a long match run.
   if (Width == 1 && count >= 32 && (size >= count * 2 || decoder::has_match_runs(words)))
     decoder::replay_tokens<1, false, true>(words, count, 0, size, 32768,
-        dest, status + i, gridDim.x, nullptr, false);
+        dest, status + i, chunks, nullptr, false);
   else
     decoder::replay_tokens<Width, false>(words, count, 0, size, 32768,
-        dest, status + i, gridDim.x, nullptr, false);
+        dest, status + i, chunks, nullptr, false);
   if (stage) {
     __syncthreads();
     if (status[i]) return;
@@ -1436,9 +1452,14 @@ __global__ void IndexedEmit(const U32* index, U32 expected,
   }
 }
 
+// A device call launches the whole grid. The host path can schedule two
+// disjoint ranges with the same global offsets and a single final checksum.
+template <typename Schedule = std::nullptr_t>
 cudaError_t DecompressIndexed(cudaStream_t stream, const U8* input, U32 size,
                               const U32* offsets, U32 chunks, U8* output,
-                              U32 expected, U32* metadata, Workspace& workspace) {
+                              U32 expected, U32* metadata, Workspace& workspace,
+                              Schedule schedule = nullptr) {
+  constexpr bool split = !std::is_same_v<Schedule, std::nullptr_t>;
   if (expected) CUDA_TRY(cudaMemsetAsync(output, 0, expected, stream));
   decoder::u16* tokens;
   U32 *counts, *status, *control;
@@ -1449,20 +1470,30 @@ cudaError_t DecompressIndexed(cudaStream_t stream, const U8* input, U32 size,
   CUDA_TRY(workspace.Allocate(&status, 2 * chunks));
   // Each chunk consumes at most one 16-bit slot per output byte.
   CUDA_TRY(workspace.Allocate(&tokens, expected));
-  IndexedHeader<<<1, 1, 0, stream>>>(input, size,
-                                     offsets, chunks, expected, control, state);
-  CUDA_TRY(cudaGetLastError());
-  IndexedParse<<<chunks, 32, 0, stream>>>(input, size,
-      offsets, expected, state, tokens, counts, status, output);
-  CUDA_TRY(cudaGetLastError());
   const U32 shared = IndexedSharedBytes(chunks);
-  IndexedEmit<1><<<chunks, 32, 0, stream>>>(
-      offsets, expected, state, tokens, counts, status, output);
-  CUDA_TRY(cudaGetLastError());
-  constexpr U32 wide = 8;
-  IndexedEmit<wide><<<chunks, 32 * wide, shared, stream>>>(
-      offsets, expected, state, tokens, counts, status, output);
-  CUDA_TRY(cudaGetLastError());
+  auto launch = [&](U32 first, U32 count, U32 limit) -> cudaError_t {
+    if (!first) {
+      IndexedHeader<<<1, 1, 0, stream>>>(
+          input, size, offsets, chunks, expected, control, state);
+      CUDA_TRY(cudaGetLastError());
+    }
+    IndexedParse<split><<<count, 32, 0, stream>>>(input, size, offsets, expected, state,
+        tokens, counts, status, output, first, chunks, limit);
+    CUDA_TRY(cudaGetLastError());
+    IndexedEmit<1, split><<<count, 32, 0, stream>>>(
+        offsets, expected, state, tokens, counts, status, output, first, chunks);
+    CUDA_TRY(cudaGetLastError());
+    constexpr U32 wide = 8;
+    IndexedEmit<wide, split><<<count, 32 * wide, shared, stream>>>(
+        offsets, expected, state, tokens, counts, status, output, first, chunks);
+    return cudaGetLastError();
+  };
+
+  if constexpr (split) {
+    CUDA_TRY(schedule(launch));
+  } else {
+    CUDA_TRY(launch(0, chunks, size));
+  }
   EmissionStatus<<<1, 256, 0, stream>>>(status, control, state, nullptr, nullptr, 0);
   CUDA_TRY(cudaGetLastError());
   return FinishDecode(stream, workspace, expected, nullptr, nullptr, 0,
@@ -1624,14 +1655,45 @@ static std::shared_ptr<TransferBuffer> FindTransferBuffer(CUcontext owner) {
   return {};
 }
 
+constexpr std::size_t kUploadThreshold = 12u << 20;
+constexpr std::size_t kDownloadThreshold = 32u << 20;
+
+// Upload workers can finish out of order. Only the worker completing the
+// last outstanding byte of the prefix may enqueue the first decode grid.
+struct UploadPrefix {
+  std::size_t size;
+  std::function<cudaError_t()> launch;
+  std::atomic<std::size_t> completed{0};
+
+  cudaError_t Complete(std::size_t pos, std::size_t bytes) {
+    if (pos >= size) return cudaSuccess;
+    const auto n = std::min(bytes, size - pos);
+    return completed.fetch_add(n) + n == size ? launch() : cudaSuccess;
+  }
+};
+
+// Both events have been recorded before the download workers start. Each
+// worker waits at most once per range, including copies crossing the split.
+struct DownloadRanges {
+  std::size_t split = 0;
+  cudaEvent_t first = nullptr, last = nullptr;
+
+  ~DownloadRanges() {
+    if (first) cudaEventDestroy(first);
+    if (last) cudaEventDestroy(last);
+  }
+};
+
 // Group adjacent copies to reduce contention when faulting in output pages.
 // Two 480 KiB slots fit in the same worker slice as one upload chunk.
 static cudaError_t DownloadChunks(const char* src, char* dest, std::size_t size,
-                                  char* slot, std::atomic<std::size_t>& next) {
+                                  char* slot, std::atomic<std::size_t>& next,
+                                  const DownloadRanges* ranges) {
   constexpr std::size_t chunk = 480u << 10;
   constexpr std::size_t group = 5 * chunk;
   static_assert(2 * chunk <= kTransferChunk);
   char* ready = slot + chunk;
+  std::size_t available = ranges ? 0 : size;
   std::size_t previous = 0, pending = 0;
   for (;;) {
     const auto start = next.fetch_add(group, std::memory_order_relaxed);
@@ -1639,6 +1701,12 @@ static cudaError_t DownloadChunks(const char* src, char* dest, std::size_t size,
     const auto end = std::min(start + group, size);
     for (auto pos = start; pos < end; pos += chunk) {
       const auto bytes = std::min(chunk, end - pos);
+      if (pos + bytes > available) {
+        const bool first = pos + bytes <= ranges->split;
+        const auto ready = first ? ranges->first : ranges->last;
+        CUDA_TRY(cudaStreamWaitEvent(cudaStreamPerThread, ready, 0));
+        available = first ? ranges->split : size;
+      }
       CUDA_TRY(cudaMemcpyAsync(slot, src + pos, bytes, cudaMemcpyDeviceToHost,
                                cudaStreamPerThread));
       // Only the other slot is ready. Copy it while the GPU fills this one.
@@ -1654,14 +1722,17 @@ static cudaError_t DownloadChunks(const char* src, char* dest, std::size_t size,
 }
 
 static cudaError_t CopyBytes(CUcontext owner, const char* src, char* dest,
-                             std::size_t size, cudaStream_t upload = nullptr) {
-  auto direct = [&] {
+                             std::size_t size, cudaStream_t upload = nullptr,
+                             UploadPrefix* prefix = nullptr,
+                             const DownloadRanges* ranges = nullptr) {
+  auto direct = [&]() -> cudaError_t {
+    if (ranges) CUDA_TRY(cudaEventSynchronize(ranges->last));
     if (upload) return cudaMemcpyAsync(dest, src, size, cudaMemcpyHostToDevice, upload);
     return cudaMemcpy(dest, src, size, cudaMemcpyDeviceToHost);
   };
   // Skip thread startup on small copies. The upload and download
   // thresholds refer to compressed and uncompressed sizes respectively.
-  const std::size_t threshold = upload ? (12u << 20) : (32u << 20);
+  const std::size_t threshold = upload ? kUploadThreshold : kDownloadThreshold;
   if (size < threshold) return direct();
   auto buffer = FindTransferBuffer(owner);
   if (!buffer) return direct();
@@ -1689,7 +1760,7 @@ static cudaError_t CopyBytes(CUcontext owner, const char* src, char* dest,
     if (error != cudaSuccess) return;
     char* slot = buffer->data + worker * kTransferChunk;
     if (!upload) {
-      error = DownloadChunks(src, dest, size, slot, next);
+      error = DownloadChunks(src, dest, size, slot, next, ranges);
       return;
     }
     while (true) {
@@ -1700,6 +1771,7 @@ static cudaError_t CopyBytes(CUcontext owner, const char* src, char* dest,
       error = cudaMemcpyAsync(dest + pos, slot, bytes, cudaMemcpyHostToDevice,
                               cudaStreamPerThread);
       if (error == cudaSuccess) error = cudaStreamSynchronize(cudaStreamPerThread);
+      if (error == cudaSuccess && prefix) error = prefix->Complete(pos, bytes);
       if (error != cudaSuccess) return;
     }
   };
@@ -1781,6 +1853,48 @@ struct HostStream {
   }
 };
 
+// Only exact, non-stored streams use this path. IndexedHeader then either
+// accepts the exact size or rejects the index before any chunk reads input.
+template <typename Launch>
+static cudaError_t ScheduleIndexed(CUcontext owner, cudaStream_t stream, const char* src,
+                                   U8* input, U32 size, const U32* index, U32 chunks,
+                                   U32 expected, DownloadRanges& ranges, Launch launch) {
+  const U32 half = chunks / 2;
+  auto* device = reinterpret_cast<char*>(input);
+  bool started = false;
+  if (size >= kUploadThreshold + 4) {
+    // The header kernel reads the trailer. Upload it first and fetch just
+    // the split offset from the index. All offsets are still checked on GPU.
+    U32 end;
+    CUDA_TRY(cudaMemcpyAsync(device + size - 4, src + size - 4, 4,
+                             cudaMemcpyHostToDevice, stream));
+    CUDA_TRY(cudaMemcpyAsync(&end, index + 2 + half, sizeof(end),
+                             cudaMemcpyDeviceToHost, stream));
+    CUDA_TRY(cudaStreamSynchronize(stream));
+    UploadPrefix prefix{end, [&] {
+      started = true;
+      return launch(0, half, end);
+    }};
+    CUDA_TRY(CopyBytes(owner, src, device, size - 4, stream,
+                       end > 2 && end < size - 4 ? &prefix : nullptr));
+  } else {
+    CUDA_TRY(CopyBytes(owner, src, device, size, stream));
+  }
+
+  // Direct uploads stay on the decode stream. Staged uploads have joined
+  // their workers here, including the one that may have launched the prefix.
+  if (!started) CUDA_TRY(launch(0, half, size));
+  // Any valid stride is at least ceil(expected / chunks). A rejected header
+  // leaves the zero-initialized output untouched. Never trust a host offset
+  // to decide how much of the decoded output is safe to read.
+  ranges.split = half * ((expected + chunks - 1) / chunks);
+  CUDA_TRY(cudaEventCreateWithFlags(&ranges.first, cudaEventDisableTiming));
+  CUDA_TRY(cudaEventCreateWithFlags(&ranges.last, cudaEventDisableTiming));
+  CUDA_TRY(cudaEventRecord(ranges.first, stream));
+  CUDA_TRY(launch(half, chunks - half, size));
+  return cudaEventRecord(ranges.last, stream);
+}
+
 static cudaError_t DecodeBytes(CUcontext owner, const char* src, U32 size,
                                char* dest, U32 expected, const U32* index,
                                U32 words, U32* status) {
@@ -1793,22 +1907,43 @@ static cudaError_t DecodeBytes(CUcontext owner, const char* src, U32 size,
   CUDA_TRY(io.Allocate(&input, size));
   CUDA_TRY(io.Allocate(&output, expected));
   CUDA_TRY(io.Allocate(&metadata, 2));
-  CUDA_TRY(CopyBytes(owner, src, reinterpret_cast<char*>(input), size, stream));
+  const U32 chunks = index ? words - 2 : 0;
+  // Padded and entirely stored streams can require the checksum kernel to
+  // write output. Only overlap reads when replay produces the final bytes.
+  const bool overlap = chunks >= 2 && expected >= kDownloadThreshold &&
+                       size != expected + chunks * 5 + 6;
+  DownloadRanges ranges;
+  if (!overlap)
+    CUDA_TRY(CopyBytes(owner, src, reinterpret_cast<char*>(input), size, stream));
 
   // Keep the same scratch capacity and release ordering as the JAX handlers.
   Workspace scratch(stream);
   CUDA_TRY(scratch.error());
-  if (index) {
-    CUDA_TRY(DecompressIndexed(stream, input, size, index, words - 2, output,
+  if (overlap) {
+    auto schedule = [&](auto launch) {
+      return ScheduleIndexed(owner, stream, src, input, size, index, chunks,
+                             expected, ranges, launch);
+    };
+    CUDA_TRY(DecompressIndexed(stream, input, size, index, chunks, output,
+                               expected, metadata, scratch, schedule));
+  } else if (index) {
+    CUDA_TRY(DecompressIndexed(stream, input, size, index, chunks, output,
                                expected, metadata, scratch));
   } else {
     CUDA_TRY(Decompress(stream, kMaxCandidates, kMaxBlocks, input, size, output,
                         expected, metadata, scratch));
   }
   CUDA_TRY(scratch.Release());
+  // These bytes remain private until both the download and validation
+  // succeed. Queueing a pageable status copy first could block the host.
+  if (overlap) {
+    PreferLargePages(dest, expected);
+    CUDA_TRY(CopyBytes(owner, reinterpret_cast<const char*>(output), dest, expected,
+                       nullptr, nullptr, &ranges));
+  }
   CUDA_TRY(cudaMemcpyAsync(status, metadata, sizeof(U32), cudaMemcpyDeviceToHost, stream));
   CUDA_TRY(cudaStreamSynchronize(stream));
-  if (!*status && expected) {
+  if (!overlap && !*status && expected) {
     PreferLargePages(dest, expected);
     CUDA_TRY(CopyBytes(owner, reinterpret_cast<const char*>(output), dest, expected));
   }

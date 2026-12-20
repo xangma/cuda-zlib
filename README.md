@@ -88,10 +88,14 @@ on the GPU. Builds without the headers use JAX and a pinned host array.
 
 Uploads of at least 12 MiB and downloads of at least 32 MiB can share one
 6 MiB pinned buffer per CUDA context. Up to three helper threads handle
-uploads and up to five handle downloads. During a download, each worker
-copies data into the result while the GPU fills its other slot. The call
-returns only when all copies finish. Smaller transfers and concurrent
-calls that find the buffer busy use a direct copy.
+uploads and up to five handle downloads. Each download worker copies
+into the result while the GPU fills its other slot. Smaller transfers
+and calls that find the buffer busy use a direct copy.
+
+For exact indexed `bytes` streams producing at least 32 MiB, the decoder
+can start on the first half of the chunks while the rest upload. It can
+also download the first results while decoding the rest. The call returns
+only after all copies finish and the full stream passes validation.
 
 The [file example](examples/decompress_file.py) validates a complete stream
 and writes a memoryview without overwriting an existing file.
@@ -230,12 +234,13 @@ and **4.05 ms** without it. For 32-bit counters, the medians were
 **1.14 ms** and **2.21 ms**. With 32 KiB chunks, indexed decoding
 used **128.3 MiB** of peak CUDA scratch on all seven workloads.
 
-For 64 MiB of float32 from a Python zlib level-6 stream,
-[`decompress_zlib_bytes`](BENCHMARKS.md#python-bytes-output) took **14.67 ms**
-after clearing JAX caches and trimming the pools, and **13.12 ms** warm.
-An indexed cuda-zlib stream took **10.81 ms** warm, including index upload.
-These medians include both transfers, validation and a fresh Python `bytes`
-result with the backend loaded. CPU zlib was faster for 64 KiB of float32.
+With 64 MiB of output, [`decompress_zlib_bytes`](BENCHMARKS.md#python-bytes-output)
+took **14.27 ms** cold and **12.08 ms** warm for zlib level-6 float32.
+Warm indexed calls took **8.73 ms** for float32 and **6.77 ms** for 32-bit
+counters. These medians include both transfers, index upload when used,
+validation and a fresh Python `bytes` result. Cold calls start with the backend
+loaded, JAX caches cleared and pools trimmed. CPU zlib was faster for 64 KiB
+of float32.
 
 See [GPU-resident decoding by input size](BENCHMARKS.md#resident-checked-decoding-on-rtx-4090),
 [CPU comparisons](BENCHMARKS.md#single-stream-results-on-rtx-4090)
