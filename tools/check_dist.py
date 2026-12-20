@@ -40,7 +40,8 @@ def verify(dist):
         included = {m.name for m in src if m.isfile() and m.name.startswith(f"{stem}/benchmarks/")}
         if included != expected:
             raise SystemExit(f"Benchmark files differ in source distribution: {sorted(included ^ expected)}")
-        for name in ("LICENSE", "PYPI.md", "PROVENANCE.md", "RELEASING.md", "tools/check_dist.py"):
+        for name in ("LICENSE", "README.md", "PYPI.md", "PROVENANCE.md", "RELEASING.md",
+                     "examples/README.md", "examples/decompress_file.py", "tools/check_dist.py"):
             if src.extractfile(f"{stem}/{name}").read() != (ROOT / name).read_bytes():
                 raise SystemExit(f"Incorrect {name} in source distribution")
         if whl.read(f"{stem}.dist-info/licenses/LICENSE") != (ROOT / "LICENSE").read_bytes():

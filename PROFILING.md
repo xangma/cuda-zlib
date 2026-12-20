@@ -1,11 +1,13 @@
 # RTX 4090 profiles
 
-Nsight Systems separates GPU kernel time from host work. For elapsed
-call times without the profiler, see the [benchmarks](BENCHMARKS.md).
+These Nsight Systems captures predate the optional chunk index and direct
+Python `bytes` output. For elapsed time on those paths, see the
+[indexed](BENCHMARKS.md#indexed-decoding) and
+[Python bytes](BENCHMARKS.md#python-bytes-output) benchmarks.
 
-The kernel profiles below predate the optional chunk index and direct Python
-`bytes` output. See the [indexed decode](BENCHMARKS.md#indexed-decoding) and
-[host output](BENCHMARKS.md#python-bytes-output) comparisons for elapsed times.
+- [Kernel times](#kernel-time-by-stage) break down GPU work for 64 MiB decodes on 2026-12-19.
+- [Workflow timelines](#synchronized-workflow-timelines) include host work and transfers on 2026-12-18.
+- [Resident traces](#resident-decoding-stage-matrix) cover individual warmed GPU calls on 2026-12-18.
 
 ## Kernel time by stage
 
@@ -31,27 +33,16 @@ checksums and status checks. Transfers and gaps between kernels are excluded.
 | cuda-zlib | 32-bit counters | 0.321 | 0.437 | 0.077 | 0.567 | 0.138 | 1.974 |
 | cuda-zlib | Gaussian float32 | 1.049 | 1.067 | 0.231 | 0.884 | 0.143 | 3.805 |
 
-Discovery tests eight possible block starts per byte. The scanner reads
-aligned words inside the stream and individual bytes near the ends.
-For each possible dynamic header, the validator compares a seven-bit
-prefix with all code-length boundaries in parallel.
+### Reading the stages
 
-A warp can decode up to 32 pairs of Huffman tokens at a time. On 16-bit
-counters it often finds two literals with different code lengths. On wider
-counters it often finds a literal followed by a match. The parser checks
-each predicted pair and resumes at the first change. For streams with
-variable token widths, each lane writes aligned groups of four tokens.
-
-Chain selection checks up to 32 consecutive block boundaries at once.
-When an empty stored block aligns the next chunk, the warp checks its
-header, length and complement. It counts the block against the stream
-limit without scheduling an output write.
-
-During emission, a warp can reuse the same source bytes across groups of
-16 pairs when each literal alternates with a three-byte match at distance
-four or a seven-byte match at distance eight. A change in the pattern
-ends reuse. Longer matches can use multiple warps. Refinement follows
-remaining references before the checksum is verified.
+- **Discover** tests all eight bit positions per byte for possible block headers.
+- **Parse** decodes Huffman tokens. A warp can check up to 32 predicted
+  literal or match pairs at once and resumes at the first change in pattern.
+- **Select chain** connects valid blocks in stream order. Empty stored
+  blocks count toward the block limit and produce no output.
+- **Emit** writes literals and expands matches. For regular counter data,
+  the warp can reuse source bytes across successive matches.
+- **Refine** resolves remaining references before checksum verification.
 
 [Kernel measurements](benchmarks/results/nsight/rtx4090-kernels-fd4a826.csv) ·
 [Completed call timings](BENCHMARKS.md#resident-checked-decoding-on-rtx-4090)
@@ -153,7 +144,7 @@ All figures in this section use `d1ceefd`.
 
 ### Capture a resident decode
 
-Use the [benchmark environment](BENCHMARKS.md#reproduce) with `nsys` on
+Use the [benchmark environment](benchmarks/README.md#environment) with `nsys` on
 `PATH`. For the kernel table, capture each workload separately. This
 command traces five calls including the harness's first warmup.
 

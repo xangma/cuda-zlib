@@ -12,5 +12,7 @@
 - Rerun affected benchmarks before changing performance claims. Keep older
   results labeled with their measured revision. Regenerate affected figures
   from their source data and run `python benchmarks/verify_figures.py`.
-- Check examples and links after edits. Preserve reproducible measurements
-  and source records when tidying documentation.
+- Keep usage examples in `examples/README.md` and benchmark commands in
+  `benchmarks/README.md`. Check links and Python syntax with
+  `python tools/check_docs.py` and test changed examples. Preserve reproducible
+  measurements and source records when tidying documentation.

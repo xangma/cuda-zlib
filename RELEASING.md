@@ -8,9 +8,11 @@ sync. Review the alpha status, version and installation examples in
 ## Build and check
 
 Use a clean checkout, an empty `dist/` and a fresh Python 3.12 virtual
-environment. From the repository root, run the same checks as CPU CI.
+environment. From the repository root, run the CPU checks.
 
 ```sh
+python tools/check_docs.py
+python benchmarks/verify_figures.py
 python -m pip install build twine pytest
 python -m build
 python -m twine check --strict dist/*
@@ -18,14 +20,16 @@ python -m pip install dist/*.whl
 python -m pip check
 python -I tools/check_dist.py dist
 python -m pytest -q tests
+out="$(mktemp -d)"
+python benchmarks/benchmark.py --cpu-only --sizes 65536 --cpu-samples 1 --output "$out/cpu.json"
 ```
 
 The build creates a source archive and builds the wheel from that archive.
 The checker compares the runtime files across the checkout, source archive,
 wheel and installation. It also verifies the license, version and lazy import.
-The source archive includes test helpers and the public manifests used by
-the tests. Measurements, private captures and plots stay outside both
-distributions.
+The source archive includes the [examples](examples/README.md), test helpers
+and public manifests used by the tests. Measurements, private captures and
+plots stay outside both distributions.
 
 Alternatively, run **CPU package tests** manually from GitHub Actions at
 the intended revision. Check both Python jobs and download the

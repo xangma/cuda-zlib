@@ -1,4 +1,9 @@
+.DS_Store
 __pycache__/
+*.py[co]
+.coverage
+htmlcov/
+.ruff_cache/
 .pytest_cache/
 *.egg-info/
 build/
@@ -6,6 +11,9 @@ dist/
 .venv/
 
 # Local benchmark captures may contain private paths, process IDs, and receipts.
+*.nsys-rep
+*.ncu-rep
+*.qdrep
 benchmarks/results/nsight/captures/
 benchmarks/results/timeline/captures/
 benchmarks/results/workflow/captures/

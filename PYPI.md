@@ -35,18 +35,23 @@ decoded = cuda_zlib.decompress_zlib_bytes(encoded, len(data), device=0)
 assert decoded == data
 ```
 
-Use `decompress_zlib` for GPU arrays or `decompress_zlib_host` for pinned
-NumPy arrays. For repeated GPU decoding, `compress_zlib(..., return_index=True)`
-returns the standard stream and a separate index. Pass the index to the
-decoder with `index=`. Install CPython development headers before the first
-build to let `decompress_zlib_bytes` decode Python `bytes` inputs without
-recompiling for each compressed size.
+Supply the **exact uncompressed byte count** when decoding. Inputs and
+outputs are each bounded at 256 MiB, including worst-case encoded capacity.
+Use one complete zlib stream. The decoder rejects gzip, raw DEFLATE,
+preset dictionaries and trailing data.
 
-Supply the exact uncompressed byte count when decoding. Inputs and outputs
-are bounded at 256 MiB. Compression must also fit its worst-case encoded
-size within that limit. The decoder accepts one complete zlib stream and
-rejects gzip, raw DEFLATE, preset dictionaries and trailing data.
+## Choosing an output
 
-See the [API examples](https://github.com/xangma/cuda-zlib#readme),
-[benchmarks](https://github.com/xangma/cuda-zlib/blob/main/BENCHMARKS.md)
-and [MIT license](https://github.com/xangma/cuda-zlib/blob/main/LICENSE).
+- Use `decompress_zlib` to keep the result on the GPU.
+- Use `decompress_zlib_host` for a read-only NumPy buffer.
+- For Python `bytes` input and output, install CPython development headers
+  before the first build to avoid compilation for each compressed length.
+
+For repeated decoding, `compress_zlib(..., return_index=True)` returns a
+standard stream and a separate chunk index. Pass the matching index to
+the decoder with `index=`.
+
+[Getting started](https://github.com/xangma/cuda-zlib#readme) ·
+[Examples](https://github.com/xangma/cuda-zlib/blob/main/examples/README.md) ·
+[Benchmarks](https://github.com/xangma/cuda-zlib/blob/main/BENCHMARKS.md) ·
+[MIT license](https://github.com/xangma/cuda-zlib/blob/main/LICENSE)

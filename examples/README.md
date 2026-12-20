@@ -1,0 +1,201 @@
+# Using cuda-zlib
+
+[Installation](../README.md#installation) · [Round trip](../README.md#round-trip) · [Performance](../BENCHMARKS.md)
+
+Each example runs independently on the first visible CUDA device.
+Use the exact uncompressed byte count when decoding.
+
+## Repeated decoding
+
+Keep the index when encoding a stream you plan to decode repeatedly.
+The compressed bytes remain compatible with standard zlib. Supply the
+matching index only with its own stream. Omit `index` for external streams.
+
+```python
+import numpy as np
+import cuda_zlib
+
+data = b"hello" * 1000
+stream, index = cuda_zlib.compress_zlib(data, device=0, return_index=True)
+decoded = cuda_zlib.decompress_zlib(stream, len(data), device=0, index=index)
+assert np.asarray(decoded).tobytes() == data
+```
+
+The index is a JAX `uint32` array containing the encoded length, status,
+chunk size and internal byte offsets. With 32 KiB chunks, it adds 8 KiB to
+the usual metadata for 64 MiB of input. The GPU still checks chunk
+boundaries, independent history and the stream checksum on every call.
+
+## Host output
+
+Use `decompress_zlib_bytes` when you need Python `bytes`. Use the
+`_host` functions when a consumer accepts an array or a buffer.
+
+```python
+import zlib
+import cuda_zlib
+
+data = b"hello" * 1000
+stream = cuda_zlib.compress_zlib_host(data, device=0)
+assert zlib.decompress(memoryview(stream)) == data
+payload = zlib.compress(data)
+host = cuda_zlib.decompress_zlib_host(payload, len(data), device=0)
+assert memoryview(host) == data
+assert cuda_zlib.decompress_zlib_bytes(payload, len(data), device=0) == data
+```
+
+The host functions return read-only, contiguous NumPy `uint8` arrays.
+Nonempty results use pinned memory. A `memoryview` or `np.frombuffer` view
+keeps the storage alive. Calling `.tobytes()` makes a separate copy.
+
+The [file example](decompress_file.py) validates a complete stream before
+creating the output file. It writes a memoryview and refuses to overwrite
+an existing file. From the repository root, for a 64 MiB output, run
+
+```sh
+python examples/decompress_file.py input.zlib output.bin --expected-bytes 67108864
+```
+
+### Large transfers
+
+For Python `bytes` input and output, install CPython development headers
+before the first build. This enables native calls without an XLA compilation
+for each compressed length. Builds without the headers use JAX and a pinned
+host array.
+
+Uploads from 12 MiB and downloads from 32 MiB can share a 6 MiB pinned
+buffer per CUDA context. Up to three helper threads handle uploads and
+five handle downloads. Each download worker copies into the result while
+the GPU fills its other slot. Small transfers and calls that find the
+buffer busy use a direct copy.
+
+For exact indexed streams producing at least 32 MiB, decoding can begin
+while later chunks upload. Completed chunks can download while the GPU
+decodes the rest. Padded and fully stored streams use the sequential path.
+The call returns only after validation and all copies finish.
+
+## Multiple files
+
+Batch small, independent files to share dispatch and transfer costs.
+Each stream has its own header, history and checksum. Empty files work too.
+
+```python
+import cuda_zlib
+
+files = (b"first file" * 100, b"second file" * 500, b"")
+sizes = tuple(map(len, files))
+streams = cuda_zlib.compress_zlib_batch_host(files, device=0)
+outputs = cuda_zlib.decompress_zlib_batch_host(streams, sizes, device=0)
+assert tuple(memoryview(view) for view in outputs) == files
+```
+
+Host compression returns a tuple of `bytes`. Host decompression returns
+read-only views into one shared pinned array. For tuples of GPU arrays,
+use `compress_zlib_batch` and `decompress_zlib_batch`.
+
+## Compiled workflows
+
+For `jax.jit`, keep the device, chunk size and expected output lengths
+static. Use the fixed-shape functions and **check status before consuming
+output**. These byte operations have no automatic differentiation rule.
+
+```python
+import jax
+import numpy as np
+import cuda_zlib
+
+device = jax.devices("gpu")[0]
+encode = jax.jit(lambda x: cuda_zlib.compress_zlib_padded(x, device))
+decode = jax.jit(lambda x: cuda_zlib.decompress_zlib_checked(x, 4096, device))
+
+packed, meta = encode(jax.device_put(np.zeros(4096, dtype=np.uint8), device))
+length, status = np.asarray(meta)
+assert status == 0
+output, meta = decode(packed[:int(length)])
+assert np.asarray(meta)[0] == 0
+```
+
+Compression returns a padded buffer and `[encoded_length, status]`.
+Decompression returns output and `[status, 0]`. Inside compiled code,
+use `jax.lax.cond` to skip processing failed results and return the status.
+
+To avoid slicing the compressed stream on the host, call
+`compress_zlib_padded(..., return_index=True)`. Pass the full buffer and
+its metadata to `decompress_zlib_checked(..., index=metadata)`. The decoder
+accepts the matching zero padding. Check both statuses.
+
+### Keep batch lengths on the GPU
+
+Concatenate the inputs and supply their static sizes. Each file gets its
+worst-case encoded capacity. The metadata supplies actual lengths on device.
+
+```python
+import jax
+import numpy as np
+import cuda_zlib
+
+device = jax.devices("gpu")[0]
+sizes = (4096, 256, 0)
+chunk_bytes = 32768
+capacities = tuple(n + 5 * max(1, (n + chunk_bytes - 1) // chunk_bytes) + 6
+                   for n in sizes)
+
+@jax.jit
+def roundtrip(packed):
+    streams, encoded = cuda_zlib.compress_zlib_batch_padded(
+        packed, sizes, device, chunk_bytes=chunk_bytes)
+    output, decoded = cuda_zlib.decompress_zlib_batch_checked(
+        streams, capacities, sizes, device, encoded_metadata=encoded)
+    return output, encoded, decoded
+
+packed = jax.device_put(np.zeros(sum(sizes), dtype=np.uint8), device)
+output, encoded, decoded = roundtrip(packed)
+assert not np.any(np.asarray(encoded)[:, 1])
+assert not np.any(np.asarray(decoded)[:, 0])
+```
+
+Each metadata row refers to one file. For external streams, concatenate the
+exact bytes, pass the encoded lengths as `input_sizes` and omit
+`encoded_metadata`. Decoded bytes are packed without padding.
+
+## Limits and errors
+
+- The decoder accepts one complete zlib stream with stored, fixed or dynamic
+  DEFLATE blocks. Single-stream decoding allows up to 262,144 candidates and blocks.
+- Inputs, outputs and batch totals are bounded at 256 MiB. The worst-case
+  encoded capacity must also fit. Set `chunk_bytes` between 256 and 65,535.
+  Batches allow up to 262,144 files subject to chunk and capacity limits.
+- Synchronous calls raise `CodecError` for malformed input, failed integrity
+  checks or codec limits. Unsupported wrapper features raise
+  `UnsupportedStream`. An unavailable device or backend raises `BackendUnavailable`.
+
+### GPU workspace
+
+Compression caches four bytes per input byte. Indexed decoding reserves
+two bytes per output byte for tokens, plus metadata and checksum buffers.
+Without an index, references alone can use eight bytes per output byte,
+up to 2 GiB.
+
+Set `CUDA_ZLIB_WORKSPACE_RETENTION_BYTES` before loading the backend.
+The default 1 GiB release threshold allows higher peak usage. Zero disables
+retention. A threshold below 6 MiB also disables pinned staging for
+Python `bytes`.
+
+Use `workspace_pool_stats(device, reset_peak=True)` before a measurement.
+After all calls finish, read `workspace_pool_stats(device)["peak_used_bytes"]`.
+This sums per-pool peaks and includes the native bytes decoder's input and
+output buffers. It excludes JAX allocations and pinned host memory.
+`trim_workspace_pool(device)` requests release of unused GPU pages and
+frees the pinned buffer when idle.
+
+## Build and cache settings
+
+The wheel bundles CUDA sources. Run `cuda_zlib.compile_kernels(0)` to
+prepare the native library before processing data. JAX can still compile
+new array shapes on first use.
+
+| Setting | Purpose |
+| --- | --- |
+| `CUDACXX` | Path to the CUDA toolkit's `nvcc` compiler |
+| `CUDA_ZLIB_CACHE_DIR` | Native library cache, defaulting to `$XDG_CACHE_HOME/cuda-zlib` or `~/.cache/cuda-zlib` |
+| `CUDA_ZLIB_WORKSPACE_RETENTION_BYTES` | [GPU pool release threshold](#gpu-workspace) in bytes |

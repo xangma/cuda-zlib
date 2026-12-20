@@ -1,7 +1,7 @@
 include PROVENANCE.md RELEASING.md tools/check_dist.py
 include tests/*.py
 include integrations/pycbc/*.py
-include examples/*.py
+include examples/README.md examples/*.py
 # Tests use the helpers and public manifests. Exclude measurements and plots.
 include benchmarks/*.py
 include benchmarks/figures/publication.json benchmarks/figures/manifest.json
