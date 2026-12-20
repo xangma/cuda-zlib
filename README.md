@@ -50,6 +50,7 @@ Pass a CUDA ordinal or a JAX device as `device`.
 | Keep data on the GPU | `compress_zlib` and `decompress_zlib` |
 | Decode a stream repeatedly | [Keep its chunk index](examples/README.md#repeated-decoding) with `return_index=True` |
 | Return Python `bytes` | [`compress_zlib_bytes` and `decompress_zlib_bytes`](examples/README.md#host-output) |
+| Process independent large inputs | [Concurrent Python calls](examples/README.md#concurrent-python-calls) |
 | Share a buffer with NumPy or write a file | [`compress_zlib_host` and `decompress_zlib_host`](examples/README.md#host-output) |
 | Process many small files | [Batch APIs](examples/README.md#multiple-files) |
 | Call the codec inside `jax.jit` | [Padded compression and checked decoding](examples/README.md#compiled-workflows) |

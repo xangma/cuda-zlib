@@ -216,6 +216,38 @@ def test_bytes_encoding_concurrent_transfers(cuda_device, size):
     assert first == results[0].result()
 
 
+def test_concurrent_indexed_bytes_with_trim(cuda_device):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+    from cuda_zlib import _ffi, trim_workspace_pool, workspace_pool_stats
+
+    if not _ffi.bytes_indexed_encoder(cuda_device) or not _ffi.bytes_decoder(cuda_device):
+        pytest.skip("native bytes transfers require CPython headers")
+
+    # Mix stored and compressed chunks so both directions use staging and
+    # the indexed decoder can start downloading before the last range.
+    rng = np.random.default_rng(32)
+    raws = [rng.bytes(16 << 20) + bytes((16 << 20) + i) for i in range(8)]
+    gate = Barrier(len(raws) + 1, timeout=30)
+
+    def round_trip(raw):
+        gate.wait()
+        stream, index = compress_zlib_bytes(raw, cuda_device, return_index=True)
+        gate.wait()
+        return decompress_zlib_bytes(stream, len(raw), cuda_device, index=index)
+
+    trim_workspace_pool(cuda_device)
+    with ThreadPoolExecutor(max_workers=len(raws)) as pool:
+        futures = [pool.submit(round_trip, raw) for raw in raws]
+        for _ in range(2):
+            gate.wait()
+            trim_workspace_pool(cuda_device)
+        for future, raw in zip(futures, raws):
+            assert future.result() == raw
+    assert workspace_pool_stats(cuda_device)["used_bytes"] == 0
+    trim_workspace_pool(cuda_device)
+
+
 def test_host_encoding_checks_status_before_download(monkeypatch):
     from cuda_zlib import _codec
 

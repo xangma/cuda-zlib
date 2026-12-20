@@ -6,7 +6,7 @@ on a shared RTX 4090 and Threadripper PRO 3995WX.
 
 | Workload | Measurement | Package tree |
 | --- | --- | --- |
-| Python `bytes` with a GPU index | [Round trips and CPU comparisons](#indexed-bytes-round-trips) | [`ab9354d`](src/cuda_zlib) |
+| Python `bytes` with a GPU index | [Round trips and CPU comparisons](#indexed-bytes-round-trips) | [`ab9354d`](https://github.com/xangma/cuda-zlib/tree/f15ee73792a699c106b5a7acf155e0270411f662/src/cuda_zlib) |
 | Python `bytes` in and out | [Cold and warm compression](#compression-to-python-bytes) | [`fa16593`](https://github.com/xangma/cuda-zlib/tree/d3a357c177c79a944d9b1bd98ba3b1d8578777c2/src/cuda_zlib) |
 | Python `bytes` in and out | [Cold and warm decompression](#python-bytes-output) | [`1ad12d4`](https://github.com/xangma/cuda-zlib/tree/bbf529b8fb9654b207f7b968dbe2c9fe4582ed95/src/cuda_zlib) |
 | Arrays stay on the GPU | [Decode with and without a chunk index](#indexed-decoding) | [`e684116`](https://github.com/xangma/cuda-zlib/tree/35e0c3d2d6e8300997bfeaa87e1b862939f1a951/src/cuda_zlib) |

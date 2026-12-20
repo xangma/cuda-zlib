@@ -159,8 +159,9 @@ constexpr std::size_t kTransferChunk = 1u << 20;
 constexpr int kTransferWorkers = 6;
 constexpr std::size_t kTransferScratch = kTransferWorkers * kTransferChunk;
 
-// One bounded staging area per context. Its lock is independent of the pool
-// registry so neither another decode nor a trim waits for the host copy.
+// Independent calls can upload, run the codec and download concurrently.
+// Register each staging area lazily and lease it until all its workers join.
+constexpr std::size_t kMaxTransferBuffers = 8;
 struct TransferBuffer {
   std::mutex mutex;
   char* data = nullptr;
@@ -206,6 +207,7 @@ struct TransferBuffer {
     return cudaSuccess;
   }
 };
+using TransferBuffers = std::vector<TransferBuffer>;
 #endif
 
 struct Pool {
@@ -214,7 +216,7 @@ struct Pool {
   int device;
   cudaMemPool_t handle;
 #ifdef CUDA_ZLIB_PYTHON
-  std::shared_ptr<TransferBuffer> transfer = std::make_shared<TransferBuffer>();
+  std::shared_ptr<TransferBuffers> transfers{};
 #endif
 };
 struct PoolRegistry {
@@ -258,7 +260,12 @@ cudaError_t GetPool(CUcontext context, cudaMemPool_t* result,
     return error;
   }
   try {
-    registry.pools.push_back({context, id, device, handle});
+    Pool pool{context, id, device, handle};
+#ifdef CUDA_ZLIB_PYTHON
+    const auto count = std::min<U64>(kMaxTransferBuffers, registry.retention / kTransferScratch);
+    pool.transfers = std::make_shared<TransferBuffers>(count);
+#endif
+    registry.pools.push_back(std::move(pool));
   } catch (...) {
     cudaMemPoolDestroy(handle);
     throw;
@@ -288,8 +295,10 @@ cudaError_t InspectPools(int device, U64* stats, bool trim, bool reset_peak = fa
     if (trim) {
       CUDA_TRY(cudaMemPoolTrimTo(pool.handle, 0));
 #ifdef CUDA_ZLIB_PYTHON
-      std::unique_lock<std::mutex> lock(pool.transfer->mutex, std::try_to_lock);
-      if (lock && pool.transfer->data) CUDA_TRY(pool.transfer->Release());
+      for (auto& buffer : *pool.transfers) {
+        std::unique_lock<std::mutex> lock(buffer.mutex, std::try_to_lock);
+        if (lock && buffer.data) CUDA_TRY(buffer.Release());
+      }
 #endif
     }
     U64 reserved, used;
@@ -1682,43 +1691,53 @@ static void PreferLargePages(char* data, std::size_t size) {
 #endif
 }
 
-static std::shared_ptr<TransferBuffer> FindTransferBuffer(CUcontext owner) {
+static std::shared_ptr<TransferBuffers> FindTransferBuffers(CUcontext owner) {
   U64 id;
   if (Driver::Get().context_id(owner, &id) != CUDA_SUCCESS) return {};
   PoolRegistry& registry = Pools();
   std::lock_guard<std::mutex> lock(registry.mutex);
-  if (registry.retention < kTransferScratch) return {};
   for (const Pool& pool : registry.pools)
-    if (pool.context_id == id) return pool.transfer;
+    if (pool.context_id == id) return pool.transfers;
   return {};
 }
 
 constexpr std::size_t kUploadThreshold = 12u << 20;
 constexpr std::size_t kDownloadThreshold = 32u << 20;
 // The upload has already primed staging for mid-sized compressed results.
-constexpr std::size_t kEncodedDownloadThreshold = 12u << 20;
+constexpr std::size_t kEncodedDownloadThreshold = 8u << 20;
 
-// Large indexed calls share the same pinned area between both directions.
-// Four workers upload, then join the others downloading completed output.
-constexpr int kUploadWorkers = 4;
+// Large indexed calls share their pinned area between both directions.
+// Upload workers join the others downloading completed output.
 constexpr int kDuplexWorkers = 9;
 constexpr U32 kDuplexRanges = 4;
 
+// Keep the first buffer's parallelism. Additional streams already overlap
+// copies, so they need fewer host threads to sustain transfer throughput.
+struct TransferWorkers {
+  int upload, download, duplex;
+};
+constexpr TransferWorkers kPrimaryWorkers{4, kTransferWorkers, kDuplexWorkers};
+constexpr TransferWorkers kAdditionalWorkers{2, 4, 5};
+
 template <typename Direct, typename Staged>
 static cudaError_t WithTransferBuffer(CUcontext owner, Direct direct, Staged staged) {
-  auto buffer = FindTransferBuffer(owner);
-  if (!buffer) return direct();
-  std::unique_lock<std::mutex> lock(buffer->mutex, std::try_to_lock);
-  if (!lock) return direct();
-  if (!buffer->data) {
-    cudaError_t error = buffer->Allocate();
-    if (error == cudaErrorMemoryAllocation) {
-      cudaGetLastError();
-      return direct();
+  auto buffers = FindTransferBuffers(owner);
+  if (!buffers) return direct();
+  for (auto& buffer : *buffers) {
+    std::unique_lock<std::mutex> lock(buffer.mutex, std::try_to_lock);
+    if (!lock) continue;
+    if (!buffer.data) {
+      cudaError_t error = buffer.Allocate();
+      if (error == cudaErrorMemoryAllocation) {
+        cudaGetLastError();
+        return direct();
+      }
+      if (error != cudaSuccess) return error;
     }
-    if (error != cudaSuccess) return error;
+    const auto workers = &buffer == &buffers->front() ? kPrimaryWorkers : kAdditionalWorkers;
+    return staged(buffer.data, workers);
   }
-  return staged(buffer->data);
+  return direct();
 }
 
 // Uploads complete out of order. Publish a range only after the whole input
@@ -1835,11 +1854,11 @@ static cudaError_t CopyBytes(CUcontext owner, const char* src, char* dest,
     return cudaMemcpy(dest, src, size, cudaMemcpyDeviceToHost);
   };
   if (size < (upload ? kUploadThreshold : download_threshold)) return direct();
-  return WithTransferBuffer(owner, direct, [&](char* data) -> cudaError_t {
+  return WithTransferBuffer(owner, direct, [&](char* data, TransferWorkers workers) -> cudaError_t {
     // Publish stream-ordered allocations only after allocation completes.
     if (upload) CUDA_TRY(cudaStreamSynchronize(upload));
     std::atomic<std::size_t> next{0};
-    return RunTransfers(owner, upload ? kUploadWorkers : kTransferWorkers, [&](int i) {
+    return RunTransfers(owner, upload ? workers.upload : workers.download, [&](int i) {
       char* slot = data + i * kTransferChunk;
       if (!upload) return DownloadChunks(src, dest, size, slot, next);
       return UploadChunks(src, dest, size, slot, kTransferChunk, next,
@@ -1936,7 +1955,7 @@ static cudaError_t ScheduleEncode(CUcontext owner, cudaStream_t stream, const ch
       CUDA_TRY(launch(first));
     return cudaSuccess;
   };
-  return WithTransferBuffer(owner, direct, [&](char* data) -> cudaError_t {
+  return WithTransferBuffer(owner, direct, [&](char* data, TransferWorkers workers) -> cudaError_t {
     // Publish the stream-ordered allocations before upload workers use them.
     CUDA_TRY(cudaStreamSynchronize(stream));
     // The power-of-two grid size lets us halve each copy to fit a slot
@@ -1954,7 +1973,7 @@ static cudaError_t ScheduleEncode(CUcontext owner, cudaStream_t stream, const ch
       if (remaining[i].fetch_sub(U32(bytes)) == bytes) return launch(i * step);
       return cudaSuccess;
     };
-    return RunTransfers(owner, kUploadWorkers, [&](int i) {
+    return RunTransfers(owner, workers.upload, [&](int i) {
       return UploadChunks(src, input, size, data + i * kTransferChunk, copy_bytes, next, complete);
     });
   });
@@ -2018,8 +2037,10 @@ static PyObject* CompressBytes(int ordinal, PyObject* data, U32 chunk, PyObject*
     // Packing and the checksum can run during allocation. Finish both before
     // the download workers read the output from their own streams.
     CUDA_TRY(cudaStreamSynchronize(stream));
+    const auto threshold = size >= kUploadThreshold ? kEncodedDownloadThreshold
+                                                   : kDownloadThreshold;
     CUDA_TRY(CopyBytes(owner, reinterpret_cast<const char*>(output), dest,
-                       info[0], nullptr, kEncodedDownloadThreshold));
+                       info[0], nullptr, threshold));
     CUDA_TRY(workspace.Release());
     return cudaStreamSynchronize(stream);
   });
@@ -2103,7 +2124,7 @@ static cudaError_t ScheduleIndexed(CUcontext owner, cudaStream_t stream, const c
     for (U32 i = 0; i < count; ++i) CUDA_TRY(publish(i));
   }
   PreferLargePages(dest, expected);
-  return WithTransferBuffer(owner, direct, [&](char* data) -> cudaError_t {
+  return WithTransferBuffer(owner, direct, [&](char* data, TransferWorkers workers) -> cudaError_t {
     auto complete = [&](std::size_t pos, std::size_t bytes) -> cudaError_t {
       std::lock_guard<std::mutex> lock(ranges.mutex);
       if (ranges.failure != cudaSuccess) return ranges.failure;
@@ -2128,14 +2149,14 @@ static cudaError_t ScheduleIndexed(CUcontext owner, cudaStream_t stream, const c
     };
     if (duplex) {
       // Upload workers switch to downloading once they exhaust the input.
-      return RunTransfers(owner, kDuplexWorkers, [&](int i) -> cudaError_t {
-        if (i < kUploadWorkers) CUDA_TRY(upload(i));
+      return RunTransfers(owner, workers.duplex, [&](int i) -> cudaError_t {
+        if (i < workers.upload) CUDA_TRY(upload(i));
         return DownloadChunks<chunk, 3 * chunk>(output, dest, expected, data + i * slice,
                                                 down, &ranges);
       }, &ranges);
     }
-    if (staged) CUDA_TRY(RunTransfers(owner, kUploadWorkers, upload));
-    return RunTransfers(owner, kTransferWorkers, [&](int i) {
+    if (staged) CUDA_TRY(RunTransfers(owner, workers.upload, upload));
+    return RunTransfers(owner, workers.download, [&](int i) {
       return DownloadChunks(output, dest, expected, data + i * kTransferChunk, down, &ranges);
     });
   });

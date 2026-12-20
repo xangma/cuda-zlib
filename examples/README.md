@@ -73,10 +73,9 @@ the small chunk index through host memory and returns a ready JAX array on
 the selected GPU. JAX inputs use the JAX encoder. Builds without the
 headers use JAX and a pinned host array.
 
-Native bytes calls can share a 6 MiB pinned buffer per CUDA context for
-uploads from 12 MiB, compressed downloads from 12 MiB and decoded downloads
-from 32 MiB. Small transfers and calls that find the buffer busy use a
-direct copy.
+Native calls can stage uploads from 12 MiB, compressed downloads from
+8 MiB when the input is at least 12 MiB, and decoded downloads from
+32 MiB. Smaller transfers use a direct copy.
 
 With the default 32 KiB chunks, `compress_zlib_bytes` can encode 16 MiB
 at a time while later chunks upload. This applies to Python `bytes` inputs
@@ -88,6 +87,33 @@ can download completed ranges while later ranges upload. This uses up to
 eight helper threads plus the caller. Upload workers switch to downloading
 as they finish. Padded and fully stored streams use the sequential path.
 The call returns only after validation and all copies finish.
+
+### Concurrent Python calls
+
+For independent inputs, use one Python thread per in-flight call. Each
+native call has its own CUDA stream. A transfer can overlap work on
+another stream. Keep each index paired with its compressed bytes.
+
+```python
+from concurrent.futures import ThreadPoolExecutor
+import cuda_zlib
+
+def encode(data):
+    return cuda_zlib.compress_zlib_bytes(data, device=0, return_index=True)
+
+def decode(item):
+    stream, index = item
+    return cuda_zlib.decompress_zlib_bytes(stream, 32 << 20, device=0, index=index)
+
+inputs = [bytes([i]) * (32 << 20) for i in range(2)]
+with ThreadPoolExecutor(max_workers=2) as pool:
+    encoded = list(pool.map(encode, inputs))
+    assert list(pool.map(decode, encoded)) == inputs
+```
+
+More concurrent calls increase [workspace](#gpu-workspace) and can
+increase latency. [Benchmark different stream counts](../benchmarks/README.md#concurrent-python-calls)
+to choose a worker count for your GPU.
 
 ## Multiple files
 
@@ -198,15 +224,17 @@ up to 2 GiB.
 
 Set `CUDA_ZLIB_WORKSPACE_RETENTION_BYTES` before loading the backend.
 The default 1 GiB release threshold allows higher peak usage. Zero disables
-retention. A threshold below 6 MiB also disables pinned staging for
-Python `bytes`.
+retention. Native Python `bytes` transfers allocate pinned host buffers
+on demand, up to eight 6 MiB buffers per CUDA context. The threshold
+also limits the total size of these buffers, so values below 6 MiB
+disable staging. A call uses a direct copy if all buffers are busy.
 
 Use `workspace_pool_stats(device, reset_peak=True)` before a measurement.
 After all calls finish, read `workspace_pool_stats(device)["peak_used_bytes"]`.
 This sums per-pool peaks and includes input and output buffers for native
 bytes calls. It excludes JAX allocations and pinned host memory.
 `trim_workspace_pool(device)` requests release of unused GPU pages and
-frees the pinned buffer when idle.
+frees idle pinned buffers.
 
 ## Build and cache settings
 

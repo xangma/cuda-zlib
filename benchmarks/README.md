@@ -31,10 +31,39 @@ export CUDA_ZLIB_WORKSPACE_RETENTION_BYTES=1073741824
 python -c "import cuda_zlib; cuda_zlib.compile_kernels(0)"
 ```
 
+## Concurrent Python calls
+
+Measure [concurrent Python calls](../examples/README.md#concurrent-python-calls)
+after [environment setup](#environment). The script times compression with
+index creation and decompression with a ready GPU index separately. Both
+include transfers and return Python `bytes`. Each worker holds a distinct
+input, its compressed stream and five results until validation.
+
+Compare aggregate GB/s, per-call p50 and p95 latency and peak GPU workspace
+across stream counts. The script generates Gaussian float32 values and
+disjoint sequences of 32-bit counters locally.
+
+```sh
+(
+  export OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 XLA_PYTHON_CLIENT_MEM_FRACTION=0.01
+  for size in 32 64; do
+    export CUDA_ZLIB_WORKSPACE_RETENTION_BYTES=$((size * 48 * 1024 * 1024))
+    python benchmarks/bench_streams.py --size-mib "$size" --streams 1 2 4 8 \
+      --rounds 7 --calls 5 --revision "$CUDA_ZLIB_SOURCE_REVISION" \
+      --output "$out/streams-$size.json"
+  done
+)
+```
+
+To reproduce the baseline, use the same script with `src/cuda_zlib` from
+[`f15ee73`](https://github.com/xangma/cuda-zlib/tree/f15ee73792a699c106b5a7acf155e0270411f662)
+and set `CUDA_ZLIB_SOURCE_REVISION` to `$(git rev-parse f15ee73:src/cuda_zlib)`.
+
 ## Single-stream comparisons
 
 The [indexed round trips](../BENCHMARKS.md#indexed-bytes-round-trips)
-used package tree `ab9354d`. Run each method separately on the same host.
+used tree `ab9354d` at [`f15ee73`](https://github.com/xangma/cuda-zlib/tree/f15ee73792a699c106b5a7acf155e0270411f662).
+Run each method separately on the same host.
 The CPU tests use fresh worker processes for cold calls. The CUDA test
 also times CPU zlib decoding the exact same compressed streams.
 
